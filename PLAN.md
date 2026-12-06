@@ -31,8 +31,10 @@ Estación de Carbón, Vestidores; casa, dormitorio, Ayuntamiento, taberna, baño
       del andén, bocamina, suelos (adoquín, losa, grava, hierba, Pradera, bosque, carbón, tierra), árboles,
       arbustos, ovejas, gato, valla, vía con balasto, vagonetas, barriles, cajas, sacos, macetas, tendedero, farola.
 - [x] `src/world/d12.ts` con ese aspecto (misma planta y puntos de la historia: no se rompe nada).
-- [ ] Luz de atardecer: halos de farolas y ventanas cuando oscurece (las viñetas son de tarde).
-- [ ] Interiores y tiendas del 12 como las filas 2-3 (suelo de madera/piedra, mostradores, rótulos con icono).
+- [x] Luz de atardecer: halos de farolas, ventanas y escaparates (manifiesto `luces`), parpadeo suave.
+- [x] Interiores como las filas 2-3: pared del fondo de 3 casillas (madera, piedra, revoque con friso, mina),
+      suelo de tablas/losas, muros laterales y delantero con felpudo, muebles nuevos (cama de cuadros, literas,
+      estufa y horno encendidos, estanterías, mostradores, estandarte, taquillas...), faroles y cuadros, zoom x1,5.
 - [ ] Animaciones de la fila 4 recortadas del fondo crema: trabajar (cargar carbón, hornear, reparar), recoger,
       iconos de «…», «!», corazón, pan.
 - [ ] Arena del bosque con ARENA-bosque.png.

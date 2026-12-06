@@ -320,13 +320,15 @@ class Juego {
     let zt = 1;
     for (const z of this.mapa.zonasZoom) if (this.yo.tx >= z.x && this.yo.ty >= z.y && this.yo.tx < z.x + z.w && this.yo.ty < z.y + z.h) zt = z.z;
     if (this.e?.capitulo === 'cosecha') zt = 0.8;
+    if (this.mapa.interior) zt = 1.5;   // interiores como las viñetas: 1 píxel de arte = 3 unidades, nítido
     this.zoom = inst ? zt : this.zoom + (zt - this.zoom) * 0.06;
     if (Math.abs(this.zoom - zt) < 0.004) this.zoom = zt;
     // zoom en pasos que mantienen el píxel nítido (1, 0.9, 0.8 con escala física entera)
     this.view.zoom = Math.round(this.zoom * 20) / 20;
     const vw = this.view.worldW, vh = this.view.worldH, mw = this.mapa.w * TILE, mh = this.mapa.h * TILE;
+    const arriba = this.mapa.interior ? -TILE : 0;   // la pared del fondo sube una casilla por encima del mapa
     const tx = mw <= vw ? (mw - vw) / 2 : Math.max(0, Math.min(mw - vw, f.x - vw / 2));
-    const ty = mh <= vh ? (mh - vh) / 2 : Math.max(0, Math.min(mh - vh, f.y - 32 - vh / 2));
+    const ty = mh - arriba <= vh ? arriba + (mh - arriba - vh) / 2 : Math.max(arriba, Math.min(mh - vh, f.y - 32 - vh / 2));
     if (inst) { this.cam.x = tx; this.cam.y = ty; }
     else { this.cam.x += (tx - this.cam.x) * 0.2; this.cam.y += (ty - this.cam.y) * 0.2; if (Math.abs(tx - this.cam.x) < 0.5) this.cam.x = tx; if (Math.abs(ty - this.cam.y) < 0.5) this.cam.y = ty; }
   }
@@ -364,7 +366,7 @@ class Juego {
     const f = this.yo.feet();
     const luz = this.mapa.id === 'galeria' ? { x: f.x, y: f.y - 30, r: this.e && Hi.tiene(this.e, 'lampara') ? 150 : 60 } : undefined;
     dibujarLuz(ctx, this.mapa, { x: this.cam.x, y: this.cam.y, w: this.view.worldW, h: this.view.worldH }, noche, luz);
-    if (this.mapa.exterior && !this.arena) dibujarHalos(ctx, capas.luces, Math.min(1, noche * 2.2), this.t);
+    if (!this.arena) dibujarHalos(ctx, capas.luces, this.mapa.exterior ? Math.min(1, noche * 2.2) : 0.5, this.t);
     if (this.mapa.exterior && e && !this.arena && e.fase === 2) { ctx.fillStyle = 'rgba(240,140,60,0.10)'; ctx.fillRect(this.cam.x, this.cam.y, this.view.worldW, this.view.worldH); }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }

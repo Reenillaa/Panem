@@ -811,3 +811,304 @@ guardar('tablon', tablon())
 
 with open(f'{OUT}/manifiesto.json', 'w') as fh: json.dump(man, fh, indent=1, sort_keys=True)
 print('ok', len(man), 'piezas')
+
+# =================================================================================================
+# INTERIORES (filas 2-3 de la lámina): pared alta de 3 casillas, suelos de tablas o losas, muebles.
+# Mismas medidas que las piezas procedurales de src/art/interiores.ts (la planta de cada sala no cambia).
+# =================================================================================================
+man_previo = len(man)
+TABLA = [(46, 28, 24), (78, 48, 36), (104, 66, 46), (126, 82, 56), (146, 98, 66), (170, 120, 82)]   # suelo de tablas rojizo
+CREMA = [(96, 84, 70), (140, 126, 104), (176, 160, 132), (198, 184, 156), (216, 204, 178), (236, 226, 204)]
+LANA = [(40, 50, 40), (66, 84, 58), (96, 116, 70), (150, 132, 66), (192, 168, 84), (220, 200, 120)]          # manta de cuadros
+
+def pared_int(tipo, semilla):
+    W, H = 20, 60; lz = L(W, H, envolver=True)
+    if tipo == 'madera':
+        for x in range(W):
+            k = x % 5
+            for y in range(H):
+                c = MADERA[1] if k == 4 else MADERA[4] if k == 0 else MADERA[3] if (x // 5) % 2 else MADERA[2]
+                lz.p(x, y, c)
+        g = np.random.default_rng(semilla)
+        for _ in range(4): lz.p(int(g.integers(W)), int(g.integers(14, H - 10)), MADERA[0])          # nudos
+        lz.r(0, 26, W, 3, MADERA[1]); lz.hl(0, 26, W, MADERA[4])                                     # listón
+    elif tipo in ('piedra', 'mina'):
+        ramp = GRIS if tipo == 'piedra' else [osc(c, 0.6) for c in PIEDRA]
+        mamposteria(lz, 0, 0, W, H, ramp, semilla, junta=ramp[0])
+    else:
+        lz.r(0, 0, W, H, CREMA[3])
+        g = np.random.default_rng(semilla)
+        for _ in range(60): lz.r(int(g.integers(W)), int(g.integers(H)), 2, 1, CREMA[2] if g.random() < 0.7 else CREMA[4])
+        tablas(lz, 0, 36, W, H - 36, MADERA); lz.hl(0, 35, W, MADERA[5]); lz.hl(0, 34, W, MADERA[1])  # friso de madera
+    if tipo != 'mina':
+        lz.r(0, 0, W, 6, MADERA[1]); lz.hl(0, 5, W, MADERA[3]); lz.hl(0, 0, W, O)                      # viga del techo
+        for x in range(0, W, 10): lz.r(x + 4, 0, 3, 6, MADERA[2])
+        lz.r(0, H - 6, W, 5, MADERA[2]); lz.hl(0, H - 6, W, MADERA[4]); lz.hl(0, H - 1, W, O)           # rodapié
+    lz.sombrear(0, 0, W, 10, 0.7)
+    return lz
+
+def suelo_int(tipo, lado=64):
+    lz = L(lado, lado, envolver=True); g = np.random.default_rng(len(tipo) * 17)
+    if tipo == 'madera':
+        for n, y in enumerate(range(0, lado, 6)):
+            x = -(n * 23) % 32
+            while x < lado + 32:
+                ww = int(g.integers(20, 34)); b = int(g.integers(2, 5))
+                lz.r(x, y, ww, 6, TABLA[b]); lz.hl(x, y, ww, TABLA[min(5, b + 1)]); lz.hl(x, y + 5, ww, TABLA[0]); lz.vl(x, y, 6, TABLA[0])
+                lz.p(x + 2, y + 2, TABLA[1]); lz.p(x + ww - 3, y + 2, TABLA[1])
+                for _ in range(2): lz.hl(x + int(g.integers(3, max(4, ww - 6))), y + int(g.integers(2, 4)), 3, TABLA[b - 1])
+                x += ww
+    elif tipo == 'losa':
+        adoquines(lz, 0, 0, lado, lado, [(70, 66, 70), (98, 94, 98), (116, 112, 116), (130, 126, 128), (146, 142, 142), (170, 166, 164)], 77)
+    else:
+        lz.r(0, 0, lado, lado, CARBON[2])
+        for _ in range(lado * lado // 3):
+            x, y = int(g.integers(lado)), int(g.integers(lado)); b = int(g.integers(1, 5)); lz.r(x, y, 2, 2, CARBON[b]); lz.p(x, y, CARBON[b + 1])
+    return lz
+
+for t in ('madera', 'piedra', 'revoque', 'mina'): guardar(f'in_pared_{t}', pared_int(t, 5 + len(t)), textura=True)
+for t in ('madera', 'losa', 'roca'): guardar(f'in_suelo_{t}', suelo_int(t), textura=True)
+
+def lado_int(tipo):
+    """Canto del muro lateral visto desde arriba (marco de la sala)."""
+    lz = L(8, 20)
+    c = MADERA if tipo == 'madera' else GRIS if tipo in ('piedra', 'revoque') else [osc(x, 0.6) for x in PIEDRA]
+    lz.r(0, 0, 8, 20, c[2]); lz.vl(0, 0, 20, O); lz.vl(7, 0, 20, O); lz.vl(1, 0, 20, c[4]); lz.vl(6, 0, 20, c[1])
+    for y in (0, 10): lz.hl(1, y, 6, c[1])
+    return lz
+for t in ('madera', 'piedra', 'revoque', 'mina'): guardar(f'in_lado_{t}', lado_int(t), textura=True)
+
+def ventana_int(noche=False):
+    lz = L(18, 24)
+    lz.r(0, 0, 18, 22, O); lz.r(1, 1, 16, 20, MADERA[3]); lz.hl(1, 1, 16, MADERA[5])
+    for (px, py) in [(2, 2), (9, 2), (2, 11), (9, 11)]:
+        for j in range(8):
+            c = ((40, 52, 86) if j < 3 else (30, 38, 66)) if noche else ((170, 196, 210) if j < 2 else (128, 160, 180) if j < 6 else (104, 132, 156))
+            lz.hl(px, py + j, 7, c)
+        lz.p(px + 1, py + 1, (230, 236, 240) if not noche else (200, 200, 150))
+    lz.r(0, 21, 18, 3, CLARA[3]); lz.hl(0, 21, 18, CLARA[4]); lz.hl(0, 23, 18, O)
+    return lz
+guardar('in_ventana', ventana_int())
+
+def lampara_int():
+    lz = L(12, 18)
+    lz.r(5, 0, 2, 4, HIERRO[2]); lz.r(1, 3, 10, 2, HIERRO[2])
+    lz.r(2, 5, 8, 10, HIERRO[1]); lz.r(3, 6, 6, 8, LUZ[3]); lz.r(4, 7, 2, 3, LUZ[4]); lz.hl(3, 13, 6, LUZ[1]); lz.r(4, 15, 4, 2, HIERRO[2])
+    lz.luces.append((6, 10, 46))
+    lz.contorno(); return lz
+guardar('in_lampara', lampara_int())
+
+def cuadro():
+    lz = L(16, 14)
+    lz.r(0, 0, 16, 14, O); lz.r(1, 1, 14, 12, (150, 112, 60)); lz.r(2, 2, 12, 10, (196, 178, 140))
+    for x in range(3, 13): lz.p(x, 8 + int(2 * math.sin(x / 2)), (96, 116, 70))
+    lz.r(5, 4, 3, 3, (230, 200, 110))
+    return lz
+guardar('in_cuadro', cuadro())
+
+def cama_int():
+    lz = L(20, 46)
+    lz.r(1, 2, 18, 43, MADERA[2]); lz.r(1, 2, 18, 4, MADERA[4]); lz.hl(1, 2, 18, MADERA[5])      # cabecero
+    lz.r(3, 6, 14, 7, CREMA[4]); lz.hl(3, 6, 14, CREMA[5]); lz.hl(3, 12, 14, CREMA[2])              # almohada
+    for y in range(13, 42):
+        for x in range(2, 18):
+            cx, cy = (x - 2) // 4, (y - 13) // 4
+            c = LANA[4] if (cx + cy) % 2 else LANA[2]
+            if (x - 2) % 4 == 0 or (y - 13) % 4 == 0: c = LANA[1] if (cx + cy) % 2 == 0 else LANA[3]
+            if y == 13: c = LANA[5]
+            lz.p(x, y, c)
+    lz.hl(2, 41, 16, LANA[0]); lz.r(1, 42, 18, 3, MADERA[3]); lz.hl(1, 42, 18, MADERA[4])
+    lz.contorno(); return lz
+guardar('in_cama', cama_int())
+
+def literas_int():
+    lz = L(22, 60)
+    for x in (1, 19):
+        lz.r(x, 0, 3, 60, MADERA[3]); lz.vl(x, 0, 60, MADERA[5]); lz.vl(x + 2, 0, 60, MADERA[1])
+    for y0 in (4, 32):
+        lz.r(4, y0, 15, 4, CREMA[4]); lz.hl(4, y0, 15, CREMA[5])
+        for y in range(y0 + 4, y0 + 18):
+            for x in range(4, 19): lz.p(x, y, (106, 120, 140) if ((x // 3) + (y // 3)) % 2 else (80, 92, 112))
+        lz.r(4, y0 + 18, 15, 3, MADERA[2]); lz.hl(4, y0 + 18, 15, MADERA[4])
+    for y in range(8, 30, 4): lz.hl(19, y, 3, MADERA[4])
+    lz.contorno(); return lz
+guardar('in_literas', literas_int())
+
+def estufa_int():
+    lz = L(20, 48)
+    lz.r(8, 0, 4, 22, HIERRO[2]); lz.vl(8, 0, 22, HIERRO[3]); lz.hl(7, 10, 6, HIERRO[1])                # tubo
+    lz.r(2, 22, 16, 22, HIERRO[1]); lz.hl(2, 22, 16, HIERRO[3]); lz.r(1, 21, 18, 2, HIERRO[2])
+    lz.r(5, 28, 10, 9, O)
+    for j in range(8):
+        for i in range(9):
+            f = (math.sin(i * 1.7 + j) + j / 4)
+            lz.p(6 + i, 29 + j, LUZ[4] if f > 2.2 else LUZ[3] if f > 1.4 else LUZ[2] if f > 0.6 else LUZ[0])
+    for x in (3, 15): lz.r(x, 44, 2, 4, HIERRO[1])
+    lz.luces.append((10, 33, 40))
+    lz.contorno(); return lz
+guardar('in_estufa', estufa_int())
+
+def mesa_int(w):
+    W = w * 20 - 4; lz = L(W, 25)
+    lz.r(1, 8, W - 2, 8, MADERA[4]); lz.hl(1, 8, W - 2, MADERA[5]); lz.hl(1, 15, W - 2, MADERA[2])
+    for x in range(1, W - 2, 6): lz.vl(x, 9, 6, MADERA[3])
+    lz.r(1, 16, W - 2, 2, MADERA[1])
+    for x in (2, W - 5): lz.r(x, 18, 3, 7, MADERA[2]); lz.vl(x, 18, 7, MADERA[4])
+    if w >= 2:                                                       # cuenco y taza
+        lz.r(W // 2 - 4, 6, 8, 4, CREMA[3]); lz.hl(W // 2 - 4, 6, 8, CREMA[5]); lz.r(W // 2 - 2, 6, 4, 1, (150, 100, 60))
+        lz.r(W - 12, 6, 4, 4, (176, 150, 110))
+    else:
+        lz.r(W // 2 - 2, 4, 4, 5, (226, 200, 110)); lz.p(W // 2 - 1, 3, LUZ[4]); lz.luces.append((W // 2, 4, 26))   # vela
+    lz.contorno(); return lz
+guardar('in_mesa1', mesa_int(1)); guardar('in_mesa2', mesa_int(2))
+
+def silla_int():
+    lz = L(12, 22)
+    lz.r(2, 0, 2, 16, MADERA[2]); lz.r(8, 0, 2, 16, MADERA[2]); lz.r(2, 2, 8, 2, MADERA[4]); lz.r(2, 6, 8, 2, MADERA[3])
+    lz.r(1, 12, 10, 3, MADERA[4]); lz.hl(1, 12, 10, MADERA[5])
+    for x in (1, 9): lz.r(x, 15, 2, 7, MADERA[2])
+    lz.contorno(); return lz
+guardar('in_silla', silla_int())
+
+def estanteria_int(w, contenido):
+    W = w * 20 - 2; lz = L(W, 48)
+    lz.r(0, 0, W, 48, MADERA[1]); lz.r(1, 1, W - 2, 46, (44, 30, 26))
+    g = np.random.default_rng(w * 7 + len(contenido))
+    for y in (14, 28, 42):
+        lz.r(1, y, W - 2, 3, MADERA[4]); lz.hl(1, y, W - 2, MADERA[5])
+        x = 2
+        while x < W - 4:
+            if contenido == 'libros':
+                ww, hh = int(g.integers(2, 4)), int(g.integers(8, 12)); c = [(120, 40, 40), (60, 80, 110), (90, 110, 60), (150, 120, 60), (110, 70, 50)][int(g.integers(5))]
+                lz.r(x, y - hh, ww, hh, c); lz.vl(x, y - hh, hh, osc(c, 1.3) if max(c) < 190 else c); lz.hl(x, y - hh + 2, ww, (200, 180, 120))
+                x += ww + (1 if g.random() < 0.2 else 0)
+            elif contenido == 'tarros':
+                c = [(110, 150, 160), (200, 190, 170), (150, 70, 60), (120, 140, 90)][int(g.integers(4))]
+                lz.r(x, y - 7, 4, 7, c); lz.r(x, y - 9, 4, 2, CREMA[3]); lz.p(x, y - 6, (240, 240, 240)); x += 6
+            else:
+                lz.r(x, y - 5, 7, 5, (186, 120, 56)); lz.hl(x + 1, y - 6, 5, (226, 168, 92)); lz.hl(x, y - 1, 7, (130, 80, 40)); x += 8
+    lz.vl(0, 0, 48, MADERA[3]); lz.vl(W - 1, 0, 48, MADERA[0]); lz.hl(0, 0, W, MADERA[4])
+    lz.contorno(); return lz
+for w in (1, 2):
+    for c in ('libros', 'tarros', 'pan'): guardar(f'in_estanteria_{c}{w}', estanteria_int(w, c))
+
+def mostrador_int(w, pan=False):
+    W = w * 20; lz = L(W, 28)
+    lz.r(0, 4, W, 24, MADERA[3])
+    for x in range(0, W, 10): lz.r(x + 1, 10, 8, 16, MADERA[2]); lz.hl(x + 1, 10, 8, MADERA[1]); lz.vl(x + 8, 10, 16, MADERA[4])
+    lz.r(0, 4, W, 5, MADERA[4]); lz.hl(0, 4, W, MADERA[5]); lz.hl(0, 9, W, MADERA[1])
+    if pan:
+        for k in range(w * 2):
+            x = 3 + k * 10
+            lz.r(x - 1, 1, 9, 4, (150, 110, 60)); lz.hl(x - 1, 1, 9, (186, 140, 80))                # cesta
+            lz.r(x, 0, 7, 3, (196, 130, 60)); lz.hl(x + 1, 0, 5, (236, 180, 100))
+    lz.contorno(); return lz
+guardar('in_mostrador3', mostrador_int(3)); guardar('in_mostrador4', mostrador_int(4)); guardar('in_mostrador5', mostrador_int(5, True))
+
+def horno_int():
+    lz = L(40, 50)
+    for y in range(48):
+        for x in range(40):
+            d = ((x - 20) / 20) ** 2 + (max(0, 20 - y) / 20) ** 2
+            if d > 1: continue
+            row = y // 4; off = (row % 2) * 3; lx = (x + off) % 6
+            c = TEJA[3] if ((x + off) // 6 + row) % 3 else TEJA[2]
+            if lx == 0 or y % 4 == 3: c = TEJA[0]
+            if y % 4 == 0 and lx > 0: c = TEJA[4]
+            lz.p(x, y, c)
+    for j in range(14):
+        for i in range(20):
+            d = ((i - 10) / 10) ** 2 + (max(0, 6 - j) / 6) ** 2
+            if d > 1: continue
+            f = math.sin(i * 1.3) * 0.5 + j / 5
+            lz.p(10 + i, 28 + j, LUZ[4] if f > 2 else LUZ[3] if f > 1.3 else LUZ[2] if f > 0.6 else (60, 24, 16))
+    lz.r(8, 42, 24, 3, CLARA[3]); lz.hl(8, 42, 24, CLARA[4])
+    lz.luces.append((20, 36, 60))
+    lz.contorno(); return lz
+guardar('in_horno', horno_int())
+
+def alfombra_int(w, h):
+    W, H = (w * 40 - 10) // 2, (h * 40 - 10) // 2; lz = L(W, H)
+    for y in range(H):
+        for x in range(W):
+            b = min(x, y, W - 1 - x, H - 1 - y)
+            c = (74, 30, 30) if b < 1 else (196, 160, 100) if b < 3 else (140, 52, 46) if ((x // 4) + (y // 4)) % 2 else (122, 42, 40)
+            if b >= 3 and (x + y) % 8 == 0: c = (190, 150, 90)
+            lz.p(x, y, c)
+    for x in range(0, W, 2): lz.p(x, 0, (220, 200, 150)); lz.p(x, H - 1, (220, 200, 150))
+    return lz
+guardar('in_alfombra3x2', alfombra_int(3, 2)); guardar('in_alfombra2x4', alfombra_int(2, 4))
+
+def camilla_int():
+    lz = L(40, 26)
+    lz.r(0, 5, 40, 12, CREMA[4]); lz.hl(0, 5, 40, CREMA[5]); lz.r(2, 6, 9, 5, (250, 248, 240)); lz.hl(0, 16, 40, CREMA[2])
+    lz.r(0, 17, 40, 2, HIERRO[3])
+    for x in (2, 36): lz.r(x, 19, 2, 7, HIERRO[2])
+    lz.contorno(); return lz
+guardar('in_camilla', camilla_int())
+
+def cortina_int(w, ramp=None):
+    ramp = ramp or CREMA
+    W = w * 20; lz = L(W, 40)
+    lz.r(0, 0, W, 3, MADERA[2]); lz.hl(0, 0, W, MADERA[4])
+    for y in range(3, 39):
+        for x in range(W):
+            if W * 0.3 < x < W * 0.7 and y > 6: continue
+            k = math.sin(x / 1.6)
+            lz.p(x, y, ramp[4] if k > 0.5 else ramp[3] if k > -0.3 else ramp[1])
+    lz.contorno(); return lz
+ROJO = [(50, 16, 18), (96, 28, 30), (124, 38, 38), (150, 48, 44), (176, 64, 54), (200, 90, 70)]
+guardar('in_cortina2', cortina_int(2)); guardar('in_cortina3', cortina_int(3, ROJO))
+
+def taquillas_int(n=4):
+    W = (n * 22 + 2) // 2; lz = L(W, 50)
+    for k in range(n):
+        x = k * 11
+        lz.r(x, 0, 11, 48, (88, 96, 108)); lz.vl(x, 0, 48, (120, 128, 140)); lz.vl(x + 10, 0, 48, (56, 62, 72))
+        for j in range(3): lz.hl(x + 3, 4 + j * 2, 5, (50, 54, 62))
+        lz.r(x + 8, 22, 1, 4, (210, 210, 216))
+    lz.contorno(); return lz
+guardar('in_taquillas4', taquillas_int())
+
+def estandarte_int():
+    lz = L(32, 48)
+    lz.r(0, 0, 32, 3, MADERA[3]); lz.hl(0, 0, 32, (200, 156, 70))
+    for y in range(3, 44):
+        ab = 0 if y < 38 else (y - 38)
+        lz.r(3 + ab, y, 26 - 2 * ab, 1, (84, 52, 90) if 4 < y < 42 else (60, 36, 66))
+    for y in range(3, 42): lz.p(4, y, (200, 156, 70)); lz.p(27, y, (200, 156, 70))
+    for (dx, dy) in [(9, 18), (17, 18), (13, 12)]: lz.r(dx, dy, 7, 6, CARBON[2]); lz.hl(dx, dy, 7, CARBON[5]); lz.p(dx + 6, dy + 5, CARBON[0])
+    for k in range(6): lz.p(8 + k, 30 - k // 2, (210, 170, 80)); lz.p(23 - k, 30 - k // 2, (210, 170, 80))
+    lz.contorno(); return lz
+guardar('in_estandarte', estandarte_int())
+
+def escritorio_int():
+    lz = L(60, 30)
+    lz.r(0, 6, 60, 24, MADERA[3]); lz.r(0, 6, 60, 5, MADERA[4]); lz.hl(0, 6, 60, MADERA[5])
+    for x in (4, 40): lz.r(x, 13, 16, 14, MADERA[2]); lz.hl(x, 13, 16, MADERA[1]); lz.r(x + 7, 18, 3, 2, (196, 162, 92))
+    lz.r(24, 2, 10, 6, CREMA[5]); lz.r(26, 3, 6, 1, (90, 80, 70)); lz.r(36, 3, 6, 4, (110, 40, 40))           # papeles y libro
+    lz.r(48, 0, 4, 6, (60, 80, 50)); lz.r(47, 0, 6, 2, (230, 200, 110)); lz.luces.append((50, 2, 30))
+    lz.contorno(); return lz
+guardar('in_escritorio', escritorio_int())
+
+def planta_int():
+    lz = L(16, 25)
+    lz.r(3, 15, 10, 9, (150, 82, 56)); lz.hl(3, 15, 10, (186, 110, 76)); lz.r(4, 23, 8, 1, (110, 60, 44))
+    for (x, y, r) in [(8, 8, 5), (4, 11, 3.5), (12, 11, 3.5), (8, 4, 3.5)]: disco(lz, x, y, r, H_VERDE)
+    lz.contorno(); return lz
+guardar('in_planta', planta_int())
+
+def sacos_int():
+    lz = L(22, 18)
+    harina = [(120, 104, 80), (170, 152, 120), (204, 188, 156), (226, 214, 188)]
+    for (x0, y0) in [(0, 4), (10, 5), (5, 0)]:
+        for y in range(y0, y0 + 13):
+            for x in range(x0 + 1, x0 + 11):
+                k = (x - x0) / 11
+                lz.p(x, y, harina[3] if k < 0.25 else harina[2] if k < 0.7 else harina[1])
+        lz.hl(x0 + 3, y0, 6, harina[0])
+    lz.contorno(); return lz
+guardar('in_sacos', sacos_int())
+
+with open(f'{OUT}/manifiesto.json', 'w') as fh: json.dump(man, fh, indent=1, sort_keys=True)
+print('interiores', len(man) - man_previo, 'piezas')

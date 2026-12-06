@@ -438,6 +438,212 @@
   "puerta": 3,
   "w": 280
  },
+ "in_alfombra2x4": {
+  "h": 150,
+  "w": 70
+ },
+ "in_alfombra3x2": {
+  "h": 70,
+  "w": 110
+ },
+ "in_cama": {
+  "h": 92,
+  "w": 40
+ },
+ "in_camilla": {
+  "h": 52,
+  "w": 80
+ },
+ "in_cortina2": {
+  "h": 80,
+  "w": 80
+ },
+ "in_cortina3": {
+  "h": 80,
+  "w": 120
+ },
+ "in_cuadro": {
+  "h": 28,
+  "w": 32
+ },
+ "in_escritorio": {
+  "h": 60,
+  "luces": [
+   [
+    100,
+    4,
+    60
+   ]
+  ],
+  "w": 120
+ },
+ "in_estandarte": {
+  "h": 96,
+  "w": 64
+ },
+ "in_estanteria_libros1": {
+  "h": 96,
+  "w": 36
+ },
+ "in_estanteria_libros2": {
+  "h": 96,
+  "w": 76
+ },
+ "in_estanteria_pan1": {
+  "h": 96,
+  "w": 36
+ },
+ "in_estanteria_pan2": {
+  "h": 96,
+  "w": 76
+ },
+ "in_estanteria_tarros1": {
+  "h": 96,
+  "w": 36
+ },
+ "in_estanteria_tarros2": {
+  "h": 96,
+  "w": 76
+ },
+ "in_estufa": {
+  "h": 96,
+  "luces": [
+   [
+    20,
+    66,
+    80
+   ]
+  ],
+  "w": 40
+ },
+ "in_horno": {
+  "h": 100,
+  "luces": [
+   [
+    40,
+    72,
+    120
+   ]
+  ],
+  "w": 80
+ },
+ "in_lado_madera": {
+  "h": 40,
+  "textura": true,
+  "w": 16
+ },
+ "in_lado_mina": {
+  "h": 40,
+  "textura": true,
+  "w": 16
+ },
+ "in_lado_piedra": {
+  "h": 40,
+  "textura": true,
+  "w": 16
+ },
+ "in_lado_revoque": {
+  "h": 40,
+  "textura": true,
+  "w": 16
+ },
+ "in_lampara": {
+  "h": 36,
+  "luces": [
+   [
+    12,
+    20,
+    92
+   ]
+  ],
+  "w": 24
+ },
+ "in_literas": {
+  "h": 120,
+  "w": 44
+ },
+ "in_mesa1": {
+  "h": 50,
+  "luces": [
+   [
+    16,
+    8,
+    52
+   ]
+  ],
+  "w": 32
+ },
+ "in_mesa2": {
+  "h": 50,
+  "w": 72
+ },
+ "in_mostrador3": {
+  "h": 56,
+  "w": 120
+ },
+ "in_mostrador4": {
+  "h": 56,
+  "w": 160
+ },
+ "in_mostrador5": {
+  "h": 56,
+  "w": 200
+ },
+ "in_pared_madera": {
+  "h": 120,
+  "textura": true,
+  "w": 40
+ },
+ "in_pared_mina": {
+  "h": 120,
+  "textura": true,
+  "w": 40
+ },
+ "in_pared_piedra": {
+  "h": 120,
+  "textura": true,
+  "w": 40
+ },
+ "in_pared_revoque": {
+  "h": 120,
+  "textura": true,
+  "w": 40
+ },
+ "in_planta": {
+  "h": 50,
+  "w": 32
+ },
+ "in_sacos": {
+  "h": 36,
+  "w": 44
+ },
+ "in_silla": {
+  "h": 44,
+  "w": 24
+ },
+ "in_suelo_losa": {
+  "h": 128,
+  "textura": true,
+  "w": 128
+ },
+ "in_suelo_madera": {
+  "h": 128,
+  "textura": true,
+  "w": 128
+ },
+ "in_suelo_roca": {
+  "h": 128,
+  "textura": true,
+  "w": 128
+ },
+ "in_taquillas4": {
+  "h": 100,
+  "w": 90
+ },
+ "in_ventana": {
+  "h": 48,
+  "w": 36
+ },
  "justicia": {
   "casillas": 12,
   "h": 240,

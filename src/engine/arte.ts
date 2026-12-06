@@ -27,3 +27,11 @@ export function repetida(id: string, w: number, h: number, ox = 0, oy = 0): HTML
   for (let y = -oy; y < h; y += img.height) for (let x = -ox; x < w; x += img.width) ctx.drawImage(img, x, y);
   return c;
 }
+
+/** Lienzo de una pieza de arte con su desplazamiento vertical (para `lienzo` de los objetos del mapa). */
+export const lienzoArte = (id: string, oy: number) => () => {
+  const i = arte(id); if (!i) return null;
+  const c = document.createElement('canvas'); c.width = i.width; c.height = i.height;
+  c.getContext('2d')!.drawImage(i, 0, 0);
+  return { c, oy };
+};

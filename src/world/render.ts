@@ -61,14 +61,71 @@ function lienzoSuelo(m: MapaDef) {
     }
     c = rasterToCanvas(r);
     texturizar(c, m);
+    interiorDeLamina(c, m);
     sueloCache.set(key, c);
   }
   return c;
 }
 
-function lienzoObj(o: ObjMapa) {
-  let v = objCache.get(o.key);
-  if (!v) { const l = o.lienzo?.(); if (l) v = l; else { const p = o.pieza(); v = { c: rasterToCanvas(p.r), oy: p.oy }; } objCache.set(o.key, v); }
+const lienzo = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d')!; x.imageSmoothingEnabled = false; return [c, x] as const; };
+const SUELO_INT: Partial<Record<string, string>> = { madera: 'd12c/in_suelo_madera', losa: 'd12c/in_suelo_losa', roca: 'd12c/in_suelo_roca' };
+
+/** Interiores con el arte de las filas 2-3 de la lámina: suelo de tablas o losas, muros laterales y
+ *  muro delantero cortado (con hueco en la puerta). La pared del fondo va aparte (más alta que el mapa). */
+function interiorDeLamina(c: HTMLCanvasElement, m: MapaDef) {
+  if (!m.interior) return;
+  const ctx = c.getContext('2d')!; ctx.imageSmoothingEnabled = false;
+  const T = TILE;
+  for (let y = 2; y < m.h; y++) for (let x = 0; x < m.w; x++) {
+    const id = SUELO_INT[m.suelo[y * m.w + x]], img = id && arte(id); if (!img) continue;
+    ctx.fillStyle = ctx.createPattern(img, 'repeat')!; ctx.fillRect(x * T, y * T, T, T);
+  }
+  const lado = arte(`d12c/in_lado_${m.interior.pared}`); if (!lado) return;
+  // sombra de la pared sobre el suelo
+  const g = ctx.createLinearGradient(0, 2 * T, 0, 2 * T + 18); g.addColorStop(0, 'rgba(10,6,6,0.55)'); g.addColorStop(1, 'rgba(10,6,6,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 2 * T, m.w * T, 18);
+  ctx.fillStyle = ctx.createPattern(lado, 'repeat')!;
+  ctx.fillRect(0, 0, 16, m.h * T); ctx.fillRect(m.w * T - 16, 0, 16, m.h * T);
+  // muro delantero (de canto) con hueco y felpudo en la salida
+  const salidas = [...m.puertas.keys()].map((k) => [k % m.w, Math.floor(k / m.w)]).filter(([, y]) => y === m.h - 1).map(([x]) => x);
+  for (let x = 0; x < m.w; x++) {
+    if (salidas.includes(x)) { ctx.fillStyle = '#6e3a2c'; ctx.fillRect(x * T + 4, m.h * T - 22, T - 8, 14); ctx.fillStyle = '#8e5238'; ctx.fillRect(x * T + 6, m.h * T - 20, T - 12, 2); continue; }
+    ctx.save(); ctx.translate(x * T, m.h * T - 16); ctx.rotate(0); ctx.fillStyle = ctx.createPattern(lado, 'repeat')!; ctx.fillRect(0, 0, T, 16); ctx.restore();
+    ctx.fillStyle = '#1e181a'; ctx.fillRect(x * T, m.h * T - 17, T, 2);
+  }
+  const s2 = ctx.createLinearGradient(16, 0, 30, 0); s2.addColorStop(0, 'rgba(10,6,6,0.45)'); s2.addColorStop(1, 'rgba(10,6,6,0)');
+  ctx.fillStyle = s2; ctx.fillRect(16, 2 * T, 14, (m.h - 2) * T);
+  const s3 = ctx.createLinearGradient(m.w * T - 16, 0, m.w * T - 30, 0); s3.addColorStop(0, 'rgba(10,6,6,0.45)'); s3.addColorStop(1, 'rgba(10,6,6,0)');
+  ctx.fillStyle = s3; ctx.fillRect(m.w * T - 30, 2 * T, 14, (m.h - 2) * T);
+}
+
+const paredCache = new Map<string, HTMLCanvasElement>();
+/** Pared del fondo de 3 casillas de alto (1 por encima del mapa) con ventanas de la lámina. */
+function lienzoPared(m: MapaDef): HTMLCanvasElement | null {
+  if (!m.interior) return null;
+  const key = `${m.id}:${m.w}:${m.interior.pared}:${(m.interior.ventanas ?? []).join(',')}`;
+  let c = paredCache.get(key);
+  if (c) return c;
+  const img = arte(`d12c/in_pared_${m.interior.pared}`), lado = arte(`d12c/in_lado_${m.interior.pared}`);
+  if (!img || !lado) return null;
+  const T = TILE, W = m.w * T, H = 3 * T;
+  const [cc, ctx] = lienzo(W, H);
+  ctx.fillStyle = ctx.createPattern(img, 'repeat')!; ctx.fillRect(0, 0, W, H);
+  const v = arte('d12c/in_ventana');
+  if (v) for (const x of m.interior.ventanas ?? []) ctx.drawImage(v, x * T + (T - v.width) / 2, T + 6);
+  ctx.fillStyle = ctx.createPattern(lado, 'repeat')!; ctx.fillRect(0, 0, 16, H); ctx.fillRect(W - 16, 0, 16, H);
+  const g = ctx.createLinearGradient(0, 0, 0, 30); g.addColorStop(0, 'rgba(8,6,8,0.7)'); g.addColorStop(1, 'rgba(8,6,8,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, 30);
+  ctx.fillStyle = '#0d0b0c'; ctx.fillRect(0, 0, W, 2);
+  paredCache.set(key, cc);
+  return cc;
+}
+
+/** Dibujo de un objeto, en caché por mapa y clave (la misma clave puede ser otro mueble en otra sala). */
+function lienzoObj(o: ObjMapa, mapa: string) {
+  const k = `${mapa}/${o.key}`;
+  let v = objCache.get(k);
+  if (!v) { const l = o.lienzo?.(); if (l) v = l; else { const p = o.pieza(); v = { c: rasterToCanvas(p.r), oy: p.oy }; } objCache.set(k, v); }
   return v;
 }
 
@@ -84,7 +141,7 @@ export function dibujablesMapa(m: MapaDef, t: number, vis: { x: number; y: numbe
   const suelo: Dibujable[] = [], mundo: Dibujable[] = [], techo: Dibujable[] = [], luces: Luz[] = [];
   if (!humoFrames) humoFrames = Array.from({ length: 24 }, (_, i) => rasterToCanvas(humo(i / 24 / 0.35, 1)));
   for (const o of m.objetos) {
-    const { c, oy } = lienzoObj(o);
+    const { c, oy } = lienzoObj(o, m.id);
     const px = o.x * TILE + (o.dx ?? 0), py = o.y * TILE + oy;
     if (px > vis.x + vis.w || py > vis.y + vis.h || px + c.width < vis.x || py + c.height < vis.y) continue;
     if (o.luces) for (const [lx, ly, r] of o.luces) luces.push({ x: px + lx, y: py + ly, r });
@@ -104,6 +161,7 @@ export function dibujablesMapa(m: MapaDef, t: number, vis: { x: number; y: numbe
 export function dibujarSuelo(ctx: CanvasRenderingContext2D, m: MapaDef) {
   if (!m.exterior) { ctx.fillStyle = '#0d0b0c'; ctx.fillRect(-2000, -2000, m.w * TILE + 4000, m.h * TILE + 4000); }
   ctx.drawImage(lienzoSuelo(m), 0, 0);
+  const p = lienzoPared(m); if (p) ctx.drawImage(p, 0, -TILE);
 }
 
 /** Tinte de hora del día y oscuridad con un círculo de luz alrededor del jugador. */
