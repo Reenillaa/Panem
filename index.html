@@ -11,5 +11,10 @@
 <div id="ui"></div>
 <noscript>Panem necesita JavaScript.</noscript>
 <script type="module" src="/src/main.ts"></script>
+<script>
+  // GitHub Pages sirviendo la raíz del repositorio: el juego compilado está en docs/.
+  if (location.hostname.endsWith('github.io') && document.querySelector('script[src="/src/main.ts"]'))
+    location.replace(location.pathname.replace(/\/?(index\.html)?$/, '/') + 'docs/' + location.search);
+</script>
 </body>
 </html>
