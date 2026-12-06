@@ -7,7 +7,7 @@ import { OBJETOS, NOMBRES, APELLIDOS, ObjetoId, Fase, FASES, Stat } from './dato
 import { vecinoAleatorio, PELO, PIEL, TELA } from './aspecto';
 import type { Estado, Npc, Rol, Conflicto, FamiliaConflicto, Recado, Desenlace } from './estado';
 import { faseAbs } from './estado';
-import { enDistrito, explorando, hablarD, elegirD, usarD, avanzarD, finTrabajoD, regresoTexto } from './capitulos';
+import { enDistrito, explorando, hablarD, elegirD, usarD, avanzarD, finTrabajoD, regresoTexto, defDe } from './capitulos';
 
 // ---------------------------------------------------------------- diálogos
 export interface Linea { quien: string; texto: string; }
@@ -623,7 +623,9 @@ export function elegir(e: Estado, accion: string): Resultado {
     case 'obstaculo_tasa': e.monedas -= 5; obstaculoHecho(e, 'Pagaste la tasa. Salvoconducto sellado.'); dar(e, 'salvoconducto'); break;
     case 'obstaculo_autoridad': obstaculoHecho(e, 'El alcalde recuerda tu firma y sella el salvoconducto sin más preguntas.'); dar(e, 'salvoconducto'); break;
     case 'obstaculo_llave': dar(e, 'llave_aguja'); nota(e, 'El capataz te da la llave de la aguja. Hay que moverla junto a la estación.'); say(porRol(e, 'capataz').id, 'Tómala. La aguja está al final del andén.'); break;
-    case 'obstaculo_turno': out.minijuego = 'carbon'; e.flags.turno_por_llave = true; break;
+    case 'obstaculo_turno':
+      if (enDistrito(e)) { out.minijuego = 'trabajo'; (out as any).arg = `${Object.keys(defDe(e).trabajos)[0]}:llave`; break; }
+      out.minijuego = 'carbon'; e.flags.turno_por_llave = true; break;
     case 'aguja': obstaculoHecho(e, `Moviste la aguja: la vía hacia ${regresoTexto(e)} queda libre.`); break;
   }
   return out;

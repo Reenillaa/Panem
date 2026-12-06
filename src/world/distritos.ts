@@ -11,6 +11,7 @@ import { Raster } from '../art/raster';
 import { TILE, Suelo } from '../art/d12';
 import { arte, metaArte } from '../engine/arte';
 import type { Estado } from '../game/estado';
+import { visibleDistrito } from '../game/capitulos';
 import type { DirKey } from '../engine/input';
 import D11 from '../game/d11.json';
 
@@ -38,20 +39,8 @@ const hs = (x: number, y: number) => (((x * 2654435761) ^ (y * 40503)) >>> 0);
 
 const SUELO: Record<string, Suelo> = { ':': 'tierra', '=': 'adoquin', '_': 'losa', '~': 'agua', w: 'tierra', p: 'losa', b: 'madera', '|': 'grava' };
 
-/** Lo que se ve distinto en el 11 según el conflicto y la fase del capítulo. */
-export function visibleD11(e: Estado) {
-  const c = e.conflicto, f = e.flags, agua = c.plantilla === 'agua', plaga = c.plantilla === 'plaga';
-  const seco = agua && !f.agua_turnos && !c.pasos.compuerta_abierta;
-  return {
-    seco,
-    mustio: seco && (!!c.pasos.empeorado || !!c.desenlace),
-    candado: seco,
-    enfermos: plaga && !f.plaga_curada && !f.plaga_quemada,
-    quemados: !!f.plaga_quemada,
-    verjaAbierta: !!f.verja_abierta,
-    tarima: e.capitulo === 'cosecha' || (!!f.ayto_abierto && e.capitulo === 'distrito'),
-  };
-}
+/** Lo que se ve distinto en el 11 según el conflicto (ver capitulos.visibleDistrito). */
+export const visibleD11 = visibleDistrito;
 
 function exterior(id: string, nombre: string, P: Plano, grupo: string, e: Estado): { b: Constructor; pon: (pieza: string, x: number, y: number, solido: boolean, o?: { oy?: number; dx?: number; w?: number; h?: number; base?: number | 'suelo'; luz?: boolean }) => void } {
   const b = new Constructor(id, nombre, P.w, P.h, true, 'hierba');
@@ -94,11 +83,15 @@ function d11(e: Estado): MapaDef {
     const c = at(x, y), h = hs(x, y), j = (h >> 5) % 5 - 2;
     switch (c) {
       case 'T': {
-        // seto de naranjos oscuros: una copa cada dos casillas, todas sólidas
+        // seto de naranjos oscuros: una copa cada dos casillas, todas sólidas (sin tapar la vía)
         b.bloquear(x, y);
-        if ((x + y) % 2 === 0) pon(`seto${h % 3}`, x, y, true, { oy: 4 + (h >> 7) % 4, dx: Math.round((TILE - ancho(`d11/seto0`)) / 2) + j * 2 });
+        if (at(x - 1, y) === '|') break;
+        const junto = at(x - 2, y) === '|' ? 22 : 0;
+        if ((x + y) % 2 === 0 || junto) pon(`seto${h % 3}`, x, y, true, { oy: 4 + (h >> 7) % 4, dx: Math.round((TILE - ancho(`d11/seto0`)) / 2) + j * 2 + junto });
         break;
       }
+      case 'P': pon('pozo', x, y, true, { oy: 2 }); b.uso(x, y, 'pozo'); break;
+      case 'q': pon('barril_flores', x, y, true, { oy: 2 }); break;
       case 'n': case 'N': {
         const oeste = x < 13;
         let id = `naranjo${h % 3}`;
@@ -129,7 +122,11 @@ function d11(e: Estado): MapaDef {
       }
       case 'w': {
         b.bloquear(x, y);
-        if (!v.seco) b.obj('agua_ramal', vacia, x, y, 1, 1, true, { base: 'suelo', lienzo: lamina('d11/agua', 1) });
+        if (!v.seco) {
+          const con = (c: string) => 'wGb'.includes(c);
+          const bits = (con(at(x, y - 1)) ? 8 : 0) | (con(at(x + 1, y)) ? 4 : 0) | (con(at(x, y + 1)) ? 2 : 0) | (con(at(x - 1, y)) ? 1 : 0);
+          b.obj(`agua${bits}`, vacia, x, y, 1, 1, true, { base: 'suelo', lienzo: lamina(`d11/agua${bits}`, 1), dx: 0 });
+        }
         break;
       }
       case '~': case '|': case '#': b.bloquear(x, y); break;
@@ -187,16 +184,16 @@ function interior(id: string): MapaDef | null {
       m('alfombra', 3, 4, 3, 2, { solido: false, base: 'suelo', oy: 4 });
       m('estanteria', 8, 2, 1, 1, { oy: -2 });
       m('mesa', 5, 3, 2, 1); m('planta', 8, 5); m('arcon', 1, 5);
-      colgar('mapa', 3, 2); colgar('farol', 8, -20);
+      colgar('mapa', 3, 2); colgar('farol', 8, 1, -20);
       b.punto('acogida_mesa', 6, 4, 'up');
       return b.d;
     }
     case 'casa11b': {
-      const { b, m, colgar } = sala(id, 'Casa de la hamaca', 'd11/adobe', 'd11/in_suelo_barro', [6]);
+      const { b, m, colgar } = sala(id, 'Casa de la hamaca', 'd11/adobe', 'd11/in_suelo_piedra', [6]);
       m('cama_rosa', 1, 2, 2, 2);
       m('hamaca', 4, 2, 3, 1, { oy: -6 });
       m('mesa_naranjas', 5, 4, 2, 1); m('planta', 8, 3); m('arcon', 8, 5);
-      colgar('sombrero', 3); colgar('farol', 8, -20);
+      colgar('sombrero', 3); colgar('farol', 8, 1, -20);
       b.punto('casa11b_1', 7, 5, 'left');
       return b.d;
     }
@@ -215,13 +212,13 @@ function interior(id: string): MapaDef | null {
       colgar('pizarra_arbol', 4, 4, -18);
       m('estanteria', 10, 2); m('estanteria', 1, 2);
       for (const [x, y] of [[2, 4], [6, 4], [2, 6], [6, 6]]) m('banco_escuela', x, y, 3, 1);
-      colgar('farol', 9, -20);
+      colgar('farol', 9, 1, -20);
       b.punto('escuela_pizarra', 4, 2, 'down');
       b.punto('escuela_1', 3, 3, 'up').punto('escuela_2', 7, 3, 'up').punto('escuela_3', 4, 5, 'up');
       return b.d;
     }
     case 'clinica11': {
-      const { b, m, colgar } = sala(id, 'Enfermería', 'd11/adobe', 'd11/in_suelo_barro', [1]);
+      const { b, m, colgar } = sala(id, 'Enfermería', 'd11/adobe', 'd11/in_suelo_piedra', [1]);
       colgar('cruz', 4, 2, -16);
       m('mesa_enfermera', 2, 3, 3, 1); for (let x = 2; x < 5; x++) b.d.mostrador.add(b.i(x, 3));
       m('cortina', 6, 2, 1, 1, { solido: false, base: 2.5, oy: -8 });
@@ -231,7 +228,7 @@ function interior(id: string): MapaDef | null {
     }
     case 'herr11': {
       const { b, m, colgar } = sala(id, 'Herramientas y semillas', 'd11/tablas', 'd11/in_suelo_tablas', []);
-      colgar('estante_latas', 1, 3, -16); colgar('herramientas', 5, 3, -16); colgar('farol', 4, -20);
+      colgar('estante_latas', 1, 3, -16); colgar('herramientas', 5, 3, -16); colgar('farol', 4, 1, -20);
       m('mostrador', 1, 4, 5, 1); for (let x = 1; x < 6; x++) b.d.mostrador.add(b.i(x, 4));
       m('sacos', 7, 2); m('sacos', 8, 5); m('planta', 1, 6); m('macetas', 8, 3);
       b.punto('herr_mostrador', 3, 3, 'down');
@@ -250,7 +247,7 @@ function interior(id: string): MapaDef | null {
       const { b, m, colgar } = sala(id, 'Empaquetadora', 'd11/tablas', 'd11/in_suelo_tablas', [3, 10]);
       m('cinta', 2, 4, 9, 1); for (let x = 2; x < 11; x++) b.uso(x, 4, 'trabajo:empaquetar');
       for (const [x, y] of [[1, 2], [12, 2], [12, 6], [1, 6]]) m('cajas', x, y);
-      colgar('farol', 6, -20); colgar('farol', 9, -20);
+      colgar('farol', 6, 1, -20); colgar('farol', 9, 1, -20);
       b.punto('empaq_jefe', 11, 6, 'left').punto('empaq_1', 4, 3, 'down').punto('empaq_2', 7, 3, 'down').punto('empaq_3', 9, 3, 'down');
       return b.d;
     }

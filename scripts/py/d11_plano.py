@@ -12,6 +12,7 @@ Leyenda del plano:
   n  naranjo           N  naranjo de la fila enferma                   f  valla de madera
   l  farola            *  arbusto con flores   c  cajas de naranjas    k  cesta
   e  escalera          B  banco                G  compuerta            R  rueda de riego
+  P  pozo              q  barril con flores
   A  aguja de la vía   V  verja de salida      m  carretilla           Z  tablón de anuncios
 """
 import json
@@ -72,13 +73,16 @@ put(47, 20, 'l'); put(53, 32, 'l')
 rect(47, 7, 7, 4, ':'); rect(47, 10, 10, 1, ':'); rect(47, 11, 7, 2, ':')
 
 # ---------------------------------------------------------------- pueblo: tierra por defecto, plaza de adoquín
-rect(14, 3, 29, 40, ':')
+rect(14, 3, 1, 40, ':'); rect(42, 3, 1, 40, ':')            # calles junto a las acequias
+rect(15, 3, 27, 1, ':')                                      # callejón detrás de la plaza
 rect(15, 9, 28, 11, '=')
-rect(14, 20, 29, 2, ':')
+rect(14, 19, 29, 1, '=')
 rect(27, 20, 5, 6, '=')                                      # paso entre empaquetadora y vivero
-for (x, y, w, h) in [(14, 26, 29, 2), (14, 32, 29, 3), (14, 39, 29, 3)]: rect(x, y, w, h, ':')
+for (x, y, w, h) in [(14, 25, 29, 2), (14, 32, 29, 2), (14, 39, 29, 2)]: rect(x, y, w, h, ':')
+for (x, y0, y1) in [(28, 27, 32), (34, 27, 32), (35, 27, 32), (21, 34, 39), (27, 34, 39), (33, 34, 39), (38, 34, 39), (20, 27, 32)]:
+    rect(x, y0, 1, y1 - y0, ':')
 # jardincillos y flores junto a las fachadas
-for (x, y) in [(15, 20), (26, 20), (32, 20), (42, 20), (14, 27), (42, 27), (14, 41), (20, 41), (27, 41), (33, 41), (38, 41)]: put(x, y, ',')
+for (x, y) in [(15, 20), (26, 20), (32, 20), (41, 20), (41, 22), (15, 27), (41, 27), (16, 41), (24, 41), (30, 41), (36, 41), (40, 41), (41, 30), (33, 30), (26, 24), (32, 24)]: put(x, y, ',')
 for (x, y) in [(14, 9), (42, 9), (14, 19), (42, 19), (14, 41), (42, 41)]: put(x, y, '*')
 
 # ---------------------------------------------------------------- edificios (huellas). La puerta es una columna
@@ -115,6 +119,8 @@ for (x, y) in [(19, 15), (17, 18), (39, 18)]: put(x, y, 'B')
 for (x, y) in [(15, 12), (34, 10), (23, 10), (15, 18), (42, 15), (26, 26), (32, 26), (14, 33), (42, 33), (20, 39), (34, 39)]: put(x, y, 'l')
 for (x, y) in [(27, 21), (31, 21), (28, 25), (30, 22)]: put(x, y, 'c')
 put(26, 22, 'm')
+put(36, 18, 'P')                                             # pozo de la plaza
+for (x, y) in [(25, 9), (32, 9), (16, 9), (40, 12), (21, 19), (35, 19)]: put(x, y, 'q')
 
 # ---------------------------------------------------------------- puntos con nombre (rutinas, Cosecha, entrada)
 def frente(id_, dy=1):
@@ -171,7 +177,7 @@ for k, (x, y, *_ ) in P.items():
     assert g[y][x] in '.,:=_bp', (k, x, y, g[y][x])
 
 # ---------------------------------------------------------------- todo lo pisable conectado con la entrada
-SOLIDO = set('T|~w#nNfl*ckeBGRAVZm')
+SOLIDO = set('T|~w#nNfl*ckeBGRAVZmPq')
 def vecinos(x, y):
     for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
         nx, ny = x + dx, y + dy

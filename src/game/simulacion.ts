@@ -7,6 +7,8 @@ import { nuevaPartida, hablar, elegir, usar, comprar, porRol, npc, avanzar, finT
 import { iniciarEdicion, hacerPrueba, hablarRival, preguntas, responder, exhibir, elegirObjeto, reintentar, victoria, PRUEBAS } from './edicion';
 import { crearArena, tick, jugadorA, agente, vivos, vecinoAgua, vecinoBayas, idx, AW, AH, pisable, aplicarDanoAgente, paso as pasoArena } from './arena';
 import { empezar, turno, hablarEncuentro, evitar } from './combate';
+import { viajar, plantilla, defDe, enDistrito, visibleDistrito } from './capitulos';
+import { OBJETOS } from './datos';
 
 export type Politica = 'A' | 'B';
 
@@ -60,32 +62,8 @@ export function simular(semilla: string, politica: Politica, origen = 'veta'): {
   e.capitulo = 'cosecha';
   e.edicion = iniciarEdicion(e);
   e.capitulo = 'prep';
-  // edición con reintentos
-  const arenaLog: string[] = [];
-  for (let intento = 0; intento < 4; intento++) {
-    const rp = derive(semilla, `sim:prep:${intento}`);
-    const orden = politica === 'A' ? ['combate', 'punteria', 'agilidad', 'memoria'] : ['memoria', 'oratoria', 'punteria', 'combate'];
-    for (const id of orden) hacerPrueba(e, id, 0.45 + rp.next() * 0.5);
-    for (const t of e.edicion.rivales) hablarRival(e, t.id);
-    preguntas(e).forEach((q, i) => responder(e, i, politica === 'A' ? 0 : Math.min(q.respuestas.length - 1, 1)));
-    exhibir(e, 0.55 + rp.next() * 0.4);
-    elegirObjeto(e, politica === 'A' ? 'cuchillo' : 'botiquin');
-    e.inventario[e.edicion.objeto!] = (e.inventario[e.edicion.objeto!] ?? 0) + 1;
-    e.capitulo = 'arena';
-    const res = arenaSinPantalla(e, rp);
-    arenaLog.push(`intento ${intento + 1}: ${res} · ${(e as any)._arenaRegistro?.join('; ')}`);
-    if (res === 'victoria') { victoria(e); break; }
-    reintentar(e);
-  }
-  // regreso: resolver el obstáculo con lo que haya
-  if ((e.capitulo as string) === 'regreso') {
-    const ob = e.obstaculo!;
-    if (ob.tipo === 'guardia') elegir(e, e.monedas >= 6 ? 'obstaculo_pagar' : tiene(e, 'reloj') ? 'obstaculo_reloj' : 'obstaculo_carisma');
-    if (ob.tipo === 'salvoconducto') elegir(e, e.reputacion.vecinos >= 1 ? 'obstaculo_vecinos' : e.monedas >= 5 ? 'obstaculo_tasa' : 'obstaculo_autoridad');
-    if (ob.tipo === 'aguja') { finTrabajo(e, 'carbon', 0.8); elegir(e, 'obstaculo_llave'); usar(e, 'aguja'); }
-    let k = 0; while (!ob.resuelto && k++ < 6) { e.monedas += 2; elegir(e, 'obstaculo_carisma'); }
-    if (usar(e, 'verja').escena === 'fin_capitulo') (e as Estado).capitulo = 'completo';
-  }
+  const arenaLog = edicionYArena(e, semilla, politica);
+  regresar(e);
   const ed = e.edicion!;
   const informe: Informe = {
     semilla, politica, familia: c.familia, causa: c.causa,
@@ -99,6 +77,100 @@ export function simular(semilla: string, politica: Politica, origen = 'veta'): {
     capitulo: e.capitulo, diario: e.diario.map((x) => `D${x.dia}F${x.fase} ${x.texto}`), monedas: e.monedas,
   };
   return { e, informe };
+}
+
+/** Preparación (con reintentos), arena y victoria; devuelve el registro de intentos. */
+function edicionYArena(e: Estado, semilla: string, politica: Politica, etiqueta = 'sim'): string[] {
+  const arenaLog: string[] = [];
+  for (let intento = 0; intento < 4; intento++) {
+    const rp = derive(semilla, `${etiqueta}:prep:${intento}`);
+    const orden = politica === 'A' ? ['combate', 'punteria', 'agilidad', 'memoria'] : ['memoria', 'oratoria', 'punteria', 'combate'];
+    for (const id of orden) hacerPrueba(e, id, 0.45 + rp.next() * 0.5);
+    for (const t of e.edicion!.rivales) hablarRival(e, t.id);
+    preguntas(e).forEach((q, i) => responder(e, i, politica === 'A' ? 0 : Math.min(q.respuestas.length - 1, 1)));
+    exhibir(e, 0.55 + rp.next() * 0.4);
+    elegirObjeto(e, politica === 'A' ? 'cuchillo' : 'botiquin');
+    e.inventario[e.edicion!.objeto!] = (e.inventario[e.edicion!.objeto!] ?? 0) + 1;
+    e.capitulo = 'arena';
+    const res = arenaSinPantalla(e, rp);
+    arenaLog.push(`intento ${intento + 1}: ${res} · ${(e as any)._arenaRegistro?.join('; ')}`);
+    if (res === 'victoria') { victoria(e); break; }
+    reintentar(e);
+  }
+  return arenaLog;
+}
+
+/** Regreso: resuelve el obstáculo con lo que haya y cruza la verja (fin del capítulo). */
+function regresar(e: Estado) {
+  if ((e.capitulo as string) !== 'regreso') return;
+  const ob = e.obstaculo!;
+  if (ob.tipo === 'guardia') elegir(e, e.monedas >= 6 ? 'obstaculo_pagar' : tiene(e, 'reloj') ? 'obstaculo_reloj' : 'obstaculo_carisma');
+  if (ob.tipo === 'salvoconducto') elegir(e, e.reputacion.vecinos >= 1 ? 'obstaculo_vecinos' : e.monedas >= 5 ? 'obstaculo_tasa' : 'obstaculo_autoridad');
+  if (ob.tipo === 'aguja') {
+    if (enDistrito(e)) finTrabajo(e, `trabajo:${Object.keys(defDe(e).trabajos)[0]}:llave`, 0.8);
+    else { finTrabajo(e, 'carbon', 0.8); elegir(e, 'obstaculo_llave'); }
+    usar(e, 'aguja');
+  }
+  let k = 0; while (!ob.resuelto && k++ < 6) { e.monedas += 2; elegir(e, 'obstaculo_carisma'); }
+  if (usar(e, 'verja').escena === 'fin_capitulo') (e as Estado).capitulo = 'completo';
+}
+
+export interface InformeDistrito {
+  n: number; plantilla: string; desenlace: string; visible: Record<string, unknown>;
+  reputacion: Estado['reputacion']; vinculos: Record<string, number>; intentos: number; arena: string[];
+  obstaculo: string; capitulo: string; monedas: number; diario: string[]; flags: string[];
+}
+
+/** Sigue la partida en el distrito n (al bajar del tren): conflicto con la política dada, Cosecha, edición,
+ *  arena y regreso hasta el tren. Mismo estado y misma política = mismo resultado. */
+export function simularDistrito(e: Estado, politica: Politica, n: number): InformeDistrito {
+  viajar(e, n);
+  const c = e.conflicto, p = c.participantes, P = plantilla(e), D = defDe(e);
+  const desde = e.diario.length;
+  // encargo de la tienda
+  for (const r of e.recados) { hablar(e, r.de); elegir(e, `recado_aceptar:${r.id}`); elegir(e, `recado_entregar:${r.id}`); }
+  // pistas: las tres partes y lo que se puede observar
+  for (const k of ['a', 'b', 'arbitro'] as const) { hablar(e, p[k]); elegir(e, `d_pista:${k}`); }
+  for (const o of P.observar) usar(e, o.uso);
+  const trabajar = (monedas: number) => {
+    let k = 0; const t = Object.keys(D.trabajos)[0];
+    while (e.monedas < monedas && k++ < 10) { e.necesidades.energia = Math.max(e.necesidades.energia, 50); finTrabajo(e, `trabajo:${t}`, 0.8); eventosProgramados(e); }
+  };
+  if (politica === 'A') {
+    for (const ac of P.acciones) {
+      if (c.desenlace || c.pasos[ac.paso]) continue;
+      const o = ac.requiere?.objeto;
+      if (o && !tiene(e, o)) {
+        const tienda = Object.entries(D.tiendas).find(([, t]) => o in t.stock)?.[0];
+        trabajar(OBJETOS[o].precio + 1);
+        if (tienda) { if (!e.stock[tienda]?.[o]) e.stock[tienda] = { ...e.stock[tienda], [o]: 1 }; comprar(e, tienda, o); }
+      }
+      if (ac.noche) { let k = 0; while (e.fase !== 3 && k++ < 4) { avanzar(e, 1); eventosProgramados(e); } }
+      const r = elegir(e, `d_accion:${ac.paso}`);
+      if (r.minijuego === 'trabajo') finTrabajo(e, `trabajo:${(r as any).arg}`, 0.8);
+    }
+  }
+  hablar(e, p.arbitro); elegir(e, `d_opcion:${politica}`);
+  let g = 0; while (!c.desenlace && g++ < 20) { avanzar(e, 1); eventosProgramados(e); }
+  const vis = visibleDistrito(e);
+  // el Ayuntamiento abierto: entrar es la Cosecha
+  const u = usar(e, 'puerta_ayto');
+  const dentro = u.dialogo?.opciones?.some((x) => x.accion === 'd_cosecha');
+  if (dentro) {
+    e.flags.cosecha_ya = true; e.capitulo = 'cosecha';
+    e.edicion = iniciarEdicion(e);
+    e.capitulo = 'prep';
+  }
+  const arena = edicionYArena(e, e.semilla, politica, `d${n}`);
+  regresar(e);
+  return {
+    n, plantilla: P.id, desenlace: c.desenlace ?? '—', visible: vis,
+    reputacion: { ...e.reputacion }, vinculos: Object.fromEntries(Object.entries(e.vinculos).filter(([k]) => k.startsWith(`d${n}_`))),
+    intentos: (e.edicion?.intentos ?? 0) + 1, arena,
+    obstaculo: e.obstaculo ? `${e.obstaculo.tipo}:${e.obstaculo.resuelto ? 'resuelto' : 'pendiente'}` : '—',
+    capitulo: e.capitulo, monedas: e.monedas, diario: e.diario.slice(desde).map((x) => `D${x.dia}F${x.fase} ${x.texto}`),
+    flags: Object.keys(e.flags).filter((k) => e.flags[k]),
+  };
 }
 
 /** El jugador juega solo: busca agua y comida, evita o pelea según su estado. */

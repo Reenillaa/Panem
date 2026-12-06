@@ -39,7 +39,18 @@ Estación de Carbón, Vestidores; casa, dormitorio, Ayuntamiento, taberna, baño
       pala de horno) en una viñeta animada dentro de los minijuegos de trabajo; bocadillos «…» (cerca),
       «!» (recado o conflicto pendiente), pan (espera pan), corazón (al entregar); brillo en hierbas por recoger.
 - [x] Arena del bosque con ARENA-bosque.png. — hecha: plano fijo 64x36 calcado de la lámina (scripts/py/arena_plano.py → src/game/arena-bosque.txt), suelo de una pieza y piezas con altura (scripts/py/arte_arena.py), cueva para dormir, kit común scripts/py/kit.py
-- [ ] Distrito 11 → 1 y Capitolio (02-Ampliacion), en el orden del prompt maestro.
+- [x] Motor genérico de distritos: `src/game/distritos.ts` (DefDistrito/Plantilla: conflicto, pistas, decisión,
+      Cosecha, edición/arena, regreso con obstáculo, verja, tren al siguiente), `visibleDistrito` para el estado
+      del mapa, `simularDistrito` en las pruebas (24 pruebas: 12 y 11 completos con política A y B).
+- [x] Distrito 11 con D11-agricultura.png: plano fijo `scripts/py/d11_plano.py` → `src/game/d11.json` (huertos de
+      naranjos, canal con puentes, acequia con compuerta, plaza con Ayuntamiento, mercado, andén), arte
+      `scripts/py/arte_d11.py` → `public/arte/d11` (114 piezas: suelo de una pieza, agua con autotile, naranjos
+      sanos/enfermos/mustios/tocones, casas de teja y adobe, Enfermería, Escuela con espadaña, Empaquetadora,
+      Vivero, Estación, 8 interiores con muebles propios, capas de cosechar y girar la rueda), constructor en
+      `src/world/distritos.ts`. El mapa cambia con el conflicto: acequia seca con candado o con agua, árboles
+      enfermos o quemados, tarima de la Cosecha en la plaza. Probado el paso completo 12 → tren → 11.
+- [ ] Distritos 10 → 1 y Capitolio (02-Ampliacion), mismo patrón: `dNN_plano.py` + `arte_dNN.py` + datos en
+      `src/game/distritos.ts` + constructor en `src/world/distritos.ts`. Siguiente: D10-ganaderia.png.
 - [ ] Despliegue: `npm run pages` (GitHub Pages en /docs) y Hostinger (panem.fernandorenilla.es).
 
 ## Cómo continuar (sesión automática)

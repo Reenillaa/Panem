@@ -71,7 +71,7 @@ const D11: DefDistrito = {
     'El tren frena entre filas de naranjos que no se acaban. El aire huele a azahar y a tierra mojada.',
     'Esto es el Distrito 11. Aquí cada árbol tiene número y cada cesta, dueño.',
   ],
-  entrada: [30, 4, 'down'],
+  entrada: [55, 4, 'down'],          // en el andén (punto «entrada» de src/game/d11.json)
   poblacion: [
     { rol: 'alcalde', rutina: ['ayto_mesa', 'ayto_mesa', 'ayto_mesa', 'ayto_mesa'], mayor: true, fijo: true },
     { rol: 'agente', rutina: ['canal_guarda', 'plaza11_agente', 'canal_guarda', 'ayto_puerta'] },

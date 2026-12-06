@@ -80,7 +80,7 @@ class Juego {
 
   // ---------------------------------------------------------------- arranque
   async iniciar() {
-    [this.pj] = await Promise.all([Personajes.cargar(), cargarArte('d12c'), cargarArte('ui'), cargarArte('arena')]);
+    [this.pj] = await Promise.all([Personajes.cargar(), cargarArte('d12c'), cargarArte('ui'), cargarArte('arena'), cargarArte('d11')]);
     this.servidor = await api.disponible();
     this.usuario = this.servidor ? await api.yo() : null;
     this.prepararGuardado();

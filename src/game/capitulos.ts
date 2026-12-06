@@ -251,6 +251,13 @@ export function finTrabajoD(e: Estado, arg: string, calidad: number, avanzar: (n
   const [id, paso] = arg.split(':');
   const t = defDe(e).trabajos[id];
   e.necesidades.energia = Math.max(0, e.necesidades.energia - 18);
+  if (paso === 'llave') {
+    // turno a cambio de la llave de la aguja (obstáculo del regreso)
+    if (calidad >= 0.35) { dar(e, 'llave_aguja'); nota(e, `${t.nombre}: el capataz te da la llave de la aguja por el turno.`); out.dialogo = d('C', [{ quien: porRol(e, 'capataz').id, texto: 'Buen turno. Toma la llave: la aguja está junto al andén.' }]); }
+    else out.dialogo = d('C', [{ quien: porRol(e, 'capataz').id, texto: 'Así no. Vuelve cuando tengas las manos más firmes.' }]);
+    avanzar(1).forEach((x) => out.avisos.push(x));
+    return out;
+  }
   if (paso) {
     if (calidad >= 0.35) {
       e.conflicto.pasos[paso] = true;
@@ -319,11 +326,27 @@ export function usarD(e: Estado, uso: string): Resultado | null {
       return out;
     }
     case 'cesta': narr('Cestas apiladas, cada una con su número de huerto.', 'C'); return out;
+    case 'pozo': e.necesidades.sed = 100; narr('Sacas un cubo del pozo. Agua fría que sabe a piedra y a raíces.', 'C'); return out;
     case 'estacion': narr(e.capitulo === 'regreso' ? 'El andén. El tren hacia el siguiente distrito espera a que se abra el paso.' : 'El andén de la fruta. Sin edición ganada, ningún tren te saca de aquí.'); return out;
   }
   return null;
 }
 
-/** Bocadillo sobre la cabeza de quien tiene algo para ti en el conflicto. */
+/** Lo que se ve distinto en el distrito según el conflicto y la fase del capítulo (mapas y pruebas). */
+export function visibleDistrito(e: Estado) {
+  const c = e.conflicto, f = e.flags, agua = c.plantilla === 'agua', plaga = c.plantilla === 'plaga';
+  const seco = agua && !f.agua_turnos && !c.pasos.compuerta_abierta;
+  return {
+    seco,
+    mustio: seco && (!!c.pasos.empeorado || !!c.desenlace),
+    candado: seco,
+    enfermos: plaga && !f.plaga_curada && !f.plaga_quemada,
+    quemados: !!f.plaga_quemada,
+    verjaAbierta: !!f.verja_abierta,
+    tarima: e.capitulo === 'cosecha' || (!!f.ayto_abierto && e.capitulo === 'distrito'),
+  };
+}
+
+/** Texto del destino del regreso. */
 export function regresoTexto(e: Estado) { return nombreDistrito(siguienteDistrito(distritoDe(e))); }
 export function precioD(e: Estado, o: ObjetoId) { return OBJETOS[o].precio; }

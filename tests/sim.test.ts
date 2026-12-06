@@ -1,6 +1,6 @@
 // Pruebas de semillas: tres semillas con capítulo completo y una repetida con decisiones opuestas.
 import { describe, it, expect } from 'vitest';
-import { simular } from '../src/game/simulacion';
+import { simular, simularDistrito } from '../src/game/simulacion';
 
 const SEMILLAS = { 'GALERIA-202-PRADERA': 'derrumbe', 'TIZON-101-VETA': 'medicinas', 'BRASA-202-PRADERA': 'pan' } as const;
 
@@ -53,5 +53,38 @@ describe('las consecuencias pesan en la Cosecha (BRASA-202-PRADERA)', () => {
     expect(pb - pa).toBeGreaterThanOrEqual(4);
     expect(B.e.flags.descuento_pan).toBe(true);
     expect(A.e.flags.descuento_pan).toBeUndefined();
+  });
+});
+
+describe('Distrito 11: el mismo motor tras subir al tren', () => {
+  const casos = { 'GALERIA-202-PRADERA': 'plaga', 'TIZON-101-VETA': 'agua' } as const;
+  const res = Object.fromEntries(Object.keys(casos).flatMap((s) => (['A', 'B'] as const).map((p) => {
+    const { e } = simular(s, p);
+    return [`${s}:${p}`, simularDistrito(e, p, 11)];
+  })));
+  for (const [s, pl] of Object.entries(casos)) {
+    for (const p of ['A', 'B'] as const) {
+      it(`${s} · política ${p}: ${pl}, Cosecha, arena, regreso y tren`, () => {
+        const d = res[`${s}:${p}`];
+        expect(d.plantilla).toBe(pl);
+        expect(d.desenlace).toBe(p);
+        expect(d.capitulo).toBe('completo');
+        expect(d.obstaculo).toMatch(/resuelto$/);
+        expect(d.flags).toContain('ayto_abierto');
+      });
+    }
+  }
+  it('las dos salidas dejan el distrito distinto', () => {
+    const aA = res['TIZON-101-VETA:A'], aB = res['TIZON-101-VETA:B'];
+    expect(aA.flags).toContain('agua_turnos'); expect(aB.flags).toContain('agua_cuota');
+    expect(aA.visible.seco).toBe(false); expect(aB.visible.seco).toBe(true);
+    expect(aA.reputacion.vecinos).toBeGreaterThan(aB.reputacion.vecinos);
+    const pA = res['GALERIA-202-PRADERA:A'], pB = res['GALERIA-202-PRADERA:B'];
+    expect(pA.flags).toContain('plaga_curada'); expect(pB.flags).toContain('plaga_quemada');
+    expect(pB.visible.quemados).toBe(true); expect(pA.visible.quemados).toBe(false);
+  });
+  it('es determinista', () => {
+    const una = () => { const { e } = simular('TIZON-101-VETA', 'A'); return simularDistrito(e, 'A', 11); };
+    expect(una()).toEqual(una());
   });
 });
