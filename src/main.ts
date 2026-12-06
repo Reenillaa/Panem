@@ -75,12 +75,13 @@ class Juego {
 
   // ---------------------------------------------------------------- arranque
   async iniciar() {
-    [this.pj] = await Promise.all([Personajes.cargar(), cargarArte('d12'), cargarArte('ui')]);
+    [this.pj] = await Promise.all([Personajes.cargar(), cargarArte('d12c'), cargarArte('ui')]);
     this.servidor = await api.disponible();
     this.usuario = this.servidor ? await api.yo() : null;
     this.prepararGuardado();
     requestAnimationFrame((t) => this.frame(t));
     const q = new URLSearchParams(location.search);
+    if (import.meta.env.DEV) (window as any).__juego = this;   // capturas de prueba (solo en desarrollo)
     if (q.get('nueva')) { await this.empezar({ nombre: q.get('nombre') ?? 'Ceniza', origen: q.get('origen') ?? 'veta', look: { base: 'a1', aspecto: {} }, semilla: q.get('nueva')! }, !q.has('sinintro')); return; }
     this.menu();
   }

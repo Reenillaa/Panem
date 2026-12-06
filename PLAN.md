@@ -11,8 +11,7 @@ con un solo estilo coherente: píxel de arte = 2 px de mundo, paleta común por 
 
 - [x] Repo con código TypeScript, servidor, API PHP, build reproducible, 18 pruebas.
 - [x] Skills instaladas en `~/.claude/skills`: pixel-art-studio, pixel-art-sprites, pixel-art.
-- [x] `scripts/py/arte_d12.py`: 17 casas (tejado de MAPA-12 + fachada con puerta a la altura del A1),
-      mina, raíles, vagonetas, valla, bosque, suelos, cajas, barriles → `public/arte/d12`.
+- [x] (descartado por el propietario) `scripts/py/arte_d12.py` sacaba el 12 de MAPA-12; su salida ya no se usa.
 - [x] Motor: `src/engine/arte.ts` (precarga), `lienzo` en objetos del mapa, texturas de suelo de lámina.
 - [x] UI base con el estilo de las láminas (`src/ui/laminas.css`, `scripts/py/arte_ui.py`): serif Alegreya,
       paneles con filete dorado y remaches, emblema y banderín de la lámina, botones con esquinas cortadas.
@@ -26,11 +25,13 @@ casa verde con árboles y valla, Estación de Carbón con vagonetas y vía, Prad
 Estación de Carbón, Vestidores; casa, dormitorio, Ayuntamiento, taberna, baños),
 **fila 4 = animaciones** (caminar 4 direcciones, cargar carbón, hornear pan, hablar con «…»/«!», recoger, reparar).
 
-- [ ] `scripts/py/arte_collage.py`: texturas de la fila 1 (adoquín, teja roja, piedra, madera, hierba) y
-      generador de edificios completos con esas texturas (tejado de teja con cumbrera y alero, muro de piedra,
-      puertas y ventanas iluminadas de la lámina a escala A1), farolas, tendederos, barriles, sacos de carbón.
-- [ ] Rehacer `src/world/d12.ts` con ese aspecto: calles de adoquín estrechas, casas de teja roja, plaza,
-      Estación de Carbón con vía y vagonetas, Pradera con ovejas y valla, casa verde.
+- [x] `scripts/py/arte_collage.py` → `public/arte/d12c`: rampas medidas en la lámina, 15 casas (teja y pizarra,
+      revoque gris/oliva/ocre o mampostería, arcos de dovelas claras, ventanas encendidas, postigos, jardineras,
+      chimeneas), Panadería/Clínica/Mercado Negro con toldo y letrero, Ayuntamiento, Estación de Carbón, caseta
+      del andén, bocamina, suelos (adoquín, losa, grava, hierba, Pradera, bosque, carbón, tierra), árboles,
+      arbustos, ovejas, gato, valla, vía con balasto, vagonetas, barriles, cajas, sacos, macetas, tendedero, farola.
+- [x] `src/world/d12.ts` con ese aspecto (misma planta y puntos de la historia: no se rompe nada).
+- [ ] Luz de atardecer: halos de farolas y ventanas cuando oscurece (las viñetas son de tarde).
 - [ ] Interiores y tiendas del 12 como las filas 2-3 (suelo de madera/piedra, mostradores, rótulos con icono).
 - [ ] Animaciones de la fila 4 recortadas del fondo crema: trabajar (cargar carbón, hornear, reparar), recoger,
       iconos de «…», «!», corazón, pan.

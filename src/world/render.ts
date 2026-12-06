@@ -7,10 +7,11 @@ import { rasterToCanvas } from '../engine/view';
 import type { MapaDef, ObjMapa } from './mapa';
 import { arte } from '../engine/arte';
 
-// Texturas de lámina por tipo de suelo (exteriores del 12). El carbón usa la grava oscurecida.
+// Texturas de la lámina D12-collage por tipo de suelo (exteriores).
 const TEXTURAS: Partial<Record<string, { id: string; tinte?: string }>> = {
-  grava: { id: 'd12/suelo_grava' }, carbon: { id: 'd12/suelo_grava', tinte: 'rgba(8,6,8,0.45)' },
-  hierba: { id: 'd12/suelo_hierba' }, pradera: { id: 'd12/suelo_pradera' }, bosque: { id: 'd12/suelo_pradera', tinte: 'rgba(10,24,8,0.5)' },
+  adoquin: { id: 'd12c/suelo_adoquin' }, grava: { id: 'd12c/suelo_grava' }, losa: { id: 'd12c/suelo_losa' },
+  carbon: { id: 'd12c/suelo_carbon' }, tierra: { id: 'd12c/suelo_tierra' },
+  hierba: { id: 'd12c/suelo_hierba' }, pradera: { id: 'd12c/suelo_pradera' }, bosque: { id: 'd12c/suelo_bosque' },
 };
 
 /** Pinta las texturas encima del suelo procedural, con borde irregular (escalonado) entre tipos. */
