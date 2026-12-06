@@ -14,13 +14,26 @@ con un solo estilo coherente: píxel de arte = 2 px de mundo, paleta común por 
 - [x] `scripts/py/arte_d12.py`: 17 casas (tejado de MAPA-12 + fachada con puerta a la altura del A1),
       mina, raíles, vagonetas, valla, bosque, suelos, cajas, barriles → `public/arte/d12`.
 - [x] Motor: `src/engine/arte.ts` (precarga), `lienzo` en objetos del mapa, texturas de suelo de lámina.
-- [ ] UI con el estilo de las láminas (UI-tienda-diario-reputacion, UI-fases-y-cosecha, EDITOR, MENU, UI-dialogos-C-y-A):
-      marco marrón oscuro con borde dorado, cabecera con laureles + Capitolio, banderín granate con espiga,
-      botones dorados/naranja, tipografía serif clara para títulos.
-- [ ] Pantalla de título con MENU.png (permitido: "su encuadre es solo para el menú").
-- [ ] Edificios singulares del 12 en el mismo estilo (plaza y Ayuntamiento, panadería, clínica, Hob,
-      Estación de Carbón, vestuarios, estación de tren) a partir de D12-collage.
-- [ ] Interiores del 12 con el estilo del collage (casa, panadería, clínica, Hob, Ayuntamiento, vestuarios).
+- [x] UI base con el estilo de las láminas (`src/ui/laminas.css`, `scripts/py/arte_ui.py`): serif Alegreya,
+      paneles con filete dorado y remaches, emblema y banderín de la lámina, botones con esquinas cortadas.
+- [x] Pantalla de título con MENU.png y botones reales encima.
+
+### DIRECCIÓN DEL PROPIETARIO (6-dic): el 12 se ve como **D12-collage.png**, no como MAPA-12
+Cada lámina de distrito (D12-collage, D11…D01, CAPITOLIO-collage) se lee así:
+**fila 1 = exterior / mapa** (calles empedradas, tejados de teja roja, farolas encendidas, ropa tendida,
+casa verde con árboles y valla, Estación de Carbón con vagonetas y vía, Pradera con ovejas y valla de madera),
+**filas 2-3 = tiendas e interiores** (Panadería con toldo a rayas, Mercado Negro con toldo rojo, Clínica,
+Estación de Carbón, Vestidores; casa, dormitorio, Ayuntamiento, taberna, baños),
+**fila 4 = animaciones** (caminar 4 direcciones, cargar carbón, hornear pan, hablar con «…»/«!», recoger, reparar).
+
+- [ ] `scripts/py/arte_collage.py`: texturas de la fila 1 (adoquín, teja roja, piedra, madera, hierba) y
+      generador de edificios completos con esas texturas (tejado de teja con cumbrera y alero, muro de piedra,
+      puertas y ventanas iluminadas de la lámina a escala A1), farolas, tendederos, barriles, sacos de carbón.
+- [ ] Rehacer `src/world/d12.ts` con ese aspecto: calles de adoquín estrechas, casas de teja roja, plaza,
+      Estación de Carbón con vía y vagonetas, Pradera con ovejas y valla, casa verde.
+- [ ] Interiores y tiendas del 12 como las filas 2-3 (suelo de madera/piedra, mostradores, rótulos con icono).
+- [ ] Animaciones de la fila 4 recortadas del fondo crema: trabajar (cargar carbón, hornear, reparar), recoger,
+      iconos de «…», «!», corazón, pan.
 - [ ] Arena del bosque con ARENA-bosque.png.
 - [ ] Distrito 11 → 1 y Capitolio (02-Ampliacion), en el orden del prompt maestro.
 - [ ] Despliegue: `npm run pages` (GitHub Pages en /docs) y Hostinger (panem.fernandorenilla.es).

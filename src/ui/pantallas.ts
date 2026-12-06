@@ -14,12 +14,15 @@ import type { Combate } from '../game/combate';
 import { barra as mjBarra } from './minijuegos';
 import { randomSeed, normalizeSeed } from '../core/rng';
 import type { Usuario } from '../guardado';
+import { arte } from '../engine/arte';
 
 const CONF = new Set(['Enter', 'Space', 'KeyE', 'NumpadEnter']);
 
 // ---------------------------------------------------------------- emblema
 /** Emblema de laurel con cúpula, dibujado en píxeles (cabecera de paneles y menú). */
-export function emblema(escala = 2): HTMLCanvasElement {
+export function emblema(escala = 2): HTMLElement {
+  const img = arte('ui/emblema');
+  if (img) { const e = img.cloneNode() as HTMLImageElement; e.className = 'emb'; e.style.width = `calc(var(--u) * ${escala * 40})`; return e; }
   const c = document.createElement('canvas'); c.width = 42 * escala; c.height = 22 * escala;
   const x = c.getContext('2d')!; x.scale(escala, escala);
   const p = (px: number, py: number, w: number, hh: number, col: string) => { x.fillStyle = col; x.fillRect(px, py, w, hh); };
@@ -38,7 +41,7 @@ export function menuPrincipal(ui: UI, o: { hayPartida: boolean; usuario: Usuario
     const ops: { t: string; v: OpcionMenu; off?: boolean }[] = [
       { t: 'Continuar', v: 'continuar', off: !o.hayPartida },
       { t: 'Nueva partida', v: 'nueva' },
-      { t: o.usuario ? `Cuenta: ${o.usuario.usuario}` : 'Cuenta y guardado', v: 'cuenta', off: !o.servidor },
+      { t: o.servidor ? (o.usuario ? `Cuenta: ${o.usuario.usuario}` : 'Cargar partida') : 'Cargar partida', v: o.servidor ? 'cuenta' : 'continuar', off: !o.servidor && !o.hayPartida },
       { t: 'Ajustes', v: 'ajustes' },
     ];
     let sel = ops.findIndex((x) => !x.off);
@@ -50,7 +53,9 @@ export function menuPrincipal(ui: UI, o: { hayPartida: boolean; usuario: Usuario
     pintar();
     const logo = h('div', { class: 'logoMenu' }, emblema(3), h('div', { class: 'palabra' }, 'PANEM'), h('div', { class: 'lema' }, 'Capítulo 1 · Distrito 12'));
     const pie = h('div', { class: 'pieMenu' }, o.servidor ? (o.usuario ? 'Guardado en tu cuenta' : 'Guardado en este navegador') : 'Guardado en este navegador (sin servidor)');
-    const el = h('div', { class: 'menuIzq' }, logo, lista, pie);
+    const fondo = arte('ui/titulo_fondo');
+    const el = h('div', { class: `menuIzq${fondo ? ' conFondo' : ''}` }, logo, lista, pie);
+    if (fondo) el.style.backgroundImage = `url(${fondo.src})`;
     return {
       el, tecla: (e) => {
         const mov = (d: number) => { let i = sel; do i = (i + d + ops.length) % ops.length; while (ops[i].off); sel = i; sonido('mover'); pintar(); };

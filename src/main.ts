@@ -3,7 +3,10 @@
 // arena en tiempo real con combate por turnos, regreso y paso al Distrito 11. Guardado local o en cuenta.
 import '@fontsource/pixelify-sans/400.css';
 import '@fontsource/pixelify-sans/600.css';
+import '@fontsource/alegreya/500.css';
+import '@fontsource/alegreya/700.css';
 import './ui/estilo.css';
+import './ui/laminas.css';
 import { View, VIEW_W, VIEW_H, rasterToCanvas } from './engine/view';
 import { Input, DirKey } from './engine/input';
 import { Walker } from './engine/walker';
@@ -72,7 +75,7 @@ class Juego {
 
   // ---------------------------------------------------------------- arranque
   async iniciar() {
-    [this.pj] = await Promise.all([Personajes.cargar(), cargarArte('d12')]);
+    [this.pj] = await Promise.all([Personajes.cargar(), cargarArte('d12'), cargarArte('ui')]);
     this.servidor = await api.disponible();
     this.usuario = this.servidor ? await api.yo() : null;
     this.prepararGuardado();

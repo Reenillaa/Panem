@@ -22,6 +22,7 @@
     "pages": "npm run sprites && vite build --outDir docs --emptyOutDir"
   },
   "dependencies": {
+    "@fontsource/alegreya": "^5.3.0",
     "express": "^4.21.2",
     "mysql2": "^3.11.5"
   },

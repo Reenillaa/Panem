@@ -4,6 +4,7 @@
 import { View, VIEW_W, VIEW_H } from '../engine/view';
 import type { Dialogo } from '../game/historia';
 import { sonido } from './sonido';
+import { arte } from '../engine/arte';
 
 export interface Modal { el: HTMLElement; tecla?(e: KeyboardEvent): boolean; cerrar?(): void; }
 export interface OpcionUI<T> { texto: string; valor: T; bloqueada?: string; sub?: string; }
@@ -59,7 +60,12 @@ export class UI {
 
   get ocupado() { return this.pila.length > 0; }
 
-  abrir(m: Modal) { this.pila.push(m); this.capa.append(m.el); return m; }
+  abrir(m: Modal) {
+    this.pila.push(m); this.capa.append(m.el);
+    const band = arte('ui/banderin');
+    if (band) for (const h1 of m.el.querySelectorAll<HTMLElement>('.panel > h1')) if (!h1.querySelector('.band')) { const b = band.cloneNode() as HTMLImageElement; b.className = 'band'; h1.append(b); }
+    return m;
+  }
   cerrar(m: Modal) { this.pila = this.pila.filter((x) => x !== m); m.el.remove(); m.cerrar?.(); }
   cerrarTodo() { [...this.pila].forEach((m) => this.cerrar(m)); }
 

@@ -1,0 +1,112 @@
+/* Capa de estilo calcada de las láminas UI-tienda-diario-reputacion, UI-fases-y-cosecha, EDITOR,
+   MENU y UI-dialogos-C-y-A: tipografía serif crema, paneles marrón casi negro con doble filete
+   dorado y remaches, cabecera con laureles + Capitolio y banderín granate, botones con esquinas
+   cortadas (oscuros con filete naranja; el elegido, naranja encendido con brillo). */
+:root {
+  --serif: 'Alegreya', Georgia, serif;
+  --filete: #c8772b; --filete2: #f0a33c; --remache: #8a5a2a;
+  --panel: #1d1815; --panel2: #262019; --crema: #f4e4c4; --crema2: #e2cfa6;
+}
+#capa { font-family: var(--serif); }
+#capa .hud, #capa .avisos, #capa .zona { font-family: var(--serif); }
+
+/* ---------------------------------------------------------------- paneles */
+#capa .panel {
+  background:
+    radial-gradient(circle at calc(var(--u)*9) calc(var(--u)*9), var(--remache) calc(var(--u)*2.5), transparent calc(var(--u)*3.5)),
+    radial-gradient(circle at calc(100% - var(--u)*9) calc(var(--u)*9), var(--remache) calc(var(--u)*2.5), transparent calc(var(--u)*3.5)),
+    radial-gradient(circle at calc(var(--u)*9) calc(100% - var(--u)*9), var(--remache) calc(var(--u)*2.5), transparent calc(var(--u)*3.5)),
+    radial-gradient(circle at calc(100% - var(--u)*9) calc(100% - var(--u)*9), var(--remache) calc(var(--u)*2.5), transparent calc(var(--u)*3.5)),
+    linear-gradient(#221c18, #191512);
+  border: calc(var(--u)*3) solid #0f0c0a;
+  box-shadow: inset 0 0 0 calc(var(--u)*2) var(--filete), inset 0 0 0 calc(var(--u)*5) #2a1d14, inset 0 0 0 calc(var(--u)*6) #6a4220,
+    0 calc(var(--u)*6) calc(var(--u)*24) #000a;
+  border-radius: calc(var(--u)*4);
+  padding: 0 calc(var(--u)*22) calc(var(--u)*18);
+  color: var(--crema);
+}
+#capa .panel > h1 {
+  position: relative; display: flex; align-items: center; justify-content: center; gap: calc(var(--u)*16);
+  margin: 0 calc(var(--u)*-22) calc(var(--u)*10); padding: calc(var(--u)*14) calc(var(--u)*90) calc(var(--u)*12);
+  font-family: var(--serif); font-weight: 700; font-size: calc(var(--u)*34); color: var(--crema);
+  text-shadow: 0 calc(var(--u)*2) 0 #000;
+  background: linear-gradient(#1a1512, #13100e);
+  border-bottom: calc(var(--u)*2) solid var(--filete);
+  box-shadow: 0 calc(var(--u)*3) 0 #2a1d14, 0 calc(var(--u)*4) 0 #6a4220;
+}
+#capa .panel > h1::before, #capa .panel > h1::after { content: ''; display: block; width: calc(var(--u)*44); height: calc(var(--u)*3); background: var(--filete2); order: 1; }
+#capa .panel > h1::before { order: -1; }
+#capa .panel > h1 .emb { position: absolute; left: calc(var(--u)*22); top: 50%; transform: translateY(-50%); width: calc(var(--u)*118); height: auto; margin: 0; }
+#capa .panel > h1 .emb ~ .emb { display: none; }
+#capa .panel > h1 .band { position: absolute; right: calc(var(--u)*24); top: calc(var(--u)*-3); width: calc(var(--u)*46); height: auto; image-rendering: pixelated; }
+#capa .panel.estrecho > h1 { padding-left: calc(var(--u)*60); padding-right: calc(var(--u)*60); font-size: calc(var(--u)*28); }
+#capa .panel.estrecho > h1 .emb { width: calc(var(--u)*70); }
+#capa .panel .sub { font-family: var(--serif); color: var(--crema2); font-size: calc(var(--u)*16); border-bottom-color: #3a2a1a; }
+#capa .panel h2 { font-family: var(--serif); font-weight: 700; color: var(--filete2); }
+#capa .panel table.lista { border-collapse: separate; border-spacing: 0 calc(var(--u)*4); }
+#capa .panel table.lista tr { background: #251e19; }
+#capa .panel table.lista tr.sel { background: linear-gradient(90deg, #5a3510, #3a2410); box-shadow: inset 0 0 0 calc(var(--u)*2) var(--filete2); }
+#capa .precio { color: var(--filete2); font-weight: 700; }
+
+/* ---------------------------------------------------------------- botones con esquinas cortadas */
+#capa .btn, #capa .mbtn, #capa .op, #capa .pestanas button {
+  --c: calc(var(--u)*7);
+  font-family: var(--serif); font-weight: 700;
+  clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c));
+  border: calc(var(--u)*2) solid transparent; border-radius: 0;
+  background: linear-gradient(#211a16, #17120f) padding-box, linear-gradient(var(--filete), #8a4a18) border-box;
+  color: var(--crema); text-shadow: 0 calc(var(--u)*2) 0 #000; box-shadow: none;
+}
+#capa .btn:not(.sec), #capa .mbtn.sel, #capa .op.sel, #capa .pestanas button.sel, #capa .tarjeta.sel .btn {
+  background: linear-gradient(#f6b24a, #e08a22 55%, #c86a14) padding-box, linear-gradient(#ffe0a0, #b05a10) border-box;
+  color: #fff4e0; text-shadow: 0 calc(var(--u)*2) 0 #6a3000, 0 0 calc(var(--u)*2) #6a3000;
+  filter: drop-shadow(0 0 calc(var(--u)*6) #ff9a2a99);
+}
+#capa .btn:disabled, #capa .mbtn:disabled { filter: none; opacity: .45; }
+
+/* ---------------------------------------------------------------- tarjetas (tienda, entrenamiento, diario) */
+#capa .tarjeta {
+  background: linear-gradient(#2a221c, #1d1814); border: calc(var(--u)*2) solid #4a3420; border-radius: calc(var(--u)*4);
+  box-shadow: inset 0 0 0 calc(var(--u)*1) #000;
+}
+#capa .tarjeta.sel { border-color: var(--filete2); box-shadow: 0 0 calc(var(--u)*8) #f0a33c66, inset 0 0 0 calc(var(--u)*1) #000; }
+#capa .barra { background: #120e0c; border: calc(var(--u)*2) solid #3a2a1a; border-radius: calc(var(--u)*2); }
+#capa .barra i { background: linear-gradient(#ffc24a, #e08a22); }
+
+/* ---------------------------------------------------------------- título (MENU) */
+#capa .menuIzq.conFondo {
+  inset: 0; width: auto; padding: 0; background: center / 100% 100% no-repeat;
+  display: block; image-rendering: auto;
+}
+#capa .menuIzq.conFondo .logoMenu { display: none; }
+#capa .menuIzq.conFondo .menuBotones {
+  position: absolute; left: 4.1%; top: 41.6%; width: 23.1%; gap: calc(var(--u)*13.5);
+}
+#capa .menuIzq.conFondo .mbtn { font-size: calc(var(--u)*21); padding: calc(var(--u)*9) 0; letter-spacing: .01em; }
+#capa .menuIzq.conFondo .pieMenu { position: absolute; left: 4.1%; bottom: 3%; color: #a08a68; font-size: calc(var(--u)*12); }
+
+/* ---------------------------------------------------------------- diálogos */
+/* A: caja crema inferior con nombre en pestaña y flecha naranja */
+#capa .cajaA {
+  font-family: var(--serif); font-size: calc(var(--u)*21); background: #f7eed8; color: #2a2230;
+  border: calc(var(--u)*3) solid #262838; border-radius: calc(var(--u)*6);
+  box-shadow: inset 0 0 0 calc(var(--u)*2) #fffaf0, inset 0 0 0 calc(var(--u)*4) #c9b48a, 0 calc(var(--u)*4) 0 #0006;
+  padding: calc(var(--u)*16) calc(var(--u)*24);
+}
+#capa .cajaA .nombre {
+  background: #2a2a3a; color: #f7eed8; border: calc(var(--u)*2) solid #e0b45a; border-radius: calc(var(--u)*6) calc(var(--u)*6) 0 0;
+  font-weight: 700; font-size: calc(var(--u)*16); padding: calc(var(--u)*2) calc(var(--u)*16);
+}
+#capa .cajaA .flecha { border-top-color: #d9821e; }
+/* C: bocadillo blanco con pico hacia quien habla y «E · Seguir» */
+#capa .bocadillo {
+  font-family: var(--serif); font-size: calc(var(--u)*17); background: #fbf6ea; color: #2a2230;
+  border: calc(var(--u)*2.5) solid #262838; border-radius: calc(var(--u)*8); padding: calc(var(--u)*8) calc(var(--u)*14) calc(var(--u)*16);
+  box-shadow: 0 calc(var(--u)*3) 0 #0005;
+}
+#capa .bocadillo .quien { font-weight: 700; color: #7a4a1a; }
+#capa .bocadillo .seguir { font-size: calc(var(--u)*11); color: #5a5060; }
+#capa .bocadillo .seguir::before { content: 'E · Seguir '; }
+
+/* ---------------------------------------------------------------- HUD discreto */
+#capa .hud > * { font-family: var(--serif); }
