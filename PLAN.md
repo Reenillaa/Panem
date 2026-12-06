@@ -35,8 +35,9 @@ Estación de Carbón, Vestidores; casa, dormitorio, Ayuntamiento, taberna, baño
 - [x] Interiores como las filas 2-3: pared del fondo de 3 casillas (madera, piedra, revoque con friso, mina),
       suelo de tablas/losas, muros laterales y delantero con felpudo, muebles nuevos (cama de cuadros, literas,
       estufa y horno encendidos, estanterías, mostradores, estandarte, taquillas...), faroles y cuadros, zoom x1,5.
-- [ ] Animaciones de la fila 4 recortadas del fondo crema: trabajar (cargar carbón, hornear, reparar), recoger,
-      iconos de «…», «!», corazón, pan.
+- [x] Animaciones de la fila 4: capas de herramienta a resolución del A1 (pala con carbón, pico, martillo,
+      pala de horno) en una viñeta animada dentro de los minijuegos de trabajo; bocadillos «…» (cerca),
+      «!» (recado o conflicto pendiente), pan (espera pan), corazón (al entregar); brillo en hierbas por recoger.
 - [ ] Arena del bosque con ARENA-bosque.png.
 - [ ] Distrito 11 → 1 y Capitolio (02-Ampliacion), en el orden del prompt maestro.
 - [ ] Despliegue: `npm run pages` (GitHub Pages en /docs) y Hostinger (panem.fernandorenilla.es).

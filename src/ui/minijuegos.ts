@@ -24,7 +24,11 @@ function fondo(x: CanvasRenderingContext2D) {
   x.fillStyle = '#1e1612'; for (let i = 0; i < W; i += 8) x.fillRect(i, 0, 1, H);
 }
 
-export interface OpcBarra { titulo: string; instr: string; golpes: number; velocidad?: number; zona?: number; semilla?: string; }
+export interface OpcBarra {
+  titulo: string; instr: string; golpes: number; velocidad?: number; zona?: number; semilla?: string;
+  /** Viñeta animada a la izquierda (fila 4 de la lámina: el A1 trabajando). t en segundos; golpe = último golpe. */
+  vineta?: (x: CanvasRenderingContext2D, t: number, golpe: number) => void;
+}
 
 export function barra(ui: UI, o: OpcBarra): Promise<number> {
   if (auto() !== undefined) return Promise.resolve(auto()!);
@@ -35,10 +39,11 @@ export function barra(ui: UI, o: OpcBarra): Promise<number> {
     const notas: number[] = [];
     let zc = 0.3 + r.next() * 0.4, zw = o.zona ?? 0.16;
     const vel = o.velocidad ?? 0.9;
-    let flash = 0, flashOk = false;
+    let flash = 0, flashOk = false, ultimo = -9;
     const pintar = () => {
       const x = m.x; fondo(x);
-      const bx = 24, bw = W - 48, by = 46, bh = 28;
+      const bx = o.vineta ? 142 : 24, bw = W - bx - 24, by = 46, bh = 28;
+      if (o.vineta) { x.save(); x.beginPath(); x.rect(6, 4, 124, H - 8); x.clip(); o.vineta(x, t, ultimo); x.restore(); x.strokeStyle = '#c99b45'; x.lineWidth = 2; x.strokeRect(6, 4, 124, H - 8); }
       x.fillStyle = '#2a1f1a'; x.fillRect(bx - 3, by - 3, bw + 6, bh + 6);
       x.fillStyle = '#3a2a20'; x.fillRect(bx, by, bw, bh);
       x.fillStyle = '#6a8a3a'; x.fillRect(bx + (zc - zw / 2) * bw, by, zw * bw, bh);
@@ -46,7 +51,7 @@ export function barra(ui: UI, o: OpcBarra): Promise<number> {
       x.fillStyle = '#f6b84a'; x.fillRect(bx + pos * bw - 2, by - 8, 5, bh + 16);
       x.fillStyle = '#1b1718'; x.fillRect(bx + pos * bw - 1, by - 6, 3, bh + 12);
       if (flash > 0) { x.fillStyle = flashOk ? 'rgba(168,192,96,.25)' : 'rgba(224,96,80,.25)'; x.fillRect(0, 0, W, H); }
-      for (let k = 0; k < o.golpes; k++) { x.fillStyle = k < notas.length ? (notas[k] > 0.5 ? '#a8c060' : notas[k] > 0 ? '#f6b84a' : '#e06050') : '#4a3626'; x.fillRect(W / 2 - o.golpes * 9 + k * 18, 92, 12, 12); }
+      for (let k = 0; k < o.golpes; k++) { x.fillStyle = k < notas.length ? (notas[k] > 0.5 ? '#a8c060' : notas[k] > 0 ? '#f6b84a' : '#e06050') : '#4a3626'; x.fillRect(bx + bw / 2 - o.golpes * 9 + k * 18, 92, 12, 12); }
     };
     const bucle = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt; flash -= dt;
@@ -59,7 +64,7 @@ export function barra(ui: UI, o: OpcBarra): Promise<number> {
       if (espera > 0 || notas.length >= o.golpes) return;
       const d = Math.abs(pos - zc) / (zw / 2);
       const n = d <= 1 / 3 ? 1 : d <= 1 ? 0.6 : d <= 1.6 ? 0.2 : 0;
-      notas.push(n); flash = 0.15; flashOk = n >= 0.6; sonido(n >= 0.6 ? 'golpe' : 'no');
+      notas.push(n); flash = 0.15; flashOk = n >= 0.6; ultimo = t; sonido(n >= 0.6 ? 'golpe' : 'no');
       golpe++; zc = 0.15 + r.next() * 0.7; zw = Math.max(0.08, zw * 0.92);
       m.marcador.textContent = n === 1 ? '¡Perfecto!' : n >= 0.6 ? 'Bien' : n > 0 ? 'Justo' : 'Fallo';
       espera = 0.35;

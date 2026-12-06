@@ -15,7 +15,7 @@ import { TILE } from './art/d12';
 import { paracaidas } from './art/arena';
 import { Rng, derive } from './core/rng';
 import { Personajes, Look } from './personajes';
-import { cargarArte } from './engine/arte';
+import { cargarArte, arte } from './engine/arte';
 import { UI, h, barra } from './ui/ui';
 import { sonido } from './ui/sonido';
 import * as P from './ui/pantallas';
@@ -48,6 +48,8 @@ function sombra() {
 }
 
 class Juego {
+  /** Corazón sobre quien recibe un recado (fila 4: «Usar / Entregar»), con la hora en que se dio. */
+  corazones = new Map<string, number>();
   view: View; input = new Input(); ui: UI;
   pj!: Personajes;
   e: Estado | null = null;
@@ -358,6 +360,7 @@ class Juego {
     for (const d of capas.suelo) d.draw(ctx);
     lista.sort((a, b) => a.baseY - b.baseY).forEach((d) => d.draw(ctx));
     for (const d of capas.techo) d.draw(ctx);
+    if (this.e && !this.arena && this.modo === 'juego') this.dibujarAvisos(ctx);
     // luz: noche en el 12 o en la arena, galería a oscuras con lámpara
     const e = this.e ?? (this as any).fondoMenu as Estado;
     let noche = 0;
@@ -369,6 +372,34 @@ class Juego {
     if (!this.arena) dibujarHalos(ctx, capas.luces, this.mapa.exterior ? Math.min(1, noche * 2.2) : 0.5, this.t);
     if (this.mapa.exterior && e && !this.arena && e.fase === 2) { ctx.fillStyle = 'rgba(240,140,60,0.10)'; ctx.fillRect(this.cam.x, this.cam.y, this.view.worldW, this.view.worldH); }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  /** Bocadillos «…», «!», pan y corazón sobre los vecinos y brillo en lo que se puede recoger. */
+  dibujarAvisos(ctx: CanvasRenderingContext2D) {
+    const e = this.e!;
+    const libre = this.libre, bote = Math.round(Math.sin(this.t * 3.2) * 2);
+    for (const a of this.actores) {
+      if (!a.npc) continue;
+      const lejos = Math.abs(a.w.tx - this.yo.tx) + Math.abs(a.w.ty - this.yo.ty);
+      const dado = this.corazones.get(a.npc.id);
+      let tipo: string | null = dado !== undefined && this.t - dado < 2.5 ? 'corazon' : null;
+      if (!tipo && libre) tipo = Hi.iconoNpc(e, a.npc.id) ?? (lejos <= 2 ? 'hablar' : null);
+      const img = tipo && arte(`d12c/bocadillo_${tipo}`);
+      if (!img) continue;
+      const f = a.w.feet();
+      ctx.drawImage(img, Math.round(f.x + 4), Math.round(f.y - 66 - img.height + bote));
+    }
+    if (!libre || !this.mapa.exterior) return;
+    const br = arte('d12c/brillo'); if (!br) return;
+    for (const [k, uso] of this.mapa.usos) {
+      if (!uso.startsWith('hierbas:') || e.flags[`hierba_${uso.slice(8)}_${e.dia}`]) continue;
+      const x = k % this.mapa.w, y = Math.floor(k / this.mapa.w);
+      if (Math.abs(x - this.yo.tx) + Math.abs(y - this.yo.ty) > 6) continue;
+      const fase = (this.t * 1.5 + x * 0.37) % 1;
+      ctx.globalAlpha = fase < 0.6 ? 1 : 0.35;
+      ctx.drawImage(br, x * TILE + (TILE - br.width) / 2, y * TILE + 4 - (fase < 0.6 ? 2 : 0));
+      ctx.globalAlpha = 1;
+    }
   }
 
   hud() {
@@ -460,7 +491,9 @@ class Juego {
       return;
     }
     const d = Hi.hablar(e, a.npc!.id);
+    if (Object.values(e.conflicto.participantes).includes(a.npc!.id)) e.conflicto.pasos[`hablado_${a.npc!.id}`] = true;
     const acc = await this.decir(d);
+    if (acc?.startsWith('recado_entregar')) this.corazones.set(a.npc!.id, this.t);
     if (d.escena) await this.escena(d.escena);
     if (acc && acc !== 'nada') await this.procesar(Hi.elegir(e, acc));
   }
@@ -501,18 +534,41 @@ class Juego {
     this.pedirGuardado();
   }
 
+  /** Viñeta de trabajo como la fila 4 de la lámina: el A1 con la herramienta, sobre el sitio. */
+  vinetaTrabajo(accion: 'pala' | 'hornear' | 'pico' | 'martillo') {
+    const sheet = this.yo.anim.sheet, m = sheet.meta;
+    const fondo = accion === 'hornear' ? arte('d12c/in_horno') : accion === 'pala' ? arte('d12c/vagoneta') : accion === 'martillo' ? arte('d12c/valla') : null;
+    const suelo = arte(accion === 'hornear' ? 'd12c/in_suelo_madera' : accion === 'pico' ? 'd12c/in_suelo_roca' : 'd12c/suelo_carbon');
+    const pared = arte(accion === 'hornear' ? 'd12c/in_pared_piedra' : 'd12c/in_pared_mina');
+    return (x: CanvasRenderingContext2D, t: number, golpe: number) => {
+      x.imageSmoothingEnabled = false;
+      if (pared) { x.fillStyle = x.createPattern(pared, 'repeat')!; x.fillRect(0, 0, 140, 70); }
+      if (suelo) { x.fillStyle = x.createPattern(suelo, 'repeat')!; x.fillRect(0, 70, 140, 60); }
+      if (fondo && accion === 'hornear') x.drawImage(fondo, 28, -8, 80, 100);
+      if (fondo && accion === 'pala') x.drawImage(fondo, 70, 44, 68, 56);
+      // tras un golpe acertado la animación da el golpe (fotograma 2) y luego sigue en bucle
+      const k = t - golpe < 0.25 ? 2 : Math.floor(t * 5) % 4;
+      const fr = (accion === 'hornear' ? m.tags['espalda_reposo'] : m.tags['derecha_reposo'])?.[0] ?? 0;
+      const s = 1.5, px = accion === 'hornear' ? 32 : 26, py = accion === 'hornear' ? 22 : 18, bob = k === 2 ? 2 : 0;
+      x.drawImage(this.sombraC, px + 14 * s - 4, py + 61 * s, 44, 12);
+      x.drawImage(sheet.img, fr * m.frameW, 0, m.frameW, m.frameH, px, py + bob, m.frameW * s, m.frameH * s);
+      const capa = arte(`d12c/acc_${accion}${k}`);
+      if (capa) x.drawImage(capa, px, py + bob, 48 * s, 64 * s);
+    };
+  }
+
   async minijuego(tipo: 'carbon' | 'horno' | 'escombros', arg?: string) {
     const e = this.e!;
     const sem = `${e.semilla}:${tipo}:${e.dia}:${e.fase}:${arg ?? ''}`;
     if (tipo === 'carbon') {
-      const n = await MJ.barra(this.ui, { titulo: 'Turno en la Estación de Carbón', instr: 'Tres carretillas. Pulsa E cuando la pala esté en la zona verde.', golpes: 3, semilla: sem });
+      const n = await MJ.barra(this.ui, { titulo: 'Turno en la Estación de Carbón', instr: 'Tres carretillas. Pulsa E cuando la pala esté en la zona verde.', golpes: 3, semilla: sem, vineta: this.vinetaTrabajo('pala') });
       return this.procesar(Hi.finTrabajo(e, 'carbon', n));
     }
     if (tipo === 'horno') {
-      const n = await MJ.barra(this.ui, { titulo: 'Turno en el horno', instr: 'Saca cada hornada en su punto: E en la zona verde.', golpes: 3, velocidad: 0.8, semilla: sem });
+      const n = await MJ.barra(this.ui, { titulo: 'Turno en el horno', instr: 'Saca cada hornada en su punto: E en la zona verde.', golpes: 3, velocidad: 0.8, semilla: sem, vineta: this.vinetaTrabajo('hornear') });
       return this.procesar(Hi.finTrabajo(e, 'horno', n));
     }
-    const n = await MJ.barra(this.ui, { titulo: 'Despejar escombros', instr: 'Golpea con el pico donde la roca cede (zona verde).', golpes: 3, velocidad: 1.1, semilla: sem });
+    const n = await MJ.barra(this.ui, { titulo: 'Despejar escombros', instr: 'Golpea con el pico donde la roca cede (zona verde).', golpes: 3, velocidad: 1.1, semilla: sem, vineta: this.vinetaTrabajo('pico') });
     if (n >= 0.35) { this.procesar(Hi.elegir(e, `escombro:${arg}`)); this.ui.aviso('El montón de escombros cede.', 'info'); }
     else { e.necesidades.energia = Math.max(0, e.necesidades.energia - 5); this.ui.aviso('La roca no cede. Inténtalo otra vez.', 'info'); }
   }

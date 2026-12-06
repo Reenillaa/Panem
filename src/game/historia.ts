@@ -292,6 +292,19 @@ export function tituloRecado(e: Estado, r: Recado) {
 export const plazoTexto = (t: number) => `día ${Math.floor(t / 4)}, ${FASES[t % 4]}`;
 
 // ---------------------------------------------------------------- hablar
+/** Bocadillo sobre la cabeza (fila 4 de la lámina): «!» si tiene algo para ti, pan si espera pan. */
+export function iconoNpc(e: Estado, id: string): 'alerta' | 'pan' | null {
+  if (e.capitulo === 'regreso') return null;
+  for (const r of e.recados) {
+    if (r.estado === 'aceptado' && r.id === 'almuerzo' && r.para === id) return 'pan';
+    if (r.estado === 'aceptado' && ((r.para === id && r.id === 'paquete') || (r.de === id && (r.id === 'hierbas' || r.id === 'trampa')))) return 'alerta';
+    if (r.estado === 'pendiente' && r.de === id) return 'alerta';
+  }
+  const c = e.conflicto;
+  if (!c.desenlace && Object.values(c.participantes).includes(id) && !c.pasos[`hablado_${id}`]) return 'alerta';
+  return null;
+}
+
 /** Qué dice un NPC ahora (según rol, conflicto, vínculo, fase y desenlaces). */
 export function hablar(e: Estado, id: string): Dialogo {
   const n = npc(e, id), c = e.conflicto, p = c.participantes;

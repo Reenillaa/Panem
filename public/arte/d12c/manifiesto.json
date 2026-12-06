@@ -1,4 +1,68 @@
 {
+ "acc_hornear0": {
+  "h": 64,
+  "w": 48
+ },
+ "acc_hornear1": {
+  "h": 64,
+  "w": 48
+ },
+ "acc_hornear2": {
+  "h": 64,
+  "w": 48
+ },
+ "acc_hornear3": {
+  "h": 64,
+  "w": 48
+ },
+ "acc_martillo0": {
+  "h": 64,
+  "w": 48
+ },
+ "acc_martillo1": {
+  "h": 64,
+  "w": 48
+ },
+ "acc_martillo2": {
+  "h": 64,
+  "w": 48
+ },
+ "acc_martillo3": {
+  "h": 64,
+  "w": 48
+ },
+ "acc_pala0": {
+  "h": 64,
+  "w": 48
+ },
+ "acc_pala1": {
+  "h": 64,
+  "w": 48
+ },
+ "acc_pala2": {
+  "h": 64,
+  "w": 48
+ },
+ "acc_pala3": {
+  "h": 64,
+  "w": 48
+ },
+ "acc_pico0": {
+  "h": 64,
+  "w": 48
+ },
+ "acc_pico1": {
+  "h": 64,
+  "w": 48
+ },
+ "acc_pico2": {
+  "h": 64,
+  "w": 48
+ },
+ "acc_pico3": {
+  "h": 64,
+  "w": 48
+ },
  "acera": {
   "h": 16,
   "w": 40
@@ -43,6 +107,22 @@
   "h": 40,
   "w": 32
  },
+ "bocadillo_alerta": {
+  "h": 28,
+  "w": 28
+ },
+ "bocadillo_corazon": {
+  "h": 28,
+  "w": 28
+ },
+ "bocadillo_hablar": {
+  "h": 28,
+  "w": 28
+ },
+ "bocadillo_pan": {
+  "h": 28,
+  "w": 28
+ },
  "bocamina": {
   "casillas": 5,
   "h": 200,
@@ -59,6 +139,10 @@
    ]
   ],
   "w": 200
+ },
+ "brillo": {
+  "h": 20,
+  "w": 32
  },
  "caja": {
   "h": 30,

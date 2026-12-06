@@ -1112,3 +1112,85 @@ guardar('in_sacos', sacos_int())
 
 with open(f'{OUT}/manifiesto.json', 'w') as fh: json.dump(man, fh, indent=1, sort_keys=True)
 print('interiores', len(man) - man_previo, 'piezas')
+
+# =================================================================================================
+# FILA 4: animaciones de trabajo. Capas de herramienta a la resolución del A1 (48x64, 1 px = 1 px),
+# con el agarre en la mano del fotograma «derecha_reposo» (22, 52); «hornear» va con el A1 de espaldas.
+# =================================================================================================
+def guardar1(nombre, lz, **meta):
+    Image.fromarray(lz.a, 'RGBA').save(f'{OUT}/{nombre}.png', optimize=True)
+    man[nombre] = {'w': lz.w, 'h': lz.h, **meta}
+
+def linea(lz, x0, y0, x1, y1, c, g=2):
+    n = int(max(abs(x1 - x0), abs(y1 - y0))) or 1
+    for i in range(n + 1):
+        x, y = x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n
+        lz.r(round(x), round(y), g, g, c)
+
+def herramienta(tipo, punta, agarre=(22, 52), extra=None):
+    lz = L(48, 64)
+    gx, gy = agarre; px, py = punta
+    dx, dy = px - gx, py - gy; n = math.hypot(dx, dy) or 1; ux, uy = dx / n, dy / n
+    linea(lz, gx - ux * 9, gy - uy * 9, px, py, MADERA[4] if tipo != 'hornear' else MADERA[5])     # mango
+    linea(lz, gx - ux * 9, gy - uy * 9, px - ux * 2, py - uy * 2, MADERA[5], 1)
+    vx, vy = -uy, ux                                                                                  # perpendicular
+    if tipo == 'pala':
+        for k in range(-3, 4):
+            for j in range(0, 6): lz.r(round(px + vx * k + ux * j), round(py + vy * k + uy * j), 1, 1, HIERRO[3] if j < 2 else HIERRO[2])
+        if extra == 'carbon':
+            for k in (-2, 0, 2): lz.r(round(px + vx * k - 2), round(py + vy * k - 3), 2, 2, CARBON[1]); lz.p(round(px + vx * k - 2), round(py + vy * k - 3), CARBON[5])
+    elif tipo == 'pico':
+        for k in range(-7, 8):
+            c = HIERRO[3] if abs(k) < 5 else HIERRO[2]
+            lz.r(round(px + vx * k + ux * (abs(k) * 0.25)), round(py + vy * k + uy * (abs(k) * 0.25)), 2, 2, c)
+    elif tipo == 'martillo':
+        for k in range(-3, 4):
+            for j in range(0, 4): lz.r(round(px + vx * k + ux * j), round(py + vy * k + uy * j), 1, 1, HIERRO[3] if j < 2 else HIERRO[1])
+    elif tipo == 'hornear':
+        lz.r(px - 7, py - 6, 14, 7, MADERA[4]); lz.hl(px - 7, py - 6, 14, MADERA[5])
+        if extra == 'pan': lz.r(px - 5, py - 9, 10, 4, (196, 130, 60)); lz.hl(px - 4, py - 9, 8, (236, 180, 100))
+    lz.contorno()
+    if extra == 'chispas':
+        for (ox, oy) in [(3, -4), (5, 1), (-2, -5), (6, -2)]: lz.p(px + ox, py + oy, LUZ[4]); lz.p(px + ox + 1, py + oy, LUZ[3])
+    if extra == 'polvo':
+        for (ox, oy) in [(4, 2), (6, -1), (-3, 3), (8, 1), (2, 4)]: lz.r(px + ox, py + oy, 2, 2, (170, 160, 150))
+    return lz
+
+def monton_pie():
+    lz = L(48, 64)
+    for (x, y) in [(36, 60), (39, 58), (42, 60), (38, 61), (44, 61), (41, 57), (35, 62)]:
+        lz.r(x, y, 3, 3, CARBON[2]); lz.p(x, y, CARBON[5])
+    lz.contorno(); return lz
+
+for k, (p, ex) in enumerate([((6, 34), None), ((36, 42), None), ((40, 59), None), ((37, 49), 'carbon')]):
+    capa = herramienta('pala', p, extra=ex); capa.pegar(monton_pie(), 0, 0); guardar1(f'acc_pala{k}', capa)
+for k, (p, ex) in enumerate([((12, 26), None), ((32, 28), None), ((41, 56), 'polvo'), ((37, 46), None)]):
+    guardar1(f'acc_pico{k}', herramienta('pico', p, extra=ex))
+for k, (p, ex) in enumerate([((17, 33), None), ((30, 36), None), ((37, 50), 'chispas'), ((33, 44), None)]):
+    guardar1(f'acc_martillo{k}', herramienta('martillo', p, extra=ex))
+for k, (dy, ex) in enumerate([(0, 'pan'), (-4, 'pan'), (-8, None), (-4, None)]):
+    guardar1(f'acc_hornear{k}', herramienta('hornear', (24, 14 + dy), agarre=(24, 50 + dy // 2), extra=ex))
+
+# bocadillos de interacción (fila 4: «…», «!», pan, corazón) y brillo de «recoger»
+def bocadillo(tipo):
+    lz = L(14, 14)
+    lz.r(1, 0, 12, 10, (250, 244, 230)); lz.r(0, 1, 14, 8, (250, 244, 230)); lz.r(5, 10, 3, 2, (250, 244, 230)); lz.p(6, 12, (250, 244, 230))
+    if tipo == 'hablar':
+        for x in (3, 6, 9): lz.r(x, 4, 2, 2, O)
+    elif tipo == 'alerta':
+        lz.r(6, 2, 2, 4, (60, 30, 26)); lz.r(6, 7, 2, 1, (60, 30, 26))
+    elif tipo == 'pan':
+        lz.r(3, 3, 8, 4, (196, 130, 60)); lz.hl(4, 2, 6, (236, 180, 100)); lz.hl(3, 6, 8, (130, 80, 40))
+    elif tipo == 'corazon':
+        for (x, y, w) in [(3, 2, 3), (8, 2, 3), (2, 3, 10), (3, 5, 8), (4, 6, 6), (5, 7, 4), (6, 8, 2)]: lz.r(x, y, w, 1, (200, 40, 50))
+        lz.r(2, 4, 10, 1, (200, 40, 50)); lz.p(4, 3, (240, 120, 120))
+    lz.contorno(); return lz
+for t in ('hablar', 'alerta', 'pan', 'corazon'): guardar(f'bocadillo_{t}', bocadillo(t))
+def brillo():
+    lz = L(16, 10)
+    for (x0, y0, x1, y1) in [(2, 3, 4, 7), (8, 0, 8, 5), (14, 3, 12, 7)]: linea(lz, x0, y0, x1, y1, (250, 240, 200), 1)
+    return lz
+guardar('brillo', brillo())
+
+with open(f'{OUT}/manifiesto.json', 'w') as fh: json.dump(man, fh, indent=1, sort_keys=True)
+print('animaciones listas', len(man))
