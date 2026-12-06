@@ -1,0 +1,59 @@
+{
+  "image": "rubio.png",
+  "frameW": 48,
+  "frameH": 64,
+  "anchorX": 24,
+  "anchorY": 63,
+  "frames": [
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100,
+    100
+  ],
+  "tags": {
+    "frente_reposo": [
+      0,
+      0
+    ],
+    "frente_andar": [
+      0,
+      3
+    ],
+    "izquierda_reposo": [
+      4,
+      4
+    ],
+    "izquierda_andar": [
+      4,
+      7
+    ],
+    "derecha_reposo": [
+      8,
+      8
+    ],
+    "derecha_andar": [
+      8,
+      11
+    ],
+    "espalda_reposo": [
+      12,
+      12
+    ],
+    "espalda_andar": [
+      12,
+      15
+    ]
+  }
+}

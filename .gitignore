@@ -1,3 +1,5 @@
 api/config.php
 .env
 node_modules/
+dist/
+assets/capturas/

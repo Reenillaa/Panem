@@ -1,0 +1,36 @@
+{
+  "name": "panem",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Panem: RPG 2D de navegador. Capítulo 1, Distrito 12.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "start": "node server/index.mjs",
+    "serve": "npm run build && node server/index.mjs",
+    "test": "vitest run",
+    "sim": "vitest run tests/sim.test.ts",
+    "art": "vite-node scripts/export-art.ts",
+    "sprites": "vite-node scripts/export-sprites.ts",
+    "prebuild": "vite-node scripts/export-sprites.ts",
+    "a1:importar": "vite-node scripts/a1-import.ts",
+    "npc:importar": "python3 -I scripts/py/npc_bases.py ../ref/Panem-para-Claude/01-Primer-capitulo/A1-elegir-columna-izquierda.png && vite-node scripts/importar-poses.ts npc rubio && vite-node scripts/importar-poses.ts npc melena",
+    "pages": "npm run sprites && vite build --outDir docs --emptyOutDir"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "mysql2": "^3.11.5"
+  },
+  "devDependencies": {
+    "@fontsource/pixelify-sans": "^5.1.1",
+    "@types/node": "^26.6.11",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7",
+    "vite-node": "^3.0.2",
+    "vitest": "^3.0.2"
+  }
+}

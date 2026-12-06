@@ -1,0 +1,65 @@
+// Definición de mapas: suelo por casilla, objetos con huella, puertas, usos y puntos con nombre.
+import type { Suelo } from '../art/d12';
+import type { Pieza } from '../art/plaza';
+import type { DirKey } from '../engine/input';
+
+export interface ObjMapa {
+  key: string;                 // clave de caché del dibujo
+  pieza: () => Pieza;
+  x: number; y: number;        // esquina superior izquierda de la huella (casillas)
+  w: number; h: number;        // huella
+  solido: boolean;
+  /** Fila de profundidad (por defecto la última de la huella). 'suelo' = siempre debajo. */
+  base?: number | 'suelo' | 'techo';
+  dx?: number;                 // desplazamiento fino en píxeles
+  humo?: [number, number];     // chimenea: punto de salida del humo (px relativos)
+}
+
+export interface Destino { mapa: string; x: number; y: number; dir: DirKey; }
+
+export interface MapaDef {
+  id: string; nombre: string; w: number; h: number;
+  exterior: boolean;
+  suelo: Suelo[];
+  solido: Uint8Array;
+  objetos: ObjMapa[];
+  puertas: Map<number, Destino>;
+  usos: Map<number, string>;
+  puntos: Record<string, [number, number, DirKey?]>;
+  zonasZoom: { x: number; y: number; w: number; h: number; z: number }[];
+  /** 0 = luz normal; 0..1 oscuridad ambiente (galería). */
+  oscuro: number;
+  /** Interior: dibujar fondo negro alrededor y pared arriba. */
+  interior?: { pared: import('../art/interiores').Pared; ventanas?: number[] };
+  /** Mostradores: casillas a través de las que se habla con quien está detrás. */
+  mostrador: Set<number>;
+}
+
+export class Constructor {
+  d: MapaDef;
+  constructor(id: string, nombre: string, w: number, h: number, exterior: boolean, sueloBase: Suelo) {
+    this.d = {
+      id, nombre, w, h, exterior, suelo: new Array(w * h).fill(sueloBase), solido: new Uint8Array(w * h), objetos: [],
+      puertas: new Map(), usos: new Map(), puntos: {}, zonasZoom: [], oscuro: 0, mostrador: new Set(),
+    };
+  }
+  i(x: number, y: number) { return y * this.d.w + x; }
+  suelo(x: number, y: number, w: number, h: number, s: Suelo) {
+    for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (i >= 0 && j >= 0 && i < this.d.w && j < this.d.h) this.d.suelo[this.i(i, j)] = s;
+    return this;
+  }
+  bloquear(x: number, y: number, w = 1, h = 1, v = 1) {
+    for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (i >= 0 && j >= 0 && i < this.d.w && j < this.d.h) this.d.solido[this.i(i, j)] = v;
+    return this;
+  }
+  obj(key: string, pieza: () => Pieza, x: number, y: number, w: number, h: number, solido = true, extra: Partial<ObjMapa> = {}) {
+    this.d.objetos.push({ key, pieza, x, y, w, h, solido, ...extra });
+    if (solido) this.bloquear(x, y, w, h);
+    return this;
+  }
+  puerta(x: number, y: number, a: Destino) { this.d.puertas.set(this.i(x, y), a); this.bloquear(x, y, 1, 1, 0); return this; }
+  uso(x: number, y: number, id: string) { this.d.usos.set(this.i(x, y), id); return this; }
+  punto(nombre: string, x: number, y: number, dir?: DirKey) { this.d.puntos[nombre] = [x, y, dir]; return this; }
+}
+
+export const esSolido = (m: MapaDef, x: number, y: number) => x < 0 || y < 0 || x >= m.w || y >= m.h || !!m.solido[y * m.w + x];
