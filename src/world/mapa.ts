@@ -15,6 +15,8 @@ export interface ObjMapa {
   humo?: [number, number];     // chimenea: punto de salida del humo (px relativos)
   /** Arte de lámina ya en lienzo (sustituye a `pieza`); oy = desplazamiento vertical en px. */
   lienzo?: () => { c: HTMLCanvasElement; oy: number } | null;
+  /** Luces del arte (x, y, radio en px relativos a la imagen): farolas, ventanas, escaparates. */
+  luces?: [number, number, number][];
 }
 
 export interface Destino { mapa: string; x: number; y: number; dir: DirKey; }

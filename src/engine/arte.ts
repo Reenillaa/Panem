@@ -1,6 +1,6 @@
 // Arte extraído de las láminas (public/arte/<grupo>/*.png + manifiesto.json), generado por scripts/py.
 // Se precarga al arrancar; las piezas del mapa y las texturas de suelo lo consultan de forma síncrona.
-export interface MetaArte { w: number; h: number; casillas?: number; puerta?: number; alturaFachada?: number; chimenea?: number | null; textura?: boolean; repetirX?: boolean; repetirY?: boolean; }
+export interface MetaArte { w: number; h: number; casillas?: number; puerta?: number; alturaFachada?: number; chimenea?: number | null; textura?: boolean; repetirX?: boolean; repetirY?: boolean; luces?: [number, number, number][]; }
 
 const imgs = new Map<string, HTMLImageElement>();
 const metas = new Map<string, MetaArte>();

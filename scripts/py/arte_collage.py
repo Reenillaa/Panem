@@ -49,6 +49,7 @@ class L:
     def __init__(s, w, h, envolver=False):
         s.w, s.h, s.env = w, h, envolver
         s.a = np.zeros((h, w, 4), np.uint8)
+        s.luces = []                                                  # (x, y, radio) en px de arte
     def p(s, x, y, c, a=255):
         x, y = int(x), int(y)
         if s.env: x %= s.w; y %= s.h
@@ -59,6 +60,7 @@ class L:
     def hl(s, x, y, w, c): s.r(x, y, w, 1, c)
     def vl(s, x, y, h, c): s.r(x, y, 1, h, c)
     def pegar(s, o, x, y):
+        s.luces += [(lx + x, ly + y, r) for (lx, ly, r) in o.luces]
         for j in range(o.h):
             for i in range(o.w):
                 if o.a[j, i, 3]: s.p(x + i, y + j, o.a[j, i])
@@ -81,6 +83,7 @@ def guardar(nombre, lz, letrero=None, **meta):
     if letrero: letrero(im)
     im.save(f'{OUT}/{nombre}.png', optimize=True)
     man[nombre] = {'w': im.width, 'h': im.height, **meta}
+    if lz.luces: man[nombre]['luces'] = [[int(x * 2), int(y * 2), int(r * 2)] for (x, y, r) in lz.luces]
 
 def disco(lz, cx, cy, r, ramp, luz=(-1, -1)):
     """Bola sombreada (copas, lana) con luz arriba-izquierda y borde oscuro en la sombra."""
@@ -225,6 +228,7 @@ def ventana(lz, x, y, w=14, h=16, luz=True, postigos=False, jardinera=False, col
             if luz: lz.p(px, py, LUZ[4]); lz.p(px + 1, py, LUZ[4])
             else: lz.p(px + pw - 1, py + 1, (96, 100, 112))
     lz.r(x - 3, y + h, w + 6, 2, CLARA[4]); lz.hl(x - 3, y + h + 1, w + 6, CLARA[2]); lz.hl(x - 3, y + h + 2, w + 6, O)
+    if luz: lz.luces.append((x + w / 2, y + h / 2, 22))
     if postigos:
         for px in (x - 7, x + w + 1):
             lz.r(px, y - 1, 6, h + 2, O); lz.r(px + 1, y, 4, h, POSTIGO[2])
@@ -278,6 +282,7 @@ def chimenea(lz, x, y, h=16):
     lz.r(x - 2, y, 14, 4, O); lz.r(x - 1, y + 1, 12, 2, CLARA[3]); lz.hl(x - 1, y + 1, 12, CLARA[4])
 
 def farol_pared(lz, x, y):
+    lz.luces.append((x + 8, y + 6, 34))
     lz.r(x, y + 3, 5, 2, O); lz.r(x + 4, y, 8, 12, O)
     lz.r(x + 5, y + 2, 6, 8, LUZ[3]); lz.r(x + 6, y + 3, 2, 3, LUZ[4]); lz.hl(x + 5, y + 9, 6, LUZ[1]); lz.hl(x + 3, y, 10, HIERRO[2])
 
@@ -385,6 +390,7 @@ def farola():
     lz.r(4, 50, 8, 5, HIERRO[1]); lz.hl(4, 50, 8, HIERRO[3]); lz.r(5, 26, 6, 2, HIERRO[2])
     lz.r(3, 5, 10, 11, HIERRO[1]); lz.r(4, 6, 8, 9, LUZ[2]); lz.r(5, 7, 4, 5, LUZ[3]); lz.r(5, 7, 2, 2, LUZ[4]); lz.hl(4, 14, 8, LUZ[1])
     lz.vl(8, 6, 9, HIERRO[1])
+    lz.luces.append((8, 10, 40))
     lz.r(2, 3, 12, 2, HIERRO[2]); lz.r(4, 1, 8, 2, HIERRO[1]); lz.r(7, 0, 2, 1, HIERRO[2])
     lz.contorno()
     return lz
@@ -686,6 +692,7 @@ def toldo_rayas(lz, x0, y0, w, h, c1, c2):
     lz.hl(x0, y0 - 1, w, O); lz.vl(x0, y0, h, O); lz.vl(x0 + w - 1, y0, h, O)
 
 def escaparate(lz, x, y, w, h, genero):
+    lz.luces.append((x + w / 2, y + h / 2, w * 0.8))
     lz.r(x - 1, y - 1, w + 2, h + 2, O)
     for j in range(h):
         t = j / h

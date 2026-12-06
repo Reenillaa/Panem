@@ -78,13 +78,16 @@ export function olvidarCaches(prefijo?: string) {
 }
 
 /** Objetos del mapa como dibujables (para mezclarlos con los personajes). */
-export function dibujablesMapa(m: MapaDef, t: number, vis: { x: number; y: number; w: number; h: number }): { suelo: Dibujable[]; mundo: Dibujable[]; techo: Dibujable[] } {
-  const suelo: Dibujable[] = [], mundo: Dibujable[] = [], techo: Dibujable[] = [];
+export interface Luz { x: number; y: number; r: number; }
+
+export function dibujablesMapa(m: MapaDef, t: number, vis: { x: number; y: number; w: number; h: number }): { suelo: Dibujable[]; mundo: Dibujable[]; techo: Dibujable[]; luces: Luz[] } {
+  const suelo: Dibujable[] = [], mundo: Dibujable[] = [], techo: Dibujable[] = [], luces: Luz[] = [];
   if (!humoFrames) humoFrames = Array.from({ length: 24 }, (_, i) => rasterToCanvas(humo(i / 24 / 0.35, 1)));
   for (const o of m.objetos) {
     const { c, oy } = lienzoObj(o);
     const px = o.x * TILE + (o.dx ?? 0), py = o.y * TILE + oy;
     if (px > vis.x + vis.w || py > vis.y + vis.h || px + c.width < vis.x || py + c.height < vis.y) continue;
+    if (o.luces) for (const [lx, ly, r] of o.luces) luces.push({ x: px + lx, y: py + ly, r });
     const base = o.base === 'suelo' ? -1 : o.base === 'techo' ? 1e9 : ((typeof o.base === 'number' ? o.base : o.y + o.h - 1) + 1) * TILE - 1;
     const d: Dibujable = {
       baseY: base,
@@ -95,7 +98,7 @@ export function dibujablesMapa(m: MapaDef, t: number, vis: { x: number; y: numbe
     };
     (o.base === 'suelo' ? suelo : o.base === 'techo' ? techo : mundo).push(d);
   }
-  return { suelo, mundo, techo };
+  return { suelo, mundo, techo, luces };
 }
 
 export function dibujarSuelo(ctx: CanvasRenderingContext2D, m: MapaDef) {
@@ -115,5 +118,22 @@ export function dibujarLuz(ctx: CanvasRenderingContext2D, m: MapaDef, cam: { x: 
     ctx.fillStyle = g;
   } else ctx.fillStyle = `rgba(14,12,32,${oscuro})`;
   ctx.fillRect(cam.x - 4, cam.y - 4, cam.w + 8, cam.h + 8);
+  ctx.restore();
+}
+
+/** Halos cálidos de farolas, ventanas y escaparates (suma de luz) cuando atardece u oscurece. */
+export function dibujarHalos(ctx: CanvasRenderingContext2D, luces: Luz[], fuerza: number, t: number) {
+  if (fuerza <= 0.02 || !luces.length) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const l of luces) {
+    const parpadeo = 1 + Math.sin(t * 7 + l.x * 0.13) * 0.04;
+    const r = l.r * parpadeo;
+    const g = ctx.createRadialGradient(l.x, l.y, 0, l.x, l.y, r);
+    g.addColorStop(0, `rgba(255,190,90,${0.55 * fuerza})`);
+    g.addColorStop(0.35, `rgba(240,140,50,${0.22 * fuerza})`);
+    g.addColorStop(1, 'rgba(200,90,30,0)');
+    ctx.fillStyle = g; ctx.fillRect(l.x - r, l.y - r, r * 2, r * 2);
+  }
   ctx.restore();
 }

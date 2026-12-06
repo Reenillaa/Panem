@@ -27,6 +27,8 @@ const franja = (id: string, ancho: number, alto: number, desp: number) => () => 
   const c = repetida(id, ancho, alto); return c ? { c, oy: desp } : null;
 };
 const vacia = (): Pieza => ({ r: new Raster(1, 1), oy: 0 });
+/** Luces que el generador anotó en el manifiesto para esa pieza. */
+const luces = (id: string) => metaArte(id)?.luces;
 import type { Estado } from '../game/estado';
 
 export const D12_W = 60, D12_H = 46;
@@ -128,7 +130,7 @@ export function construirD12(e: Estado): MapaDef {
   arbolArte(1, 17, 7); arbolArte(0, 29, 7);
   b.punto('pradera_1', 42, 8, 'down').punto('pradera_2', 49, 8, 'left').punto('pradera_3', 26, 8, 'down');
   // ---- mina y raíles
-  b.obj('bocamina', pz('bocamina', () => bocamina()), 0, 7, 5, 4, true, { lienzo: lamina(A('bocamina'), 4) });
+  b.obj('bocamina', pz('bocamina', () => bocamina()), 0, 7, 5, 4, true, { lienzo: lamina(A('bocamina'), 4), luces: luces(A('bocamina')) });
   b.uso(2, 10, 'galeria'); b.punto('mina_boca', 2, 12, 'up').punto('mina_1', 5, 12, 'left').punto('mina_2', 1, 13, 'right');
   if (v.galeriaSellada) b.obj('tablones', pz('tablones', tablones), 1, 10, 2, 1, true, { base: 11, dx: -8 });
   for (let y = 11; y < 45; y++) b.obj('via_v', pz('via_v', () => via(true)), 3, y, 1, 1, false, { base: 'suelo', dx: 2, lienzo: lamina(A('via_v'), 1) });
@@ -138,7 +140,7 @@ export function construirD12(e: Estado): MapaDef {
   for (const [x, y, k] of [[1, 18, 'monton'], [1, 27, 'saco'], [1, 36, 'monton'], [5, 40, 'saco']] as [number, number, string][])
     b.obj(`carbon_${x}_${y}`, pz('cajas', cajas), x, y, 1, 1, true, { dx: k === 'monton' ? -20 : 4, lienzo: lamina(A(k), 1, 2) });
   // ---- Estación de Carbón
-  b.obj('estacion', pz('estacion', () => estacionCarbon()), 6, 11, 8, 4, true, { lienzo: lamina(A('estacion'), 4) });
+  b.obj('estacion', pz('estacion', () => estacionCarbon()), 6, 11, 8, 4, true, { lienzo: lamina(A('estacion'), 4), luces: luces(A('estacion')) });
   for (let x = 7; x < 13; x++) b.uso(x, 14, 'estacion');
   b.punto('estacion_capataz', 10, 15, 'down').punto('estacion_1', 7, 16, 'up').punto('estacion_2', 12, 16, 'up').punto('estacion_3', 14, 15, 'left').punto('estacion_4', 5, 16, 'right');
   b.obj('cajas_e', pz('cajas', cajas), 14, 13, 1, 1, true, { lienzo: lamina(A('cajas'), 1, 2), dx: -10 });
@@ -150,7 +152,7 @@ export function construirD12(e: Estado): MapaDef {
     const id = A(`casa${k}`), meta = metaArte(id);
     if (meta && meta.casillas === c.w) { c.door = meta.puerta!; c.chim = meta.chimenea ?? undefined; }
     b.obj(key, pz(key, () => { const h = buildVetaHouse({ w: c.w, doorCol: c.door, windows: c.win, seed: 100 + k * 37, chimney: c.chim ?? null, rust: c.rust }); return { r: h.r, oy: h.dy }; }), c.x, c.y, c.w, 4, true,
-      { lienzo: lamina(id, 4), ...(c.chim != null ? { humo: [c.chim * TILE + 12, meta ? -40 : -30] as [number, number] } : {}) });
+      { lienzo: lamina(id, 4), luces: luces(id), ...(c.chim != null ? { humo: [c.chim * TILE + 12, meta ? -40 : -30] as [number, number] } : {}) });
     if (meta) b.bloquear(c.x, c.y - 1, c.w, 1);   // el tejado tapa la fila de detrás
     b.obj(`acera_${k}`, pz('vacia', vacia), c.x, c.y + 4, c.w, 1, false, { base: 'suelo', lienzo: franja(A('acera'), c.w * TILE, 16, 0) });
     // trastos al pie de la fachada (dentro de la huella, delante del muro): macetas, barriles, sacos
@@ -169,26 +171,26 @@ export function construirD12(e: Estado): MapaDef {
   for (const [x, y, k, dx] of [[11, 22, 'barril', 4], [29, 29, 'barril', 4], [18, 36, 'cajas', -10], [23, 22, 'macetas', -2], [5, 29, 'saco', 4], [34, 31, 'barril', 4], [11, 36, 'macetas', -2]] as [number, number, string, number][])
     b.obj(`deco_${x}_${y}`, pz('barril', () => ({ r: barrel(), oy: 6 })), x, y, 1, 1, true, { dx, lienzo: lamina(A(k), 1, 2) });
   for (const [x, y] of [[12, 16], [25, 16], [19, 38]]) b.obj(`tendedero_${x}`, pz('vacia', vacia), x, y, 4, 1, false, { dx: -8, lienzo: lamina(A('tendedero'), 1, 2) });
-  for (const [x, y] of [[18, 21], [29, 35], [5, 24], [35, 28]]) b.obj(`farola_${x}_${y}`, pz('farola', () => farola()), x, y, 1, 1, true, { dx: 4, lienzo: lamina(A('farola'), 1, 2) });
+  for (const [x, y] of [[18, 21], [29, 35], [5, 24], [35, 28]]) b.obj(`farola_${x}_${y}`, pz('farola', () => farola()), x, y, 1, 1, true, { dx: 4, lienzo: lamina(A('farola'), 1, 2), luces: luces(A('farola')) });
   b.obj('gato', pz('vacia', vacia), 33, 23, 1, 1, false, { dx: 6, lienzo: lamina(A('gato'), 1, 2) });
   // ---- Hob (Mercado Negro)
-  b.obj('hob', pz(`hob_${v.hobPrecintado}`, () => hob()), 6, 39, 7, 4, true, { lienzo: lamina(A('hob'), 4) });
+  b.obj('hob', pz(`hob_${v.hobPrecintado}`, () => hob()), 6, 39, 7, 4, true, { lienzo: lamina(A('hob'), 4), luces: luces(A('hob')) });
   b.puerta(9, 42, { mapa: 'hob_in', x: 6, y: 7, dir: 'up' });
   if (v.hobPrecintado) b.obj('precinto', pz('precinto', () => { const r = new Raster(3 * TILE, 20); for (let x = 0; x < 3 * TILE; x++) r.rect(x, Math.round(4 + Math.sin(x / 9) * 3), 1, 6, Math.floor(x / 12) % 2 ? '#e8c43a' : '#1b1718'); return { r, oy: -70 }; }), 8, 42, 3, 1, false, { base: 42.6 });
   b.obj('cajas', pz('cajas', cajas), 13, 41, 1, 1, true, { dx: -10, lienzo: lamina(A('cajas'), 1, 2) }).punto('hob_1', 12, 43, 'left');
   b.obj('acera_hob', pz('vacia', vacia), 6, 43, 7, 1, false, { base: 'suelo', lienzo: franja(A('acera'), 7 * TILE, 16, 0) });
   // ---- plaza
-  b.obj('justicia', pz('justicia', () => edificioJusticia()), 42, 12, 12, 6, true, { lienzo: lamina(A('justicia'), 6) });
+  b.obj('justicia', pz('justicia', () => edificioJusticia()), 42, 12, 12, 6, true, { lienzo: lamina(A('justicia'), 6), luces: luces(A('justicia')) });
   b.uso(47, 17, 'puerta_justicia').uso(48, 17, 'puerta_justicia');
   b.obj('tablon', pz('tablon', tablon), 39, 19, 2, 1, true, { lienzo: lamina(A('tablon'), 1, 4) }); b.uso(39, 19, 'tablon').uso(40, 19, 'tablon');
   if (v.tarima) { b.obj('tarima', pz('tarima', () => tarima()), 45, 21, 6, 2, true); b.uso(46, 22, 'urna').uso(49, 22, 'urna'); }
   if (v.pantalla) b.obj('pantalla', pz('pantalla', pantalla), 46, 21, 4, 1, true);
-  b.obj('panaderia', pz('panaderia', () => panaderia()), 37, 26, 6, 4, true, { lienzo: lamina(A('panaderia'), 4), humo: [4 * TILE + 4, -40] });
+  b.obj('panaderia', pz('panaderia', () => panaderia()), 37, 26, 6, 4, true, { lienzo: lamina(A('panaderia'), 4), luces: luces(A('panaderia')), humo: [4 * TILE + 4, -40] });
   b.puerta(38, 29, { mapa: 'panaderia_in', x: 4, y: 7, dir: 'up' });
-  b.obj('clinica', pz('clinica', () => clinica()), 54, 26, 5, 4, true, { lienzo: lamina(A('clinica'), 4) });
+  b.obj('clinica', pz('clinica', () => clinica()), 54, 26, 5, 4, true, { lienzo: lamina(A('clinica'), 4), luces: luces(A('clinica')) });
   b.puerta(56, 29, { mapa: 'clinica_in', x: 4, y: 7, dir: 'up' });
   for (const [x, y, w] of [[37, 30, 6], [54, 30, 5]]) b.obj(`acera_${x}`, pz('vacia', vacia), x, y, w, 1, false, { base: 'suelo', lienzo: franja(A('acera'), w * TILE, 16, 0) });
-  for (const [x, y] of [[37, 18], [58, 18], [37, 24], [58, 24], [44, 32], [51, 32], [36, 30]]) b.obj('farola', pz('farola', () => farola()), x, y, 1, 1, true, { dx: 4, lienzo: lamina(A('farola'), 1, 2) });
+  for (const [x, y] of [[37, 18], [58, 18], [37, 24], [58, 24], [44, 32], [51, 32], [36, 30]]) b.obj('farola', pz('farola', () => farola()), x, y, 1, 1, true, { dx: 4, lienzo: lamina(A('farola'), 1, 2), luces: luces(A('farola')) });
   for (const [x, y, k] of [[38, 13, 0], [57, 13, 1], [55, 20, 3]]) arbolArte(k, x, y);
   for (const [x, y, k] of [[40, 16, 'arbusto2'], [41, 30, 'macetas'], [53, 30, 'macetas'], [44, 26, 'barril']] as [number, number, string][])
     b.obj(`plaza_deco_${x}`, pz('cajas', cajas), x, y, 1, 1, true, { dx: k.startsWith('arbusto') ? -8 : 2, lienzo: lamina(A(k), 1, 2) });
@@ -197,7 +199,7 @@ export function construirD12(e: Estado): MapaDef {
     .punto('plaza_6', 47, 30, 'down').punto('plaza_7', 55, 31, 'up').punto('plaza_8', 53, 20, 'left').punto('plaza_9', 40, 33, 'right');
   b.d.zonasZoom.push({ x: 36, y: 10, w: 24, h: 25, z: 0.8 });
   // ---- estación de tren y verja al 11
-  b.obj('caseta', pz('caseta', () => caseta()), 47, 37, 5, 4, true, { lienzo: lamina(A('caseta'), 4) });
+  b.obj('caseta', pz('caseta', () => caseta()), 47, 37, 5, 4, true, { lienzo: lamina(A('caseta'), 4), luces: luces(A('caseta')) });
   b.uso(49, 40, 'casa_cerrada');
   b.obj(v.verjaAbierta ? 'verja_abierta' : 'verja', pz(`verja_${v.verjaAbierta}`, () => verja(v.verjaAbierta)), 54, 45, 2, 1, !v.verjaAbierta, { base: 45 });
   b.uso(55, 45, 'verja').uso(54, 45, 'verja');

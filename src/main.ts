@@ -25,7 +25,7 @@ import { esSolido } from './world/mapa';
 import { construirD12 } from './world/d12';
 import { construirInterior } from './world/interiores';
 import { construirArena, piezaSuministro } from './world/arenaMapa';
-import { dibujablesMapa, dibujarSuelo, dibujarLuz, Dibujable } from './world/render';
+import { dibujablesMapa, dibujarSuelo, dibujarLuz, dibujarHalos, Dibujable } from './world/render';
 import type { Estado, Npc, Tributo } from './game/estado';
 import { FASES, OBJETOS } from './game/datos';
 import * as Hi from './game/historia';
@@ -364,6 +364,7 @@ class Juego {
     const f = this.yo.feet();
     const luz = this.mapa.id === 'galeria' ? { x: f.x, y: f.y - 30, r: this.e && Hi.tiene(this.e, 'lampara') ? 150 : 60 } : undefined;
     dibujarLuz(ctx, this.mapa, { x: this.cam.x, y: this.cam.y, w: this.view.worldW, h: this.view.worldH }, noche, luz);
+    if (this.mapa.exterior && !this.arena) dibujarHalos(ctx, capas.luces, Math.min(1, noche * 2.2), this.t);
     if (this.mapa.exterior && e && !this.arena && e.fase === 2) { ctx.fillStyle = 'rgba(240,140,60,0.10)'; ctx.fillRect(this.cam.x, this.cam.y, this.view.worldW, this.view.worldH); }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
