@@ -80,7 +80,7 @@ class Juego {
 
   // ---------------------------------------------------------------- arranque
   async iniciar() {
-    [this.pj] = await Promise.all([Personajes.cargar(), cargarArte('d12c'), cargarArte('ui'), cargarArte('arena'), cargarArte('d11')]);
+    [this.pj] = await Promise.all([Personajes.cargar(), cargarArte('d12c'), cargarArte('ui'), cargarArte('arena'), cargarArte('d11'), cargarArte('d09')]);
     this.servidor = await api.disponible();
     this.usuario = this.servidor ? await api.yo() : null;
     this.prepararGuardado();
@@ -647,7 +647,7 @@ class Juego {
       const pj = this.construir(D.mapa).puntos['cosecha_jugador'] ?? [0, 0];
       await this.irA(D.mapa, pj[0], pj[1], 'up', true);
       await this.decir({ estilo: 'A', lineas: [
-        { quien: 'narrador', texto: `Todo ${nombreDistrito(D.n)} se agolpa ante el Ayuntamiento. Huele a fruta pisada y a miedo.` },
+        { quien: 'narrador', texto: `Todo ${nombreDistrito(D.n)} se agolpa ante el Ayuntamiento. ${D.n === 9 ? 'El viento levanta polvo de trigo.' : 'Huele a fruta pisada y a miedo.'}` },
         { quien: 'escolta', texto: '¡Felices Juegos! Este año, también para los que vienen de fuera. Primero... la urna del distrito.' },
       ] });
     } else {

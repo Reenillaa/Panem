@@ -327,7 +327,7 @@ export function usarD(e: Estado, uso: string): Resultado | null {
     }
     case 'cesta': narr('Cestas apiladas, cada una con su número de huerto.', 'C'); return out;
     case 'pozo': e.necesidades.sed = 100; narr('Sacas un cubo del pozo. Agua fría que sabe a piedra y a raíces.', 'C'); return out;
-    case 'estacion': narr(e.capitulo === 'regreso' ? 'El andén. El tren hacia el siguiente distrito espera a que se abra el paso.' : 'El andén de la fruta. Sin edición ganada, ningún tren te saca de aquí.'); return out;
+    case 'estacion': narr(e.capitulo === 'regreso' ? 'El andén. El tren hacia el siguiente distrito espera a que se abra el paso.' : `El andén del Distrito ${D.n}. Sin edición ganada, ningún tren te saca de aquí.`); return out;
   }
   return null;
 }

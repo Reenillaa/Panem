@@ -14,6 +14,7 @@ import type { Estado } from '../game/estado';
 import { visibleDistrito } from '../game/capitulos';
 import type { DirKey } from '../engine/input';
 import D11 from '../game/d11.json';
+import { construirDistrito09 } from './distrito09';
 
 interface Plano {
   w: number; h: number; plano: string[];
@@ -258,5 +259,5 @@ function interior(id: string): MapaDef | null {
 /** Mapa (exterior o interior) de un distrito que no es el 12; null si el id no es de ninguno. */
 export function construirMapaDistrito(id: string, e: Estado): MapaDef | null {
   if (id === 'd11') return d11(e);
-  return interior(id);
+  return interior(id) ?? construirDistrito09(id, e);
 }

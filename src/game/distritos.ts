@@ -5,6 +5,7 @@
 // acciones sobre el mapa y dos salidas reales con efectos visibles. Sin DOM.
 import type { ObjetoId, Stat } from './datos';
 import type { Rol } from './estado';
+import { D09 } from './distrito09';
 
 export interface Trabajo {
   nombre: string; jefe: Rol; instr: string;
@@ -216,7 +217,7 @@ const D11: DefDistrito = {
   lugares: { acogida11: 'Casa de acogida', ayto11: 'Ayuntamiento', escuela11: 'Escuela', clinica11: 'Enfermería', herr11: 'Herramientas y semillas', vivero11: 'Vivero', empaq11: 'Empaquetadora', casa11b: 'Casa de la hamaca' },
 };
 
-export const DISTRITOS: Record<number, DefDistrito> = { 11: D11 };
+export const DISTRITOS: Record<number, DefDistrito> = { 11: D11, 9: D09 };
 /** Orden de la campaña después del 12. */
 export const ORDEN = [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
 export const siguienteDistrito = (n: number) => ORDEN[ORDEN.indexOf(n) + 1] ?? 0;
