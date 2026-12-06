@@ -7,8 +7,19 @@ import type { Estado, Tributo } from './estado';
 import type { ObjetoId } from './datos';
 import { PATROCINADORES } from './datos';
 
-export const AW = 46, AH = 34;
-export type Celda = 'hierba' | 'arbol' | 'agua' | 'roca' | 'arbusto' | 'bayas' | 'arcon' | 'tierra';
+import PLANO_TXT from './arena-bosque.txt?raw';
+
+/** Plano fijo de la Arena del bosque (lámina ARENA-bosque.png), generado por scripts/py/arena_plano.py. */
+export const PLANO = PLANO_TXT.trim().split('\n');
+export const AW = PLANO[0].length, AH = PLANO.length;
+export type Celda = 'hierba' | 'arbol' | 'agua' | 'roca' | 'arbusto' | 'bayas' | 'arcon' | 'tierra' | 'camino';
+/** Carácter del plano en (x, y) ('#' fuera). */
+export const plano = (x: number, y: number) => (y >= 0 && y < AH && x >= 0 && x < AW ? PLANO[y][x] : '#');
+const CELDA: Record<string, Celda> = {
+  '.': 'hierba', ',': 'hierba', 'j': 'hierba', '=': 'camino', 'p': 'camino', 'H': 'camino', 'X': 'camino', 'D': 'camino',
+  '~': 'agua', 'w': 'agua', 'T': 'arbol', 'P': 'arbol', 'B': 'arbol', 'M': 'roca', 'o': 'roca', '_': 'roca', 'R': 'roca',
+  'c': 'roca', 'l': 'roca', 'b': 'arbusto', '*': 'bayas', 'C': 'arcon', 'S': 'arcon', 'L': 'arcon', 'F': 'arcon',
+};
 
 export interface Agente {
   id: string; x: number; y: number; vivo: boolean;
@@ -37,60 +48,45 @@ export const idx = (x: number, y: number) => y * AW + x;
 export const dentro = (x: number, y: number) => x >= 0 && y >= 0 && x < AW && y < AH;
 export const pisable = (c: Celda) => c !== 'arbol' && c !== 'agua' && c !== 'roca' && c !== 'arcon';
 
-function smooth(r: number[], x: number, y: number, s: number) {
-  const gx = Math.floor(x / s), gy = Math.floor(y / s), fx = x / s - gx, fy = y / s - gy;
-  const g = (i: number, j: number) => r[((j & 15) * 16 + (i & 15))];
-  const a = g(gx, gy), b = g(gx + 1, gy), c = g(gx, gy + 1), d2 = g(gx + 1, gy + 1);
-  return a + (b - a) * fx + (c - a) * fy + (a - b - c + d2) * fx * fy;
-}
-
+/** La arena del plano: las matas de bayas que dan fruto y los suministros del arcón cambian con cada edición. */
 export function generarMapa(semilla: string): { mapa: Celda[]; suministros: Arena['suministros'] } {
   const r = derive(semilla, 'arena:mapa');
-  const ruido = Array.from({ length: 256 }, () => r.next());
-  const ruido2 = Array.from({ length: 256 }, () => r.next());
   const mapa: Celda[] = new Array(AW * AH).fill('hierba');
-  const cx = AW >> 1, cy = AH >> 1;
-  // lago en un cuadrante y arroyo que lo cruza
-  const lx = r.pick([8, AW - 9]), ly = r.pick([7, AH - 8]);
   for (let y = 0; y < AH; y++) for (let x = 0; x < AW; x++) {
-    const n = smooth(ruido, x, y, 5), m = smooth(ruido2, x, y, 3);
-    const dc = Math.hypot(x - cx, y - cy);
-    let c: Celda = 'hierba';
-    if (dc > 4.5) {
-      if (n > 0.58) c = 'arbol'; else if (n > 0.5 && m > 0.5) c = 'arbusto'; else if (m > 0.86) c = 'roca'; else if (m < 0.08) c = 'bayas';
-    } else if (dc < 2.2) c = 'tierra';
-    if (Math.hypot((x - lx) / 1.4, y - ly) < 3.6 + (m - 0.5) * 1.4) c = 'agua';
-    if (x === 0 || y === 0 || x === AW - 1 || y === AH - 1) c = 'arbol';
+    let c = CELDA[plano(x, y)] ?? 'hierba';
+    if (c === 'bayas' && !r.chance(0.75)) c = 'arbusto';
     mapa[idx(x, y)] = c;
   }
-  // arroyo serpenteante de oeste a este
-  let sy = r.int(5, AH - 6);
-  for (let x = 1; x < AW - 1; x++) {
-    sy += r.int(-1, 1); sy = Math.max(3, Math.min(AH - 4, sy));
-    if (Math.abs(x - cx) < 6 && Math.abs(sy - cy) < 5) continue;
-    mapa[idx(x, sy)] = 'agua';
-    if (x % 9 === 4) mapa[idx(x, sy)] = 'tierra'; // vados
-  }
-  mapa[idx(cx, cy)] = 'arcon'; mapa[idx(cx - 1, cy)] = 'arcon';
-  // suministros alrededor del arcón
+  // suministros por la explanada, delante de la cornucopia
+  const libres: [number, number][] = [];
+  for (let y = 17; y <= 21; y++) for (let x = 25; x <= 39; x++) if (plano(x, y) === 'p') libres.push([x, y]);
   const objs: ObjetoId[] = ['cuchillo', 'pan', 'agua', 'venda', 'cuerda', 'galleta', 'honda', 'unguento', 'pan', 'agua'];
-  const suministros = objs.map((o, i) => {
-    const a = (i / objs.length) * Math.PI * 2;
-    return { x: Math.round(cx + Math.cos(a) * 3), y: Math.round(cy + Math.sin(a) * 2.5), o };
-  }).filter((s) => pisable(mapa[idx(s.x, s.y)]));
+  const suministros = objs.map((o) => { const [x, y] = libres.splice(r.int(0, libres.length - 1), 1)[0]; return { x, y, o }; });
   return { mapa, suministros };
+}
+
+/** Casilla pisable libre más cercana a (x, y). */
+function cercaPisable(mapa: Celda[], x: number, y: number, ocupadas: Set<number>): [number, number] {
+  for (let d = 0; d < 12; d++) for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) {
+    if (Math.max(Math.abs(dx), Math.abs(dy)) !== d) continue;
+    const nx = x + dx, ny = y + dy;
+    if (dentro(nx, ny) && pisable(mapa[idx(nx, ny)]) && !ocupadas.has(idx(nx, ny))) return [nx, ny];
+  }
+  return [x, y];
 }
 
 export function crearArena(e: Estado): Arena {
   const ed = e.edicion!;
   const semilla = `${e.semilla}:arena:${ed.intentos}`;
   const { mapa, suministros } = generarMapa(semilla);
-  const cx = AW >> 1, cy = AH >> 1;
+  // los tributos salen en corro alrededor de la plaza de la cornucopia
+  const cx = 32, cy = 18;
   const todos = ['jugador', ...ed.rivales.map((t) => t.id)];
+  const ocupadas = new Set<number>();
   const agentes: Agente[] = todos.map((id, i) => {
     const a = (i / todos.length) * Math.PI * 2 + Math.PI / 2;
-    let x = Math.round(cx + Math.cos(a) * 6), y = Math.round(cy + Math.sin(a) * 5);
-    while (!pisable(mapa[idx(x, y)])) { mapa[idx(x, y)] = 'tierra'; }
+    const [x, y] = cercaPisable(mapa, Math.round(cx + Math.cos(a) * 9), Math.round(cy + Math.sin(a) * 5), ocupadas);
+    ocupadas.add(idx(x, y));
     const t = ed.rivales.find((r) => r.id === id);
     return { id, x, y, vivo: true, salud: 100, hambre: 90, sed: 90, energia: 100, arma: id === 'jugador' ? 0 : (t && t.stats.fuerza > 12 ? 2 : 0), espera: 0, huyeHasta: 0 };
   });

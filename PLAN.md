@@ -38,7 +38,7 @@ Estación de Carbón, Vestidores; casa, dormitorio, Ayuntamiento, taberna, baño
 - [x] Animaciones de la fila 4: capas de herramienta a resolución del A1 (pala con carbón, pico, martillo,
       pala de horno) en una viñeta animada dentro de los minijuegos de trabajo; bocadillos «…» (cerca),
       «!» (recado o conflicto pendiente), pan (espera pan), corazón (al entregar); brillo en hierbas por recoger.
-- [ ] Arena del bosque con ARENA-bosque.png.
+- [x] Arena del bosque con ARENA-bosque.png. — hecha: plano fijo 64x36 calcado de la lámina (scripts/py/arena_plano.py → src/game/arena-bosque.txt), suelo de una pieza y piezas con altura (scripts/py/arte_arena.py), cueva para dormir, kit común scripts/py/kit.py
 - [ ] Distrito 11 → 1 y Capitolio (02-Ampliacion), en el orden del prompt maestro.
 - [ ] Despliegue: `npm run pages` (GitHub Pages en /docs) y Hostinger (panem.fernandorenilla.es).
 

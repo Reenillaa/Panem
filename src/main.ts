@@ -77,7 +77,7 @@ class Juego {
 
   // ---------------------------------------------------------------- arranque
   async iniciar() {
-    [this.pj] = await Promise.all([Personajes.cargar(), cargarArte('d12c'), cargarArte('ui')]);
+    [this.pj] = await Promise.all([Personajes.cargar(), cargarArte('d12c'), cargarArte('ui'), cargarArte('arena')]);
     this.servidor = await api.disponible();
     this.usuario = this.servidor ? await api.yo() : null;
     this.prepararGuardado();
@@ -369,7 +369,7 @@ class Juego {
     const f = this.yo.feet();
     const luz = this.mapa.id === 'galeria' ? { x: f.x, y: f.y - 30, r: this.e && Hi.tiene(this.e, 'lampara') ? 150 : 60 } : undefined;
     dibujarLuz(ctx, this.mapa, { x: this.cam.x, y: this.cam.y, w: this.view.worldW, h: this.view.worldH }, noche, luz);
-    if (!this.arena) dibujarHalos(ctx, capas.luces, this.mapa.exterior ? Math.min(1, noche * 2.2) : 0.5, this.t);
+    dibujarHalos(ctx, capas.luces, this.arena ? noche * 1.6 : this.mapa.exterior ? Math.min(1, noche * 2.2) : 0.5, this.t);
     if (this.mapa.exterior && e && !this.arena && e.fase === 2) { ctx.fillStyle = 'rgba(240,140,60,0.10)'; ctx.fillRect(this.cam.x, this.cam.y, this.view.worldW, this.view.worldH); }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
   }
@@ -420,7 +420,7 @@ class Juego {
 
   objetivo(): string {
     const e = this.e!, c = e.conflicto;
-    if (this.arena) return 'Sobrevive: agua (E junto al río), bayas, suministros del arcón.';
+    if (this.arena) return 'Sobrevive: agua (E junto al lago o el río), bayas, la cueva para dormir y los suministros de la cornucopia.';
     if (e.capitulo === 'prep') return 'Entrena (E en cada puesto) y sal por la puerta sur para la entrevista.';
     if (e.capitulo === 'regreso') return e.obstaculo?.resuelto ? 'La verja del sur está abierta: ve al Distrito 11.' : e.obstaculo?.tipo === 'guardia' ? 'Un agente cobra peaje en la verja del sur.' : e.obstaculo?.tipo === 'salvoconducto' ? 'Hace falta un salvoconducto del alcalde.' : 'La aguja de la vía está atascada: habla con el capataz.';
     if (!c.desenlace) return c.familia === 'derrumbe' ? 'Sirena en la mina: alguien está atrapado.' : c.familia === 'medicinas' ? 'La clínica necesita medicinas.' : 'Problemas con una deuda en la panadería.';
@@ -704,6 +704,11 @@ class Juego {
     const e = this.e!, n = e.necesidades;
     if (u === 'agua') { n.sed = 100; sonido('ok'); this.ui.aviso('Bebes del río. Agua fría, con sabor a barro.'); }
     else if (u === 'bayas') { n.hambre = Math.min(100, n.hambre + 25); n.sed = Math.min(100, n.sed + 5); sonido('ok'); this.ui.aviso('Bayas agrias, pero no te matan.'); }
+    else if (u === 'cueva') {
+      if (n.energia > 80) { this.ui.aviso('La cueva huele a humedad. Aún no tienes sueño.'); return; }
+      n.energia = 100; n.sed = Math.max(0, n.sed - 8); n.hambre = Math.max(0, n.hambre - 6); sonido('ok');
+      this.ui.aviso('Te encoges al fondo de la cueva y duermes un rato. Nadie te ve desde aquí.');
+    }
   }
 
   /** Encuentro con un tributo: hablar, evitar o luchar (combate por turnos con minijuego). */

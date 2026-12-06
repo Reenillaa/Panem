@@ -50,6 +50,13 @@ let humoFrames: HTMLCanvasElement[] | null = null;
 function lienzoSuelo(m: MapaDef) {
   const key = `${m.id}:${m.w}x${m.h}:${m.suelo.length}:${m.interior?.pared ?? ''}`;
   let c = sueloCache.get(key);
+  const fondo = m.fondo ? arte(m.fondo) : null;
+  if (!c && fondo) {
+    const [cv, cx] = lienzo(m.w * TILE, m.h * TILE);
+    cx.drawImage(fondo, 0, 0, m.w * TILE, m.h * TILE);
+    sueloCache.set(key, cv);
+    return cv;
+  }
   if (!c) {
     const r = paintGround(m.w, m.h, (x, y) => m.suelo[y * m.w + x]);
     if (m.interior) {

@@ -37,6 +37,8 @@ export interface MapaDef {
   interior?: { pared: import('../art/interiores').Pared; ventanas?: number[] };
   /** Mostradores: casillas a través de las que se habla con quien está detrás. */
   mostrador: Set<number>;
+  /** Suelo pintado de una pieza (id de arte, a resolución de arte: se amplía al tamaño del mapa). */
+  fondo?: string;
 }
 
 export class Constructor {
