@@ -12,6 +12,8 @@ export interface ObjMapa {
   /** Fila de profundidad (por defecto la última de la huella). 'suelo' = siempre debajo. */
   base?: number | 'suelo' | 'techo';
   dx?: number;                 // desplazamiento fino en píxeles
+  /** Sin sombra proyectada (cosas planas o colgadas). */
+  sinSombra?: boolean;
   humo?: [number, number];     // chimenea: punto de salida del humo (px relativos)
   /** Arte de lámina ya en lienzo (sustituye a `pieza`); oy = desplazamiento vertical en px. */
   lienzo?: () => { c: HTMLCanvasElement; oy: number } | null;
