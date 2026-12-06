@@ -150,6 +150,7 @@ export function construirD12(e: Estado): MapaDef {
     if (meta && meta.casillas === c.w) { c.door = meta.puerta!; c.chim = meta.chimenea ? c.chim ?? 1 : undefined; }
     b.obj(key, pz(key, () => { const h = buildVetaHouse({ w: c.w, doorCol: c.door, windows: c.win, seed: 100 + k * 37, chimney: c.chim ?? null, rust: c.rust }); return { r: h.r, oy: h.dy }; }), c.x, c.y, c.w, 4, true,
       { ...(meta ? { lienzo: lamina(id, 4) } : {}), ...(c.chim != null && !meta ? { humo: [c.chim * TILE + 4, -30] as [number, number] } : {}) });
+    if (meta) b.bloquear(c.x, c.y - 1, c.w, 1);   // detrás de la casa: el tejado de la lámina tapa esa fila
     const dx = c.x + c.door, dy = c.y + 3;
     if (k === 0) b.puerta(dx, dy, { mapa: 'casa', x: 4, y: 6, dir: 'up' });
     else b.uso(dx, dy, v.crespon === k ? 'crespon' : v.sinFiado === k ? 'sin_fiado' : 'casa_cerrada');

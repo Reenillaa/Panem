@@ -1,7 +1,7 @@
 {
  "suelo_grava": {
-  "w": 208,
-  "h": 400,
+  "w": 192,
+  "h": 192,
   "textura": true
  },
  "suelo_hierba": {

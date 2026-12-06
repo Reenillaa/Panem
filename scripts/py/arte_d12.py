@@ -31,7 +31,8 @@ def paleta_por_zonas():
     14 para bosque y pradera, así los grises del tejado no caen en verdes o amarillos."""
     veta = paleta_de(mapa.crop((170, 240, 1536, 1024)), 26).getpalette()[:26 * 3]
     verde = paleta_de(mapa.crop((0, 0, 1536, 240)), 14).getpalette()[:14 * 3]
-    pal = Image.new('P', (1, 1)); pal.putpalette(veta + verde + [0, 0, 0] * (256 - 40))
+    luz = [246, 178, 62, 255, 214, 120, 196, 120, 40, 120, 70, 30]   # ventanas encendidas de la lámina
+    pal = Image.new('P', (1, 1)); pal.putpalette(veta + verde + luz + [0, 0, 0] * (256 - 44))
     return pal
 
 PAL = paleta_por_zonas()
@@ -110,7 +111,25 @@ def textura(box, nombre):
     m.paste(t.transpose(Image.FLIP_TOP_BOTTOM), (0, h)); m.paste(t.transpose(Image.ROTATE_180), (w, h))
     guardar(nombre, x2(m), textura=True)
 
-textura((692, 552, 806, 772), 'suelo_grava')   # sin el A1 de la lámina
+def grava(box, nombre, lado=96, semilla=12):
+    """Grava sin costuras con los colores y proporciones de la lámina: fondo dominante y
+    motas/piedrecillas en grupos de 1-3 píxeles de arte, envolviendo los bordes."""
+    t = np.asarray(a_arte(mapa.crop(box))).reshape(-1, 3)
+    cols, cnt = np.unique(t, axis=0, return_counts=True)
+    orden = np.argsort(-cnt); cols, cnt = cols[orden], cnt[orden]
+    rng = np.random.default_rng(semilla)
+    a = np.zeros((lado, lado, 3), np.uint8); a[:] = cols[0]
+    total = lado * lado
+    formas = [[(0, 0)], [(0, 0), (1, 0)], [(0, 0), (0, 1)], [(0, 0), (1, 0), (0, 1)], [(0, 0), (1, 0), (0, 1), (1, 1)]]
+    for c, n in zip(cols[1:], cnt[1:]):
+        pix = int(total * n / cnt.sum())
+        while pix > 0:
+            f = formas[rng.integers(len(formas))]; x, y = rng.integers(lado), rng.integers(lado)
+            for dx, dy in f: a[(y + dy) % lado, (x + dx) % lado] = c
+            pix -= len(f)
+    guardar(nombre, x2(Image.fromarray(a, 'RGB')), textura=True)
+
+grava((692, 552, 806, 772), 'suelo_grava')   # zona de la lámina sin el A1
 textura((240, 212, 800, 238), 'suelo_hierba')
 textura((300, 92, 700, 135), 'suelo_pradera')
 
