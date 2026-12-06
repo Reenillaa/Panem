@@ -49,8 +49,10 @@ Estación de Carbón, Vestidores; casa, dormitorio, Ayuntamiento, taberna, baño
       Vivero, Estación, 8 interiores con muebles propios, capas de cosechar y girar la rueda), constructor en
       `src/world/distritos.ts`. El mapa cambia con el conflicto: acequia seca con candado o con agua, árboles
       enfermos o quemados, tarima de la Cosecha en la plaza. Probado el paso completo 12 → tren → 11.
-- [ ] Distritos 10 → 1 y Capitolio (02-Ampliacion), mismo patrón: `dNN_plano.py` + `arte_dNN.py` + datos en
-      `src/game/distritos.ts` + constructor en `src/world/distritos.ts`. Siguiente: D10-ganaderia.png.
+- [x] Distrito 10 (D10-ganaderia.png): pueblo amurallado con torres, pradera con vacas, corral, picadero,
+      establo/esquileo/veterinario/piensos/ayuntamiento/acogida; conflictos «fiebre» y «pasto»; leche robada.
+- [ ] Distritos 9 → 1 y Capitolio (02-Ampliacion), mismo patrón: `dNN_plano.py` + `arte_dNN.py` + datos en
+      `src/game/distritos.ts` + constructor en `src/world/distritos.ts`. Siguiente: D09-cereales.png.
 - [ ] Despliegue: `npm run pages` (GitHub Pages en /docs) y Hostinger (panem.fernandorenilla.es).
 
 ## Cómo continuar (sesión automática)
