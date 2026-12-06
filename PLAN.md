@@ -17,6 +17,28 @@ con un solo estilo coherente: píxel de arte = 2 px de mundo, paleta común por 
       paneles con filete dorado y remaches, emblema y banderín de la lámina, botones con esquinas cortadas.
 - [x] Pantalla de título con MENU.png y botones reales encima.
 
+### PRIORIDAD DEL PROPIETARIO (6-dic, tarde): calidad visual antes que más distritos
+Quejas (D12 y piezas comunes): suelo igual que las casas, todo plano sin efecto 3D, árboles «pegatina» con
+otro estilo, cortes rectos camino/hierba, setos como escamas por capas, vallas y vías que se cortan de golpe,
+sin sombras ni iluminación, poco color, mapa pequeño y sin caminos («un cuadrado con casas»), no se sabe qué
+se puede usar ni dónde están las salidas, no hay mapa general para ir al siguiente distrito, la tienda no
+enseña iconos (pan…) como la lámina, el trabajo del carbón sin animación y demasiado simple.
+Referencias de calidad: DETALLE-04-mapa.png y CAMARA-04-mapa.png (terrazas con muros, escaleras, bordes de
+hierba que se comen el empedrado, vegetación en racimos), ATLAS.png (mapa general), D12-collage.png.
+- [ ] Kit: árbol y arbusto nuevos (racimos de hojas dentados, 5 tonos con luz cálida y sombra fría, contorno
+      de color, raíces) y sombra pegada al pie; setos de borde continuos pintados en el suelo, sin escamas.
+- [ ] Kit: bordes orgánicos camino/hierba (borde irregular, matas que pisan las piedras, bordillo y tierra);
+      volver a generar d9, d10, d11 con ellos.
+- [ ] D12 rehecho con plano fijo `scripts/py/d12_plano.py` más grande: calles empedradas con bordillo que
+      serpentean, caminos de tierra y barro de carbón, terrazas con muros y escaleras, escoriales, hierba,
+      vallas y vías con remates; suelo de una pieza con sombras y luz de atardecer; mismos puntos de historia.
+- [ ] Interacción visible: aviso «E · acción» y brillo en lo usable cercano; puertas y salidas marcadas
+      (felpudo iluminado, flecha, poste indicador en los bordes).
+- [ ] Mapa general (tecla M) con ATLAS.png: distrito actual, ruta en tren y siguiente destino.
+- [ ] Tienda con iconos de cada objeto como la lámina (pan, etc.).
+- [ ] Trabajo del carbón con animación de verdad (pala, montón que baja, vagoneta que se llena) y más juego.
+- [ ] Después: seguir con D8 (plano ya hecho en `scripts/py/d8_plano.py` → `src/game/d8.json`).
+
 ### DIRECCIÓN DEL PROPIETARIO (6-dic): el 12 se ve como **D12-collage.png**, no como MAPA-12
 Cada lámina de distrito (D12-collage, D11…D01, CAPITOLIO-collage) se lee así:
 **fila 1 = exterior / mapa** (calles empedradas, tejados de teja roja, farolas encendidas, ropa tendida,
@@ -55,7 +77,7 @@ Estación de Carbón, Vestidores; casa, dormitorio, Ayuntamiento, taberna, baño
       silos, granero rojo con trilladora, molino, cooperativa, panadería y semillas; conflictos «silo» (báscula
       trucada) y «roya» (segar o quemar el trigal); trabajos siega y trilla; hurto de grano.
 - [ ] Distritos 8 → 1 y Capitolio (02-Ampliacion), mismo patrón: `dNN_plano.py` + `arte_dNN.py` + datos en
-      `src/game/distritos.ts` + constructor en `src/world/distritos.ts`. Siguiente: D08-textiles.png.
+      `src/game/distritos.ts` + constructor en `src/world/distritos.ts`. Siguiente: D08-textiles.png (plano hecho; falta arte, datos y constructor) — DESPUÉS de la prioridad de calidad visual.
 - [ ] Despliegue: `npm run pages` (GitHub Pages en /docs) y Hostinger (panem.fernandorenilla.es).
 
 ## Cómo continuar (sesión automática)
