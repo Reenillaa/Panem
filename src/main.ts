@@ -12,6 +12,7 @@ import { TILE } from './art/d12';
 import { paracaidas } from './art/arena';
 import { Rng, derive } from './core/rng';
 import { Personajes, Look } from './personajes';
+import { cargarArte } from './engine/arte';
 import { UI, h, barra } from './ui/ui';
 import { sonido } from './ui/sonido';
 import * as P from './ui/pantallas';
@@ -71,7 +72,7 @@ class Juego {
 
   // ---------------------------------------------------------------- arranque
   async iniciar() {
-    this.pj = await Personajes.cargar();
+    [this.pj] = await Promise.all([Personajes.cargar(), cargarArte('d12')]);
     this.servidor = await api.disponible();
     this.usuario = this.servidor ? await api.yo() : null;
     this.prepararGuardado();

@@ -10,6 +10,22 @@ import {
 } from '../art/plaza';
 import { Raster } from '../art/raster';
 import { visible } from '../game/historia';
+import { arte, metaArte, repetida } from '../engine/arte';
+
+// ---------------------------------------------------------------- arte de la lámina MAPA-12
+/** Imagen de la lámina apoyada en el borde inferior de su huella (alto en casillas). */
+const lamina = (id: string, alto: number, extraOy = 0) => () => {
+  const i = arte(id); if (!i) return null;
+  const c = document.createElement('canvas'); c.width = i.width; c.height = i.height;
+  c.getContext('2d')!.drawImage(i, 0, 0);
+  return { c, oy: alto * TILE - i.height + extraOy };
+};
+/** Trozo de una franja repetible (bosque, valla, raíles) para la casilla x / y. */
+const franja = (id: string, ancho: number, alto: number, ox: number, oy: number, desp: number) => () => {
+  const c = repetida(id, ancho, alto, ox, oy); return c ? { c, oy: desp } : null;
+};
+/** Qué casa de la lámina va en cada solar de la Veta (mismo ancho en casillas). */
+const ARTE_CASA = [1, 0, 3, 4, 2, 10, 5, 11, 7, 13, 8, 6, 14, 9, 16];
 import type { Estado } from '../game/estado';
 
 export const D12_W = 60, D12_H = 46;
@@ -91,14 +107,22 @@ export function construirD12(e: Estado): MapaDef {
   b.suelo(46, 41, 8, 2, 'losa');
   b.suelo(0, 11, 6, 35, 'carbon');
   // ---- bosque y alambrada
-  for (let x = 0; x < D12_W; x += 3) {
+  const conBosque = !!arte('d12/bosque');
+  for (let x = 0; x < D12_W; x += conBosque ? 1 : 3) {
+    if (conBosque) {
+      // franja de copas de la lámina, dos hileras desplazadas para que no se note la repetición
+      b.obj(`bosque_${x}`, pz(`bosque_${x}`, () => ({ r: new Raster(1, 1), oy: 0 })), x, 0, 1, 3, true, { lienzo: franja('d12/bosque', TILE, 90, (x * TILE) % 1396, 0, 3 * TILE - 90 - 30) });
+      b.obj(`bosque2_${x}`, pz(`bosque2_${x}`, () => ({ r: new Raster(1, 1), oy: 0 })), x, 3, 1, 1, true, { lienzo: franja('d12/bosque', TILE, 90, (x * TILE + 611) % 1396, 0, TILE - 80) });
+      continue;
+    }
     const k = (x * 7) % 5;
     b.obj(`arbol_${k}`, pz(`arbol_${k}`, () => arbol(40 + k, k % 2 ? 'oscuro' : 'olivo')), x, 2 + (x % 2), 1, 1, true, { dx: -28 });
     if (x % 6 === 0) b.obj(`arbol_${k}b`, pz(`arbol_${k}b`, () => arbol(60 + k, 'oscuro')), x + 1, 0, 1, 1, true, { dx: -28 });
   }
   for (let x = 0; x < D12_W; x++) {
     const rota = x === 44;
-    b.obj(rota ? 'valla_rota' : 'valla', pz(rota ? 'valla_rota' : 'valla', () => valla(false, rota)), x, 6, 1, 1, !rota);
+    const lz = !rota && arte('d12/valla') ? { lienzo: franja('d12/valla', TILE, 64, (x * TILE) % 194, 0, TILE - 58) } : {};
+    b.obj(rota ? 'valla_rota' : `valla_${x % 5}`, pz(rota ? 'valla_rota' : 'valla', () => valla(false, rota)), x, 6, 1, 1, !rota, lz);
   }
   for (const [x, y] of [[26, 5], [40, 4], [52, 5], [9, 4]]) b.obj(`roca_${x}`, pz(`roca_${x}`, () => roca(x)), x, y, 1, 1, true);
   // Pradera: hierbas, trampa y ovejas
@@ -106,24 +130,26 @@ export function construirD12(e: Estado): MapaDef {
   for (const [x, y] of [[33, 8], [36, 7], [58, 9]]) b.obj('oveja', pz('oveja', oveja), x, y, 1, 1, true).uso(x, y, 'oveja');
   b.punto('pradera_1', 42, 8, 'down').punto('pradera_2', 49, 8, 'left').punto('pradera_3', 26, 8, 'down');
   // ---- mina
-  b.obj('bocamina', pz('bocamina', () => bocamina()), 0, 7, 5, 4, true);
+  b.obj('bocamina', pz('bocamina', () => bocamina()), 0, 7, 5, 4, true, { lienzo: lamina('d12/bocamina', 4, 14) });
   b.uso(2, 10, 'galeria'); b.punto('mina_boca', 2, 12, 'up').punto('mina_1', 5, 12, 'left').punto('mina_2', 1, 13, 'right');
   if (v.galeriaSellada) b.obj('tablones', pz('tablones', tablones), 1, 10, 2, 1, true, { base: 11, dx: -8 });
-  for (let y = 11; y < 45; y++) b.obj('via_v', pz('via_v', () => via(true)), 3, y, 1, 1, false, { base: 'suelo' });
+  for (let y = 11; y < 45; y++) b.obj(`via_v${y % 5}`, pz('via_v', () => via(true)), 3, y, 1, 1, false, { base: 'suelo', ...(arte('d12/railes') ? { dx: -15, lienzo: franja('d12/railes', 70, TILE, 0, (y * TILE) % 200, 0) } : {}) });
   for (let x = 4; x < 56; x++) b.obj('via_h', pz('via_h', () => via(false)), x, 44, 1, 1, false, { base: 'suelo' });
   for (let y = 38; y < 46; y++) if (y !== 44) b.obj('via_v', pz('via_v', () => via(true)), 55, y, 1, 1, false, { base: 'suelo' });
-  for (const y of [15, 23, 31]) b.obj('carreta', pz('carreta', carreta), 2, y, 1, 1, true, { dx: 0 });
+  for (const [i, y] of [15, 23, 31].entries()) b.obj(`carreta${i % 2}`, pz('carreta', carreta), 3, y, 1, 1, true, arte('d12/vagoneta_via0') ? { dx: -17, lienzo: lamina(`d12/vagoneta_via${i % 2}`, 1, 6) } : { dx: 0 });
   // ---- Estación de Carbón
   b.obj('estacion', pz('estacion', () => estacionCarbon()), 6, 11, 8, 4, true);
   for (let x = 7; x < 13; x++) b.uso(x, 14, 'estacion');
   b.punto('estacion_capataz', 10, 15, 'down').punto('estacion_1', 7, 16, 'up').punto('estacion_2', 12, 16, 'up').punto('estacion_3', 14, 15, 'left').punto('estacion_4', 5, 16, 'right');
-  b.obj('cajas', pz('cajas', cajas), 14, 13, 1, 1, true);
+  b.obj('cajas_e', pz('cajas', cajas), 14, 13, 1, 1, true, { lienzo: lamina('d12/cajas1', 1, 2), dx: -6 });
   b.obj('barril', pz('barril', () => ({ r: barrel(), oy: 6 })), 15, 14, 1, 1, true, { dx: 7 });
   // ---- la Veta
   CASAS.forEach((c, k) => {
     const key = `casa_${k}`;
+    const id = `d12/casa${ARTE_CASA[k]}`, meta = metaArte(id);
+    if (meta && meta.casillas === c.w) { c.door = meta.puerta!; c.chim = meta.chimenea ? c.chim ?? 1 : undefined; }
     b.obj(key, pz(key, () => { const h = buildVetaHouse({ w: c.w, doorCol: c.door, windows: c.win, seed: 100 + k * 37, chimney: c.chim ?? null, rust: c.rust }); return { r: h.r, oy: h.dy }; }), c.x, c.y, c.w, 4, true,
-      c.chim != null ? { humo: [c.chim * TILE + 4, -30] } : {});
+      { ...(meta ? { lienzo: lamina(id, 4) } : {}), ...(c.chim != null && !meta ? { humo: [c.chim * TILE + 4, -30] as [number, number] } : {}) });
     const dx = c.x + c.door, dy = c.y + 3;
     if (k === 0) b.puerta(dx, dy, { mapa: 'casa', x: 4, y: 6, dir: 'up' });
     else b.uso(dx, dy, v.crespon === k ? 'crespon' : v.sinFiado === k ? 'sin_fiado' : 'casa_cerrada');
@@ -133,7 +159,7 @@ export function construirD12(e: Estado): MapaDef {
   });
   b.punto('veta_1', 11, 23, 'right').punto('veta_2', 23, 23, 'down').punto('veta_3', 18, 30, 'left').punto('veta_4', 29, 30, 'down').punto('veta_5', 9, 37, 'up')
     .punto('veta_6', 22, 37, 'right').punto('veta_7', 34, 23, 'left').punto('veta_8', 34, 36, 'up').punto('veta_9', 28, 37, 'left').punto('veta_10', 16, 37, 'down');
-  for (const [x, y] of [[11, 22], [29, 29], [18, 36]]) b.obj('barril', pz('barril', () => ({ r: barrel(), oy: 6 })), x, y, 1, 1, true, { dx: 7 });
+  for (const [i, [x, y]] of [[11, 22], [29, 29], [18, 36]].entries()) b.obj(`barril${i}`, pz('barril', () => ({ r: barrel(), oy: 6 })), x, y, 1, 1, true, { dx: 1, lienzo: lamina(`d12/barril${i}`, 1, 4) });
   // ---- Hob
   b.obj('hob', pz(`hob_${v.hobPrecintado}`, () => hob()), 6, 39, 7, 4, true);
   b.puerta(9, 42, { mapa: 'hob_in', x: 6, y: 7, dir: 'up' });

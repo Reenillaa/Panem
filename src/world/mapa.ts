@@ -13,6 +13,8 @@ export interface ObjMapa {
   base?: number | 'suelo' | 'techo';
   dx?: number;                 // desplazamiento fino en píxeles
   humo?: [number, number];     // chimenea: punto de salida del humo (px relativos)
+  /** Arte de lámina ya en lienzo (sustituye a `pieza`); oy = desplazamiento vertical en px. */
+  lienzo?: () => { c: HTMLCanvasElement; oy: number } | null;
 }
 
 export interface Destino { mapa: string; x: number; y: number; dir: DirKey; }

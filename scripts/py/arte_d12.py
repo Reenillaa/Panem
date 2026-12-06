@@ -23,17 +23,43 @@ TILE_ART = 20      # una casilla (40 px de mundo) = 20 píxeles de arte
 mapa = Image.open(f'{REF}/01-Primer-capitulo/MAPA-12.png').convert('RGB')
 
 # ---------------------------------------------------------------- paleta común
-def paleta_de(im, n=64):
-    p = im.resize((im.width // 3, im.height // 3), Image.BOX).quantize(n, method=Image.Quantize.MEDIANCUT)
-    return p
+def paleta_de(im, n=32):
+    return im.resize((im.width // 3, im.height // 3), Image.BOX).quantize(n, method=Image.Quantize.MEDIANCUT)
 
-PAL = paleta_de(mapa)
+def paleta_por_zonas():
+    """Paleta común del 12 (40 colores): 26 para pizarra, piedra, suelo y madera de la Veta y
+    14 para bosque y pradera, así los grises del tejado no caen en verdes o amarillos."""
+    veta = paleta_de(mapa.crop((170, 240, 1536, 1024)), 26).getpalette()[:26 * 3]
+    verde = paleta_de(mapa.crop((0, 0, 1536, 240)), 14).getpalette()[:14 * 3]
+    pal = Image.new('P', (1, 1)); pal.putpalette(veta + verde + [0, 0, 0] * (256 - 40))
+    return pal
+
+PAL = paleta_por_zonas()
 
 def a_arte(im, w=None, h=None):
     """Lámina -> rejilla de arte (promedio por área) -> paleta del 12."""
     w = w or max(1, round(im.width / ART)); h = h or max(1, round(im.height / ART))
     r = im.convert('RGB').resize((w, h), Image.BOX)
-    return r.quantize(palette=PAL, dither=Image.Dither.NONE).convert('RGB')
+    q = r.quantize(palette=PAL, dither=Image.Dither.NONE)
+    limpio = Image.fromarray(limpiar_huerfanos(np.asarray(q)).astype(np.uint8), 'P')
+    limpio.putpalette(q.getpalette())
+    return limpio.convert('RGB')
+
+def limpiar_huerfanos(idx, pasadas=2):
+    """Pixel art limpio (pixel-art-studio): un píxel distinto de sus 4 vecinos se une al color
+    más frecuente de su vecindario 3x3. Quita el ruido de la lámina sin tocar contornos."""
+    a = idx.copy()
+    for _ in range(pasadas):
+        p = np.pad(a, 1, mode='edge')
+        n4 = np.stack([p[:-2, 1:-1], p[2:, 1:-1], p[1:-1, :-2], p[1:-1, 2:]])
+        huerf = (n4 != a).all(0)
+        if not huerf.any(): break
+        v8 = np.stack([p[i:i + a.shape[0], j:j + a.shape[1]] for i in range(3) for j in range(3) if (i, j) != (1, 1)])
+        ys, xs = np.nonzero(huerf)
+        for y, x in zip(ys, xs):
+            vals, cnt = np.unique(v8[:, y, x], return_counts=True)
+            a[y, x] = vals[cnt.argmax()]
+    return a
 
 def x2(im):
     return im.resize((im.width * 2, im.height * 2), Image.NEAREST)
@@ -72,7 +98,7 @@ def muestras(box, n=40):
     idx = np.linspace(0, len(a) - 1, n).astype(int)
     return a[idx].tolist()
 
-SUELO_GRAVA = muestras((700, 560, 800, 760))
+SUELO_GRAVA = muestras((692, 552, 806, 772))
 SUELO_HIERBA = muestras((300, 205, 700, 235))
 
 # ---------------------------------------------------------------- texturas de suelo (sin costuras por espejo)
@@ -84,7 +110,7 @@ def textura(box, nombre):
     m.paste(t.transpose(Image.FLIP_TOP_BOTTOM), (0, h)); m.paste(t.transpose(Image.ROTATE_180), (w, h))
     guardar(nombre, x2(m), textura=True)
 
-textura((690, 450, 805, 770), 'suelo_grava')
+textura((692, 552, 806, 772), 'suelo_grava')   # sin el A1 de la lámina
 textura((240, 212, 800, 238), 'suelo_hierba')
 textura((300, 92, 700, 135), 'suelo_pradera')
 
@@ -195,6 +221,10 @@ for i, (x0, y0, x1, y1) in enumerate(CASAS):
     w_art = max(TILE_ART * 3, round(crop.width / ART / TILE_ART) * TILE_ART)
     h_tej = round(tejado.height / ART)
     tej = a_arte(tejado, w_art, h_tej)
+    TEJ_MAX = 50   # casa = 4 casillas de huella + 1 de alero: no tapa la calle de detrás
+    if h_tej > TEJ_MAX:
+        filas = list(range(6)) + [int(v) for v in np.linspace(6, h_tej - 7, TEJ_MAX - 12)] + list(range(h_tej - 6, h_tej))
+        tej = Image.fromarray(np.asarray(tej)[filas], 'RGB'); h_tej = TEJ_MAX
     esc = w_art / crop.width
     vents = [v * esc for v in amarillos(fach_ref)]
     # la puerta: hueco entre ventanas más cercano al centro, ajustado a la casilla
@@ -207,6 +237,7 @@ for i, (x0, y0, x1, y1) in enumerate(CASAS):
     fach = fachada(w_art, puerta_x, [int(v) for v in vents], 1200 + i)
     casa = Image.new('RGB', (w_art, h_tej + FACHADA_ART))
     casa.paste(fach, (0, h_tej)); casa.paste(tej, (0, 0))
+    casa = casa.quantize(palette=PAL, dither=Image.Dither.NONE).convert('RGB')   # una sola paleta para todo el 12
     rgba = sin_fondo(casa, SUELO_HIERBA + SUELO_GRAVA, 12, 't', max_y=round((248 - 236) / ART) + 1 if y0 in (236, 535, 770) else 1)
     guardar(f'casa{i}', x2(rgba), casillas=w_art // TILE_ART, puerta=col, alturaFachada=FACHADA_ART * 2,
             chimenea=bool(np.asarray(tejado).astype(int)[:20].std() > 0) and i in (1, 3, 5, 8, 11, 14, 16))

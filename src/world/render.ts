@@ -5,6 +5,40 @@ import { pared } from '../art/interiores';
 import { humo } from '../art/plaza';
 import { rasterToCanvas } from '../engine/view';
 import type { MapaDef, ObjMapa } from './mapa';
+import { arte } from '../engine/arte';
+
+// Texturas de lámina por tipo de suelo (exteriores del 12). El carbón usa la grava oscurecida.
+const TEXTURAS: Partial<Record<string, { id: string; tinte?: string }>> = {
+  grava: { id: 'd12/suelo_grava' }, carbon: { id: 'd12/suelo_grava', tinte: 'rgba(8,6,8,0.45)' },
+  hierba: { id: 'd12/suelo_hierba' }, pradera: { id: 'd12/suelo_pradera' }, bosque: { id: 'd12/suelo_pradera', tinte: 'rgba(10,24,8,0.5)' },
+};
+
+/** Pinta las texturas encima del suelo procedural, con borde irregular (escalonado) entre tipos. */
+function texturizar(c: HTMLCanvasElement, m: MapaDef) {
+  if (!m.exterior) return;
+  const ctx = c.getContext('2d')!;
+  ctx.imageSmoothingEnabled = false;
+  const pats = new Map<string, CanvasPattern>();
+  for (const [k, t] of Object.entries(TEXTURAS)) { const img = t && arte(t.id); if (img) pats.set(k, ctx.createPattern(img, 'repeat')!); }
+  if (!pats.size) return;
+  const T = TILE, s = (x: number, y: number) => m.suelo[y * m.w + x];
+  for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
+    const k = s(x, y), p = pats.get(k); if (!p) continue;
+    ctx.fillStyle = p; ctx.fillRect(x * T, y * T, T, T);
+    const tinte = TEXTURAS[k]?.tinte; if (tinte) { ctx.fillStyle = tinte; ctx.fillRect(x * T, y * T, T, T); }
+    // borde dentado hacia el vecino de otro tipo (pixel de arte = 2 px)
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= m.w || ny >= m.h || s(nx, ny) === k || !pats.has(s(nx, ny))) continue;
+      ctx.fillStyle = p;
+      for (let i = 0; i < T; i += 4) {
+        const prof = 2 + (((x * 31 + y * 17 + i * 7) % 5) * 2);
+        if (dx === 1) ctx.fillRect(x * T + T, y * T + i, prof, 4); else if (dx === -1) ctx.fillRect(x * T - prof, y * T + i, prof, 4);
+        else if (dy === 1) ctx.fillRect(x * T + i, y * T + T, 4, prof); else ctx.fillRect(x * T + i, y * T - prof, 4, prof);
+      }
+    }
+  }
+}
 
 export interface Dibujable { baseY: number; draw(ctx: CanvasRenderingContext2D): void; }
 
@@ -25,6 +59,7 @@ function lienzoSuelo(m: MapaDef) {
       for (let y = 2 * TILE; y < r.h - 8; y++) { r.set(6, y, '#00000066'); r.set(r.w - 7, y, '#00000066'); }
     }
     c = rasterToCanvas(r);
+    texturizar(c, m);
     sueloCache.set(key, c);
   }
   return c;
@@ -32,7 +67,7 @@ function lienzoSuelo(m: MapaDef) {
 
 function lienzoObj(o: ObjMapa) {
   let v = objCache.get(o.key);
-  if (!v) { const p = o.pieza(); v = { c: rasterToCanvas(p.r), oy: p.oy }; objCache.set(o.key, v); }
+  if (!v) { const l = o.lienzo?.(); if (l) v = l; else { const p = o.pieza(); v = { c: rasterToCanvas(p.r), oy: p.oy }; } objCache.set(o.key, v); }
   return v;
 }
 
