@@ -1,0 +1,94 @@
+---
+name: panem-art-director
+description: Director de arte de Panem. Úsala SIEMPRE que haya que crear, regenerar, revisar o integrar arte del juego Panem (edificios, personajes, spritesheets, tilesets, terreno, objetos, interiores, animaciones, UI) o comprobar ComfyUI/MCP. Genera con IA en ComfyUI local (Mac M5, MPS) en perspectiva cenital ¾ de RPG de DS; nunca dibuja arte con código ni usa la nube.
+---
+
+# Panem Art Director
+
+Lee primero `~/Panem/ART_DIRECTION.md` (reglas vinculantes) y `~/Panem/ROADMAP.md` (qué toca ahora).
+
+## Reglas
+
+1. **Solo arte generado por IA en ComfyUI local** (`127.0.0.1:8188`). Prohibido dibujar arte con código,
+   Canvas, SVG, matrices de píxeles o formas. El código solo procesa (recorte, fondo, paleta, escala, atlas,
+   composición de previsualizaciones).
+2. **Sin nube ni pago**: nada de nodos *partner* (Bria, Recraft, etc.), `comfy generate`, Comfy Cloud ni
+   `--where cloud`. Nada de CUDA ni modelos que no quepan en 16 GB.
+3. **Perspectiva cenital ¾ de Pokémon DS** (HGSS/Blanco y Negro): tejado visto desde arriba + fachada baja.
+   No isométrico. Escala: casilla 40 px de mundo, 1 px de arte = 2 px de mundo.
+4. **Mira cada PNG** (Read; usa `contact_sheet.py` para comparar variantes) y aplica el control de calidad
+   de ART_DIRECTION §9. Rechaza y regenera sin miedo; di qué falló.
+5. Poco y validado: muestra pequeña → aprobación del propietario → producción.
+
+## Instalación
+
+| Pieza | Ruta |
+|---|---|
+| ComfyUI Desktop 0.47 | `~/ComfyUI-Installs/ComfyUI/ComfyUI`; Python: `.venv/bin/python3` (torch MPS) |
+| Modelos | `~/ComfyUI-Shared/models`: `checkpoints/sd_xl_base_1.0`, `loras/pixel-art-xl`, `loras/lcm-lora-sdxl`, `vae/sdxl-vae-fp16-fix`, `background_removal/birefnet` |
+| MCP | `comfy-mcp` (venv `~/.local/share/comfy-mcp/venv`, `COMFY_BIN=…/bin/comfy`, `--where local` por defecto) |
+| Láminas | `~/PanemArte/ref/Panem-para-Claude/` (CAMARA-04 = cámara; DNN-*.png = distrito) |
+| Paletas | `~/PanemArte/paletas/dN.png` |
+| Salidas | `~/PanemArte/generated/<nombre>/` (raw, guía, art, preview, `_vN_mundo.png`, `.json` con semilla) |
+
+Si ComfyUI no responde: abrir Comfy Desktop y esperar a `curl -s 127.0.0.1:8188/system_stats`.
+Pico ≈ 8–10 GB con `--batch 3`; generar en secuencia, nunca en paralelo.
+
+## Herramientas
+
+```bash
+PY=~/ComfyUI-Installs/ComfyUI/ComfyUI/.venv/bin/python3
+S=~/.claude/skills/panem-art-director/scripts
+REF=~/PanemArte/ref/Panem-para-Claude
+"$PY" -I $S/panem_gen.py --kind edificio|personaje|objeto|terreno|interior --name X --art WxH [opciones]
+"$PY" -I $S/make_palette.py --ref $REF/02-Ampliacion/D09-cereales.png --crop 0,80,1402,790 --colors 64 --out ~/PanemArte/paletas/d9.png
+"$PY" -I $S/contact_sheet.py salida.png a.png b.png ... --h 300
+```
+
+`panem_gen.py` (workflow `workflows/pixel_sprite_api.json`, solo nodos nativos): SDXL + pixel-art-xl + LCM
+(8 pasos, cfg 1.6) → BiRefNet → reducción a `--art` → cuantizado → `--palette` → limpieza de islas → ×2.
+Opciones clave: `--ref LAMINA --ref-crop x,y,w,h` (guía img2img), `--ref-cutout` (aísla el sujeto de la
+guía), `--ref-hue-map 205:12` (recolorea tonos de la guía, p. ej. tejado azul → teja), `--ref-gray`,
+`--denoise 0.6–0.8`, `--pad 0.08`, `--batch 3`, `--seed`, `--trim` (objetos/personajes), `--keep-bg`.
+
+## Recetas probadas (D9)
+
+- **Casa obrera** (aprobada como candidata): guía CAMARA-04 `--ref-crop 522,484,176,126 --ref-cutout
+  --ref-hue-map 205:12 --pad 0.08 --denoise 0.7 --art 100x76`, prompt de teja terracota gastada, revoque
+  crema agrietado, zócalo de piedra, ventanas encendidas, hollín. Negativo `blue roof, slate roof, trees, people`.
+  - Sin guía, SDXL hace fachadas frontales que llenan el lienzo → rechazado.
+  - Guía en color sin recolorear → copia el color de la lámina (tejado azul).
+  - Guía en gris → todo gris.
+- **Regla de oro de nitidez**: pixel-art-xl dibuja «píxeles» de ~8 px a 1024. Reducir SIEMPRE ≈÷8
+  (`--art 128x128` para un lienzo 1024). Reducir un objeto que llena el lienzo a 20–30 px lo emborrona → rechazado.
+- **Objetos y personajes en HOJA**: un solo lienzo con varias piezas pequeñas separadas sobre blanco
+  (`--raw-prompt`, `--art 128x128 --scale 1`) y luego `split_sheet.py … --join 0 --scale 2`. Salen nítidos y
+  coherentes entre sí. Probado: hoja de trabajadores (37 piezas) y de barriles/tinas (21).
+  Pedir pocos tipos por hoja: con 6 tipos el modelo repite el más fácil (barriles).
+- Retrato/busto en vez de cuerpo entero si el lienzo es para una sola figura → usar hojas.
+- Terreno: guía img2img con el suelo del collage sale ordenado pero el trigo parece losas; pendiente de mejorar.
+- Escala pendiente de decidir (ROADMAP): con la casa a 100 px de arte la puerta queda por debajo del A1.
+
+## Tipos de pieza
+
+| Tipo | `--kind` | Notas |
+|---|---|---|
+| Edificio | edificio | ancho = casillas × 20 px de arte; guía CAMARA-04 o collage; puerta abajo |
+| Personaje / NPC | personaje | 24×32 arte; frente primero, luego espalda/perfil con la misma semilla y guía del frame |
+| Spritesheet / animación | personaje | cada frame se guía (img2img, denoise 0.35–0.5) desde el frame aprobado; montar hoja por código |
+| Terreno / tileset | terreno | piezas grandes de suelo de una pieza (como `suelo.png` del motor) |
+| Objetos | objeto | `--trim`; tamaños en ART_DIRECTION §3 |
+| Interiores | interior | guía de la viñeta interior del collage |
+
+## Integración en el juego (solo con aprobación)
+
+1. Copiar la pieza aprobada a `~/Panem/public/arte/<dN>/<id>.png` con la huella del manifiesto
+   (`manifiesto.json`: `w`, `h`, `casillas`, `puerta`, `luces`); actualizar `h`/`luces` si cambian.
+2. Optimizar PNG (paleta indexada, `optimize=True`).
+3. `npm run dev`, captura en el juego, comparar con la lámina, QA §9; `npx tsc --noEmit && npx vitest run`.
+4. Commit descriptivo en una rama `arte/...`. Nunca subir `~/PanemArte/generated` ni modelos.
+
+## Vista previa
+
+`build_preview.py escena.json DIR` (ejemplo: `~/PanemArte/preview/d9/escena.json`). `~/PanemArte/preview/` compone piezas aprobadas sobre el terreno a escala de motor (960×540) para que el
+propietario las valide antes de integrarlas (`build_preview.py`).
