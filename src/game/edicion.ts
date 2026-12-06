@@ -1,17 +1,18 @@
 // Edición: Cosecha (sorteo guardado), preparación con huecos limitados, entrevista,
 // exhibición con patrocinadores y elección de objeto personal. Sin DOM.
 import { derive, Rng } from '../core/rng';
-import { DISTRITOS_RIVALES, NOMBRES, PATROCINADORES, OBJETOS_PERSONALES, ObjetoId, Stat } from './datos';
+import { DISTRITOS_RIVALES, DISTRITOS_EXTRA, NOMBRES, PATROCINADORES, OBJETOS_PERSONALES, ObjetoId, Stat } from './datos';
 import { PELO, PIEL, TELA } from './aspecto';
 import type { Estado, Tributo, Edicion } from './estado';
 import { npc, nota, dar } from './historia';
+import { DISTRITOS, nombreDistrito, siguienteDistrito } from './distritos';
 
 // ---------------------------------------------------------------- Cosecha
 export interface Sorteo { companero: string; pesos: { id: string; nombre: string; papeletas: number }[]; }
 
 /** Sorteo con papeletas: las consecuencias (teselas, deudas, luto) cambian los pesos. Se guarda en el estado. */
 export function sortear(e: Estado): Sorteo {
-  const r = derive(e.semilla, 'cosecha');
+  const r = derive(e.semilla, e.distrito ? `cosecha:${e.distrito}` : 'cosecha');
   const pesos = e.npcs.filter((n) => n.joven && n.presente && n.rol !== 'hermano').map((n) => ({ id: n.id, nombre: n.nombre, papeletas: n.papeletas }));
   const companero = r.weighted(pesos.map((p) => ({ w: p.papeletas, v: p.id })));
   return { companero, pesos };
@@ -21,18 +22,20 @@ const CARACTERES: Tributo['caracter'][] = ['agresivo', 'cauto', 'astuto', 'amabl
 
 export function iniciarEdicion(e: Estado): Edicion {
   const s = sortear(e);
-  const r = derive(e.semilla, 'rivales');
+  const r = derive(e.semilla, e.distrito ? `rivales:${e.distrito}` : 'rivales');
   const usados = new Set(e.npcs.map((n) => n.nombre).concat(e.jugador.nombre));
   const rivales: Tributo[] = [];
   const comp = npc(e, s.companero);
   const vComp = e.vinculos[comp.id] ?? 0;
+  const dist = e.distrito ?? 12;
   rivales.push({
-    id: 't12', nombre: comp.nombre, distrito: 12, look: comp.look, npc: comp.id,
+    id: `t${dist}`, nombre: comp.nombre, distrito: dist, look: comp.look, npc: comp.id,
     stats: { fuerza: 9 + r.int(0, 3), agilidad: 9 + r.int(0, 3), ingenio: 9 + r.int(0, 3), carisma: 9 + r.int(0, 3) },
     caracter: vComp >= 2 ? 'amable' : vComp <= -2 ? 'agresivo' : r.pick(['cauto', 'astuto']),
     conocido: true, aliado: vComp >= 2,
   });
-  for (const dd of r.sample(DISTRITOS_RIVALES, 5)) {
+  const otros = dist === 12 ? DISTRITOS_RIVALES : [...DISTRITOS_RIVALES, ...DISTRITOS_EXTRA].filter((x) => x.n !== dist);
+  for (const dd of r.sample(otros, 5)) {
     let nombre = ''; do nombre = r.pick(NOMBRES); while (usados.has(nombre)); usados.add(nombre);
     const base = r.pick(['a1', 'rubio', 'melena'] as const);
     const fuerte = dd.n <= 2 ? 3 : 0;
@@ -186,10 +189,13 @@ export function victoria(e: Estado) {
   const ed = e.edicion!;
   ed.resultado = 'victoria';
   e.capitulo = 'regreso';
-  const tipo = derive(e.semilla, 'obstaculo').pick(['salvoconducto', 'aguja', 'guardia'] as const);
+  const dist = e.distrito ?? 12;
+  const tipo = derive(e.semilla, dist === 12 ? 'obstaculo' : `obstaculo:${dist}`).pick(['salvoconducto', 'aguja', 'guardia'] as const);
   e.obstaculo = { tipo, resuelto: false };
-  e.jugador.mapa = 'd12'; e.jugador.x = 50; e.jugador.y = 40; e.jugador.dir = 'up';
+  if (dist === 12) { e.jugador.mapa = 'd12'; e.jugador.x = 50; e.jugador.y = 40; e.jugador.dir = 'up'; }
+  else { const D = DISTRITOS[dist]; e.jugador.mapa = D.mapa; [e.jugador.x, e.jugador.y, e.jugador.dir] = D.entrada; }
   e.monedas += 10;
   e.necesidades = { salud: 100, hambre: 80, sed: 80, energia: 80 };
-  nota(e, `Has vuelto al 12 con vida. +10 monedas del premio. Para seguir hacia el 11: ${tipo === 'salvoconducto' ? 'hace falta un salvoconducto del alcalde' : tipo === 'aguja' ? 'la aguja de la vía está atascada' : 'un agente cobra peaje en la verja'}.`);
+  const sig = nombreDistrito(siguienteDistrito(dist));
+  nota(e, `Has vuelto ${dist === 12 ? 'al 12' : `al ${dist}`} con vida. +10 monedas del premio. Para seguir hacia ${sig}: ${tipo === 'salvoconducto' ? 'hace falta un salvoconducto del alcalde' : tipo === 'aguja' ? 'la aguja de la vía está atascada' : 'un agente cobra peaje en la verja'}.`);
 }

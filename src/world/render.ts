@@ -1,7 +1,7 @@
 // Dibujo de un mapa: suelo pintado (en caché), pared de interiores, objetos y personajes
 // ordenados por profundidad (fila de los pies), humo de chimeneas y oscuridad con luz.
 import { TILE, paintGround } from '../art/d12';
-import { pared } from '../art/interiores';
+import { pared, type Pared } from '../art/interiores';
 import { humo } from '../art/plaza';
 import { rasterToCanvas } from '../engine/view';
 import type { MapaDef, ObjMapa } from './mapa';
@@ -60,7 +60,7 @@ function lienzoSuelo(m: MapaDef) {
   if (!c) {
     const r = paintGround(m.w, m.h, (x, y) => m.suelo[y * m.w + x]);
     if (m.interior) {
-      const p = pared(m.w, m.interior.pared, m.id.length * 7);
+      const p = pared(m.w, m.interior.pared.includes('/') ? 'revoque' : m.interior.pared as Pared, m.id.length * 7);
       r.blit(p, 0, 0);
       // marco oscuro en los lados y abajo
       for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) if (x < 6 || x >= r.w - 6 || y >= r.h - 8) r.set(x, y, '#0d0b0c');
@@ -76,6 +76,8 @@ function lienzoSuelo(m: MapaDef) {
 
 const lienzo = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d')!; x.imageSmoothingEnabled = false; return [c, x] as const; };
 const SUELO_INT: Partial<Record<string, string>> = { madera: 'd12c/in_suelo_madera', losa: 'd12c/in_suelo_losa', roca: 'd12c/in_suelo_roca' };
+/** Arte de pared de un interior: «madera» → d12c/in_pared_madera; «d11/adobe» → d11/in_pared_adobe. */
+const idPared = (p: string, k: 'pared' | 'lado') => (p.includes('/') ? p.replace('/', `/in_${k}_`) : `d12c/in_${k}_${p}`);
 
 /** Interiores con el arte de las filas 2-3 de la lámina: suelo de tablas o losas, muros laterales y
  *  muro delantero cortado (con hueco en la puerta). La pared del fondo va aparte (más alta que el mapa). */
@@ -84,10 +86,10 @@ function interiorDeLamina(c: HTMLCanvasElement, m: MapaDef) {
   const ctx = c.getContext('2d')!; ctx.imageSmoothingEnabled = false;
   const T = TILE;
   for (let y = 2; y < m.h; y++) for (let x = 0; x < m.w; x++) {
-    const id = SUELO_INT[m.suelo[y * m.w + x]], img = id && arte(id); if (!img) continue;
+    const id = m.interior.suelo ?? SUELO_INT[m.suelo[y * m.w + x]], img = id && arte(id); if (!img) continue;
     ctx.fillStyle = ctx.createPattern(img, 'repeat')!; ctx.fillRect(x * T, y * T, T, T);
   }
-  const lado = arte(`d12c/in_lado_${m.interior.pared}`); if (!lado) return;
+  const lado = arte(idPared(m.interior.pared, 'lado')); if (!lado) return;
   // sombra de la pared sobre el suelo
   const g = ctx.createLinearGradient(0, 2 * T, 0, 2 * T + 18); g.addColorStop(0, 'rgba(10,6,6,0.55)'); g.addColorStop(1, 'rgba(10,6,6,0)');
   ctx.fillStyle = g; ctx.fillRect(0, 2 * T, m.w * T, 18);
@@ -113,12 +115,12 @@ function lienzoPared(m: MapaDef): HTMLCanvasElement | null {
   const key = `${m.id}:${m.w}:${m.interior.pared}:${(m.interior.ventanas ?? []).join(',')}`;
   let c = paredCache.get(key);
   if (c) return c;
-  const img = arte(`d12c/in_pared_${m.interior.pared}`), lado = arte(`d12c/in_lado_${m.interior.pared}`);
+  const img = arte(idPared(m.interior.pared, 'pared')), lado = arte(idPared(m.interior.pared, 'lado'));
   if (!img || !lado) return null;
   const T = TILE, W = m.w * T, H = 3 * T;
   const [cc, ctx] = lienzo(W, H);
   ctx.fillStyle = ctx.createPattern(img, 'repeat')!; ctx.fillRect(0, 0, W, H);
-  const v = arte('d12c/in_ventana');
+  const v = arte(m.interior.ventana ?? 'd12c/in_ventana');
   if (v) for (const x of m.interior.ventanas ?? []) ctx.drawImage(v, x * T + (T - v.width) / 2, T + 6);
   ctx.fillStyle = ctx.createPattern(lado, 'repeat')!; ctx.fillRect(0, 0, 16, H); ctx.fillRect(W - 16, 0, 16, H);
   const g = ctx.createLinearGradient(0, 0, 0, 30); g.addColorStop(0, 'rgba(8,6,8,0.7)'); g.addColorStop(1, 'rgba(8,6,8,0)');

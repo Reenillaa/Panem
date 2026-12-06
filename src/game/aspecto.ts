@@ -29,17 +29,19 @@ export const TELA: Record<string, string[]> = {
   granate: ['#2e1416', '#42201f', '#58302a', '#6e4036', '#865244'],
   gris: ['#34322f', '#47443f', '#5b5751', '#706b63', '#878177'],
   oliva: ['#2a2c1e', '#3a3d28', '#4b4f33', '#5e623f', '#73784e'],
+  verde: ['#1c2a1c', '#28402a', '#36573a', '#4a704a', '#62895c'],
+  tierra: ['#3a2416', '#55341e', '#714628', '#8c5a34', '#a87244'],
 };
 
 export interface Vecino { base: Base; aspecto: Aspecto; desc: string; }
 
 /** Aspecto con semilla: misma semilla → mismo vecino. */
-export function vecinoAleatorio(rng: Rng, opts: { mayor?: boolean; minero?: boolean } = {}): Vecino {
+export function vecinoAleatorio(rng: Rng, opts: { mayor?: boolean; minero?: boolean; telas?: string[] } = {}): Vecino {
   const base = rng.pick<Base>(['a1', 'rubio', 'melena']);
   const pelo = opts.mayor ? rng.pick(['canoso', 'ceniza']) : rng.pick(Object.keys(PELO).filter((k) => k !== 'canoso'));
   const piel = rng.pick(Object.keys(PIEL));
-  const telas = Object.keys(TELA);
-  const chaqueta = opts.minero ? rng.pick(['carbon', 'gris', 'marron']) : rng.pick(telas);
+  const telas = Object.keys(TELA).filter((t) => t !== 'verde' && t !== 'tierra');
+  const chaqueta = opts.minero ? rng.pick(['carbon', 'gris', 'marron']) : rng.pick(opts.telas ?? telas);
   const bufanda = rng.pick(telas.filter((t) => t !== chaqueta));
   const pantalon = rng.pick(['marron', 'carbon', 'gris', 'oliva', 'azul']);
   return {

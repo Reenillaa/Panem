@@ -29,6 +29,9 @@ import { dibujablesMapa, dibujarSuelo, dibujarLuz, dibujarHalos, Dibujable } fro
 import type { Estado, Npc, Tributo } from './game/estado';
 import { FASES, OBJETOS } from './game/datos';
 import * as Hi from './game/historia';
+import * as Dx from './game/capitulos';
+import { DISTRITOS, hayDistrito, siguienteDistrito, nombreDistrito } from './game/distritos';
+import { construirMapaDistrito } from './world/distritos';
 import * as Ed from './game/edicion';
 import * as Ar from './game/arena';
 import * as Co from './game/combate';
@@ -156,7 +159,7 @@ class Juego {
     this.ui.cerrarTodo();
     this.ultimaFase = e.dia * 4 + e.fase;
     if (e.capitulo === 'arena') { Ed.reintentar(e); e.jugador.mapa = 'centro'; e.jugador.x = 9; e.jugador.y = 9; this.ui.aviso('La arena no se guarda a medias: vuelves a la preparación.'); }
-    if (e.capitulo === 'cosecha') e.capitulo = 'd12';
+    if (e.capitulo === 'cosecha') e.capitulo = Dx.enDistrito(e) ? 'distrito' : 'd12';
     if (e.capitulo === 'entrevista' || e.capitulo === 'exhibicion') e.capitulo = 'prep';
     await this.irA(e.jugador.mapa, e.jugador.x, e.jugador.y, e.jugador.dir, false);
     this.ui.hud.classList.remove('oculto');
@@ -181,6 +184,7 @@ class Juego {
     const e = this.e!;
     if (id === 'd12') return construirD12(e);
     if (id === 'arena') return construirArena(this.arena!.a);
+    const md = construirMapaDistrito(id, e); if (md) return md;
     return construirInterior(id, e) ?? construirD12(e);
   }
 
@@ -258,13 +262,20 @@ class Juego {
       this.nuevoActor(ag.id, ag.look, 44, 22, 'down', { npc: ag });
       return;
     }
+    if (e.capitulo === 'cosecha' && Dx.enDistrito(e) && this.mapa.id === Dx.defDe(e).mapa) {
+      const fila = this.punto('cosecha_fila'), al = this.punto('cosecha_alcalde');
+      const gente = e.npcs.filter((n) => n.presente && n.rol !== 'alcalde');
+      if (fila) gente.forEach((n, i) => this.nuevoActor(n.id, n.look, fila[0] + (i % 10) - 5, fila[1] + Math.floor(i / 10) * 2 + (n.joven ? 0 : 3), 'up', { npc: n }));
+      const alc = Hi.porRol(e, 'alcalde'); if (al) this.nuevoActor(alc.id, alc.look, al[0], al[1], 'down', { npc: alc });
+      return;
+    }
     for (const n of e.npcs) {
       if (!n.presente) continue;
       let pt = n.rutina[e.fase];
       if (pt.startsWith('casa:')) { const otro = e.npcs.find((x) => x.id === pt.slice(5)); pt = `casa:${otro ? otro.casa : 0}`; }
       const p = this.punto(pt);
       if (!p) continue;
-      const fijo = ['panadero', 'enfermera', 'alcalde', 'comerciante', 'mentor', 'madre'].includes(n.rol) || pt.endsWith('camilla');
+      const fijo = ['panadero', 'enfermera', 'alcalde', 'comerciante', 'mentor', 'madre', 'tendero', 'viverista', 'maestro', 'ferroviario'].includes(n.rol) || pt.endsWith('camilla');
       this.nuevoActor(n.id, n.look, p[0], p[1], p[2], { npc: n, pasea: !fijo && this.mapa.exterior });
     }
   }
@@ -308,7 +319,7 @@ class Juego {
       else if (this.input.take('Escape')) this.secuencia(() => this.pausa());
     }
     // tiempo en el 12
-    if (libre && (e.capitulo === 'd12' || e.capitulo === 'regreso') && this.mapa.id !== 'arena') {
+    if (libre && (Dx.explorando(e) || e.capitulo === 'regreso') && this.mapa.id !== 'arena') {
       e.reloj += dt;
       if (e.reloj >= FASE_S) { e.reloj = 0; this.procesar({ avisos: Hi.avanzar(e, 1) }); }
     }
@@ -422,6 +433,11 @@ class Juego {
     const e = this.e!, c = e.conflicto;
     if (this.arena) return 'Sobrevive: agua (E junto al lago o el río), bayas, la cueva para dormir y los suministros de la cornucopia.';
     if (e.capitulo === 'prep') return 'Entrena (E en cada puesto) y sal por la puerta sur para la entrevista.';
+    if (e.capitulo === 'regreso' && Dx.enDistrito(e)) return e.obstaculo?.resuelto ? `El paso está abierto: ve a la estación y sube al tren hacia ${Dx.regresoTexto(e)}.` : e.obstaculo?.tipo === 'guardia' ? 'Un agente cobra peaje para dejarte pasar al andén.' : e.obstaculo?.tipo === 'salvoconducto' ? 'Hace falta un salvoconducto del alcalde.' : 'La aguja de la vía está atascada: habla con el capataz.';
+    if (Dx.enDistrito(e)) {
+      if (!c.desenlace) return `${Dx.plantilla(e).titulo}: habla con los implicados y busca una salida.`;
+      return 'El Ayuntamiento está abierto: entrar es empezar la Cosecha.';
+    }
     if (e.capitulo === 'regreso') return e.obstaculo?.resuelto ? 'La verja del sur está abierta: ve al Distrito 11.' : e.obstaculo?.tipo === 'guardia' ? 'Un agente cobra peaje en la verja del sur.' : e.obstaculo?.tipo === 'salvoconducto' ? 'Hace falta un salvoconducto del alcalde.' : 'La aguja de la vía está atascada: habla con el capataz.';
     if (!c.desenlace) return c.familia === 'derrumbe' ? 'Sirena en la mina: alguien está atrapado.' : c.familia === 'medicinas' ? 'La clínica necesita medicinas.' : 'Problemas con una deuda en la panadería.';
     if (!e.flags.alcalde_visto) return 'El alcalde te espera en el Edificio de Justicia.';
@@ -530,6 +546,7 @@ class Juego {
     const viaje = (r as any).viaje as string | undefined;
     if (viaje === 'galeria') await this.irA('galeria', 2, 5, 'up');
     if (viaje === 'justicia') await this.irA('justicia_in', 6, 7, 'up');
+    if (viaje === 'ayto' && Dx.enDistrito(e)) { const p = this.punto('ayto_entrada'); await this.irA(`ayto${e.distrito}`, 6, 7, 'up'); void p; }
     if (e.flags.cosecha_ya && e.capitulo === 'd12') await this.escena('cosecha');
     this.pedirGuardado();
   }
@@ -557,9 +574,33 @@ class Juego {
     };
   }
 
-  async minijuego(tipo: 'carbon' | 'horno' | 'escombros', arg?: string) {
+  /** Viñeta de un trabajo de distrito (fila 2 de su lámina): fondo, suelo y el A1 con su capa de herramienta. */
+  vinetaDistrito(v: { fondo: string; suelo: string; pared?: string; capa: string; espalda?: boolean }) {
+    const sheet = this.yo.anim.sheet, m = sheet.meta;
+    const fondo = arte(v.fondo), suelo = arte(v.suelo), pared = v.pared ? arte(v.pared) : null;
+    return (x: CanvasRenderingContext2D, t: number, golpe: number) => {
+      x.imageSmoothingEnabled = false;
+      if (pared) { x.fillStyle = x.createPattern(pared, 'repeat')!; x.fillRect(0, 0, 140, 70); }
+      if (suelo) { x.fillStyle = x.createPattern(suelo, 'repeat')!; x.fillRect(0, pared ? 70 : 0, 140, pared ? 60 : 130); }
+      if (fondo) { const k = Math.min(1.6, 110 / fondo.height); x.drawImage(fondo, 70 - (fondo.width * k) / 2 + (v.espalda ? 0 : 22), 96 - fondo.height * k, fondo.width * k, fondo.height * k); }
+      const k = t - golpe < 0.25 ? 2 : Math.floor(t * 5) % 4;
+      const fr = (v.espalda ? m.tags['espalda_reposo'] : m.tags['derecha_reposo'])?.[0] ?? 0;
+      const s = 1.5, px = v.espalda ? 32 : 10, py = 18, bob = k === 2 ? 2 : 0;
+      x.drawImage(this.sombraC, px + 14 * s - 4, py + 61 * s, 44, 12);
+      x.drawImage(sheet.img, fr * m.frameW, 0, m.frameW, m.frameH, px, py + bob, m.frameW * s, m.frameH * s);
+      const capa = arte(`d11/acc_${v.capa}${k}`) ?? arte(`d12c/acc_${v.capa}${k}`);
+      if (capa) x.drawImage(capa, px, py + bob, 48 * s, 64 * s);
+    };
+  }
+
+  async minijuego(tipo: 'carbon' | 'horno' | 'escombros' | 'trabajo', arg?: string) {
     const e = this.e!;
     const sem = `${e.semilla}:${tipo}:${e.dia}:${e.fase}:${arg ?? ''}`;
+    if (tipo === 'trabajo') {
+      const t = Dx.defDe(e).trabajos[arg!.split(':')[0]];
+      const n = await MJ.barra(this.ui, { titulo: t.nombre, instr: t.instr, golpes: t.golpes, velocidad: t.velocidad, semilla: sem, vineta: this.vinetaDistrito(t.vineta) });
+      return this.procesar(Hi.finTrabajo(e, `trabajo:${arg}`, n));
+    }
     if (tipo === 'carbon') {
       const n = await MJ.barra(this.ui, { titulo: 'Turno en la Estación de Carbón', instr: 'Tres carretillas. Pulsa E cuando la pala esté en la zona verde.', golpes: 3, semilla: sem, vineta: this.vinetaTrabajo('pala') });
       return this.procesar(Hi.finTrabajo(e, 'carbon', n));
@@ -577,25 +618,45 @@ class Juego {
     const e = this.e!;
     if (s === 'fin_capitulo') {
       this.flujo++;
-      await this.decir({ estilo: 'A', lineas: [{ quien: 'narrador', texto: 'La verja chirría. Al otro lado, la vía brilla hacia el sur, hacia los campos del Distrito 11.' }] });
-      e.capitulo = 'completo';
-      Hi.nota(e, 'Fin del capítulo 1: sales del 12 hacia el Distrito 11.');
-      await this.guardar();
+      const de = Dx.distritoDe(e), sig = siguienteDistrito(de);
+      await this.decir({ estilo: 'A', lineas: [{ quien: 'narrador', texto: de === 12 ? 'La verja chirría. Al otro lado, la vía brilla hacia el sur, hacia los campos del Distrito 11.' : `El tren silba. Se abre la vía hacia ${nombreDistrito(sig)}.` }] });
+      Hi.nota(e, `Fin del capítulo del ${de}: sales hacia ${nombreDistrito(sig)}.`);
       await P.finCapitulo(this.ui, e);
+      if (hayDistrito(sig)) {
+        Dx.viajar(e, sig);
+        await this.irA(e.jugador.mapa, e.jugador.x, e.jugador.y, e.jugador.dir);
+        await this.decir({ estilo: 'A', lineas: DISTRITOS[sig].llegada.map((texto) => ({ quien: 'narrador', texto })) });
+        this.ui.aviso(e.diario[e.diario.length - 1].texto, 'historia');
+        this.flujo--;
+        await this.guardar();
+        return;
+      }
+      e.capitulo = 'completo';
+      await this.guardar();
       this.flujo--;
       this.menu();
       return;
     }
     // ---- Cosecha
-    if (e.capitulo !== 'd12') return;
+    if (!Dx.explorando(e)) return;
     this.flujo++;
     e.flags.cosecha_ya = true;
     e.capitulo = 'cosecha';
+    if (Dx.enDistrito(e)) {
+      const D = Dx.defDe(e);
+      const pj = this.construir(D.mapa).puntos['cosecha_jugador'] ?? [0, 0];
+      await this.irA(D.mapa, pj[0], pj[1], 'up', true);
+      await this.decir({ estilo: 'A', lineas: [
+        { quien: 'narrador', texto: `Todo ${nombreDistrito(D.n)} se agolpa ante el Ayuntamiento. Huele a fruta pisada y a miedo.` },
+        { quien: 'escolta', texto: '¡Felices Juegos! Este año, también para los que vienen de fuera. Primero... la urna del distrito.' },
+      ] });
+    } else {
     await this.irA('d12', 47, 26, 'up');
     await this.decir({ estilo: 'A', lineas: [
       { quien: 'narrador', texto: 'Amanece gris. Toda la Veta llena la plaza. Las urnas brillan sobre la tarima.' },
       { quien: 'escolta', texto: '¡Felices Juegos! Como manda la tradición, primero... la urna de la izquierda.' },
     ] });
+    }
     const s2 = Ed.sortear(e);
     sonido('campana');
     await this.decir({ estilo: 'A', lineas: [{ quien: 'escolta', texto: `¡${Hi.npc(e, s2.companero).nombre}!` }, { quien: 'escolta', texto: `Y de la segunda urna... ¡${e.jugador.nombre}!` }] });
@@ -752,7 +813,7 @@ class Juego {
     this.arena = null;
     if (res === 'victoria') {
       Ed.victoria(e);
-      await this.irA('d12', e.jugador.x, e.jugador.y, e.jugador.dir);
+      await this.irA(e.jugador.mapa, e.jugador.x, e.jugador.y, e.jugador.dir);
       await this.decir({ estilo: 'A', lineas: [{ quien: 'narrador', texto: e.diario[e.diario.length - 1].texto }] });
     } else {
       Ed.reintentar(e);

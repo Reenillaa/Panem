@@ -7,6 +7,7 @@ import { OBJETOS, NOMBRES, APELLIDOS, ObjetoId, Fase, FASES, Stat } from './dato
 import { vecinoAleatorio, PELO, PIEL, TELA } from './aspecto';
 import type { Estado, Npc, Rol, Conflicto, FamiliaConflicto, Recado, Desenlace } from './estado';
 import { faseAbs } from './estado';
+import { enDistrito, explorando, hablarD, elegirD, usarD, avanzarD, finTrabajoD, regresoTexto } from './capitulos';
 
 // ---------------------------------------------------------------- diálogos
 export interface Linea { quien: string; texto: string; }
@@ -17,7 +18,7 @@ export interface Dialogo {
   estilo: 'C' | 'A';
   opciones?: Opcion[];
   tienda?: string;
-  minijuego?: 'carbon' | 'escombros' | 'horno';
+  minijuego?: 'carbon' | 'escombros' | 'horno' | 'trabajo';
   /** Al cerrar: escena especial (Cosecha, viaje...). */
   escena?: 'cosecha' | 'fin_capitulo';
 }
@@ -164,6 +165,7 @@ const P = (e: Estado) => e.conflicto.participantes;
 const genero = (e: Estado, id: string) => (npc(e, id).look.base === 'melena' ? 'a' : 'o');
 
 const CAUSAS: Record<FamiliaConflicto, string[]> = {
+  distrito: [],
   derrumbe: [
     'Una viga podrida cedió en la galería tres durante el turno de noche.',
     'Una carga de barrenos mal medida hundió el techo de la galería tres.',
@@ -196,8 +198,8 @@ export function avanzar(e: Estado, n = 1): Aviso[] {
   const out: Aviso[] = [];
   for (let k = 0; k < n; k++) {
     e.fase = ((e.fase + 1) % 4) as Fase;
-    if (e.fase === 0) {
-      e.dia++;
+    if (e.fase === 0) e.dia++;
+    if (e.fase === 0 && !enDistrito(e)) {
       // reposición de tiendas cada mañana
       const fresh = stockInicial(`${e.semilla}:${e.dia}`, e.conflicto);
       e.stock.panaderia = fresh.panaderia;
@@ -211,7 +213,8 @@ export function avanzar(e: Estado, n = 1): Aviso[] {
     e.necesidades.sed = Math.max(0, e.necesidades.sed - 6);
     e.necesidades.energia = Math.max(0, e.necesidades.energia - 6);
     const c = e.conflicto;
-    if (!c.desenlace) {
+    if (enDistrito(e)) avanzarD(e, out);
+    else if (!c.desenlace) {
       if (t === c.empeora) { const tx = empeorar(e); nota(e, tx); out.push({ texto: tx, tipo: 'historia' }); }
       if (t >= c.limite) { const tx = fallar(e); out.push({ texto: tx, tipo: 'historia' }); }
     }
@@ -286,7 +289,7 @@ function mejoraEnfermo(e: Estado, out: Aviso[]) {
 export function tituloRecado(e: Estado, r: Recado) {
   if (r.id === 'almuerzo') return `Llevar el almuerzo (un pan) a ${nom(e, r.para!)}, en la Estación de Carbón`;
   if (r.id === 'hierbas') return 'Recoger 3 manojos de hierbas en la Pradera para la enfermera';
-  if (r.id === 'paquete') return `Entregar un paquete del Hob a ${nom(e, r.para!)}`;
+  if (r.id === 'paquete') return `Entregar un paquete ${enDistrito(e) ? 'de la tienda' : 'del Hob'} a ${nom(e, r.para!)}`;
   return 'Poner una trampa en la Pradera y llevarle el conejo a tu hermano';
 }
 export const plazoTexto = (t: number) => `día ${Math.floor(t / 4)}, ${FASES[t % 4]}`;
@@ -323,6 +326,7 @@ export function hablar(e: Estado, id: string): Dialogo {
   }
   // recados que ofrece
   const ofrece = e.recados.find((r) => r.de === id && r.estado === 'pendiente');
+  if (enDistrito(e)) return hablarD(e, id, ofrece);
 
   // ---- participantes del conflicto
   if (!c.desenlace) {
@@ -470,16 +474,16 @@ function hablarRegreso(e: Estado, n: Npc): Dialogo {
   const yo = (texto: string): Linea => ({ quien: n.id, texto });
   const ob = e.obstaculo!;
   if (n.rol === 'agente' && ob.tipo === 'guardia' && !ob.resuelto)
-    return d('A', [yo('Nadie cruza la verja hacia el 11 sin pagar el peaje. Ni siquiera quien vuelve de la arena.')],
+    return d('A', [yo(`Nadie cruza la verja hacia ${regresoTexto(e)} sin pagar el peaje. Ni siquiera quien vuelve de la arena.`)],
       [{ texto: 'Pagar 6 monedas', accion: 'obstaculo_pagar', bloqueada: e.monedas >= 6 ? undefined : 'Faltan monedas' }, ...(tiene(e, 'reloj') ? [{ texto: 'Darle el reloj', accion: 'obstaculo_reloj' }] : []), { texto: `Convencerle (carisma ${e.stats.carisma})`, accion: 'obstaculo_carisma' }, { texto: 'Ahora no', accion: 'nada' }]);
   if (n.rol === 'alcalde' && ob.tipo === 'salvoconducto' && !ob.resuelto)
-    return d('A', [yo('¿Un salvoconducto para el 11? Vencedor o no, eso requiere que alguien responda por ti.')],
+    return d('A', [yo(`¿Un salvoconducto para ${regresoTexto(e)}? Vencedor o no, eso requiere que alguien responda por ti.`)],
       [{ texto: 'Que respondan los vecinos', accion: 'obstaculo_vecinos', bloqueada: e.reputacion.vecinos >= 1 ? undefined : 'Los vecinos no te avalan' }, { texto: 'Pagar la tasa (5)', accion: 'obstaculo_tasa', bloqueada: e.monedas >= 5 ? undefined : 'Faltan monedas' }, ...(e.reputacion.autoridad >= 1 ? [{ texto: 'Recordarle tu firma', accion: 'obstaculo_autoridad' }] : []), { texto: 'Luego', accion: 'nada' }]);
   if (n.rol === 'capataz' && ob.tipo === 'aguja' && !ob.resuelto)
-    return d('A', [yo('La aguja de la vía al 11 está agarrotada desde el invierno. La llave la tengo yo.')],
+    return d('A', [yo(`La aguja de la vía hacia ${regresoTexto(e)} está agarrotada desde el invierno. La llave la tengo yo.`)],
       [{ texto: 'Pedirle la llave', accion: 'obstaculo_llave', bloqueada: (e.vinculos[n.id] ?? 0) >= 0 || e.reputacion.autoridad >= 1 ? undefined : 'No se fía de ti' }, { texto: 'Trabajar un turno a cambio', accion: 'obstaculo_turno' }, { texto: 'Luego', accion: 'nada' }]);
   const r = new Rng(`${e.semilla}:${n.id}:vuelta`);
-  return d('C', [yo(r.pick(['¡Has vuelto! Todo el 12 lo vio en la pantalla de la plaza.', 'No sé qué decirte. Me alegro de verte con vida.', 'Dicen que vas hacia el 11. Ten cuidado en el camino.']))]);
+  return d('C', [yo(r.pick([`¡Has vuelto! Todo el ${e.distrito ?? 12} lo vio en la pantalla de la plaza.`, 'No sé qué decirte. Me alegro de verte con vida.', `Dicen que vas hacia ${regresoTexto(e)}. Ten cuidado en el camino.`]))]);
 }
 
 // ---------------------------------------------------------------- acciones
@@ -488,6 +492,7 @@ export interface Resultado { dialogo?: Dialogo; avisos: Aviso[]; tienda?: string
 export function elegir(e: Estado, accion: string): Resultado {
   const c = e.conflicto, p = c.participantes, out: Resultado = { avisos: [] };
   const [a, arg] = accion.split(':');
+  if (a.startsWith('d_')) return elegirD(e, accion, out);
   const say = (quien: string, texto: string, estilo: 'C' | 'A' = 'C') => { out.dialogo = d(estilo, [{ quien, texto }]); };
   switch (a) {
     case 'nada': break;
@@ -619,7 +624,7 @@ export function elegir(e: Estado, accion: string): Resultado {
     case 'obstaculo_autoridad': obstaculoHecho(e, 'El alcalde recuerda tu firma y sella el salvoconducto sin más preguntas.'); dar(e, 'salvoconducto'); break;
     case 'obstaculo_llave': dar(e, 'llave_aguja'); nota(e, 'El capataz te da la llave de la aguja. Hay que moverla junto a la estación.'); say(porRol(e, 'capataz').id, 'Tómala. La aguja está al final del andén.'); break;
     case 'obstaculo_turno': out.minijuego = 'carbon'; e.flags.turno_por_llave = true; break;
-    case 'aguja': obstaculoHecho(e, 'Moviste la aguja: la vía al 11 queda libre.'); break;
+    case 'aguja': obstaculoHecho(e, `Moviste la aguja: la vía hacia ${regresoTexto(e)} queda libre.`); break;
   }
   return out;
 }
@@ -630,7 +635,8 @@ function obstaculoHecho(e: Estado, tx: string) {
 }
 
 /** Resultado de un minijuego de trabajo. calidad 0..1 */
-export function finTrabajo(e: Estado, tipo: 'carbon' | 'horno', calidad: number): Resultado {
+export function finTrabajo(e: Estado, tipo: 'carbon' | 'horno' | `trabajo:${string}`, calidad: number): Resultado {
+  if (tipo.startsWith('trabajo:')) return finTrabajoD(e, tipo.slice(8), calidad, (n) => avanzar(e, n));
   const out: Resultado = { avisos: [] };
   if (tipo === 'carbon') {
     const pago = 1 + Math.round(calidad * 3);
@@ -653,9 +659,10 @@ export function usar(e: Estado, uso: string): Resultado {
   const c = e.conflicto, p = c.participantes;
   const narr = (texto: string, estilo: 'C' | 'A' = 'A') => { out.dialogo = d(estilo, [{ quien: 'narrador', texto }]); };
   const [u, arg] = uso.split(':');
+  if (enDistrito(e)) { const rd = usarD(e, uso); if (rd) return rd; }
   switch (u) {
     case 'cama': {
-      if (e.capitulo !== 'd12') { narr('No es momento de dormir.'); break; }
+      if (!explorando(e) && e.capitulo !== 'regreso') { narr('No es momento de dormir.'); break; }
       out.dialogo = d('A', [{ quien: 'narrador', texto: `Tu cama. ${e.fase === 3 ? 'Es de noche.' : 'Aún es de día.'}` }], [{ texto: 'Dormir hasta mañana', accion: 'dormir' }, { texto: 'Descansar un rato', accion: 'descansar' }, { texto: 'Nada', accion: 'nada' }]);
       break;
     }
@@ -713,10 +720,10 @@ export function usar(e: Estado, uso: string): Resultado {
       if (e.capitulo === 'regreso' && e.flags.verja_abierta) { out.escena = 'fin_capitulo'; break; }
       if (e.capitulo === 'regreso') {
         const ob = e.obstaculo!;
-        narr(ob.tipo === 'guardia' ? 'Un agente vigila la verja. Pide peaje.' : ob.tipo === 'salvoconducto' ? 'Un cartel: «Paso al Distrito 11 solo con salvoconducto sellado».' : 'La aguja de la vía al 11 está atascada: el tren no puede pasar. La llave la tiene el capataz.');
+        narr(ob.tipo === 'guardia' ? 'Un agente vigila la verja. Pide peaje.' : ob.tipo === 'salvoconducto' ? `Un cartel: «Paso hacia ${regresoTexto(e)} solo con salvoconducto sellado».` : `La aguja de la vía hacia ${regresoTexto(e)} está atascada: el tren no puede pasar. La llave la tiene el capataz.`);
         break;
       }
-      narr('La verja hacia la vía del Distrito 11. Cerrada con candado.');
+      narr(`La verja hacia la vía de ${regresoTexto(e)}. Cerrada con candado.`);
       break;
     }
     case 'puerta_justicia': {

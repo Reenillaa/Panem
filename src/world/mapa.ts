@@ -34,7 +34,13 @@ export interface MapaDef {
   /** 0 = luz normal; 0..1 oscuridad ambiente (galería). */
   oscuro: number;
   /** Interior: dibujar fondo negro alrededor y pared arriba. */
-  interior?: { pared: import('../art/interiores').Pared; ventanas?: number[] };
+  interior?: {
+    /** Pared del 12 («madera», «piedra»…) o de otra lámina como «d11/adobe» (→ d11/in_pared_adobe). */
+    pared: import('../art/interiores').Pared | `${string}/${string}`;
+    ventanas?: number[];
+    /** Arte del suelo de todo el interior y de sus ventanas (si no, el del 12). */
+    suelo?: string; ventana?: string;
+  };
   /** Mostradores: casillas a través de las que se habla con quien está detrás. */
   mostrador: Set<number>;
   /** Suelo pintado de una pieza (id de arte, a resolución de arte: se amplía al tamaño del mapa). */

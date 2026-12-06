@@ -3,6 +3,7 @@
 // UI-fases-y-cosecha y UI-tienda-diario-reputacion: paneles marrón oscuro con borde dorado.
 import { UI, h, barra } from './ui';
 import { sonido, alternarSonido, sonidoActivo } from './sonido';
+import { DISTRITOS, nombreDistrito, siguienteDistrito, hayDistrito } from '../game/distritos';
 import { Personajes, Look } from '../personajes';
 import type { Estado, Tributo } from '../game/estado';
 import { OBJETOS, ObjetoId, PATROCINADORES, FASES, Stat } from '../game/datos';
@@ -417,12 +418,12 @@ export function resultadoArena(ui: UI, e: Estado, res: 'victoria' | 'derrota', r
 export function finCapitulo(ui: UI, e: Estado): Promise<void> {
   return ui.ventana<void>((cerrar) => {
     const c = e.conflicto, ed = e.edicion!;
-    const fam = { derrumbe: 'Derrumbe en la galería tres', medicinas: 'Medicinas para un enfermo', pan: 'La deuda del pan' }[c.familia];
+    const fam = c.familia === 'distrito' ? (DISTRITOS[e.distrito ?? 12]?.conflictos.find((p) => p.id === c.plantilla)?.titulo ?? '') : { derrumbe: 'Derrumbe en la galería tres', medicinas: 'Medicinas para un enfermo', pan: 'La deuda del pan' }[c.familia];
     const des = c.desenlace === 'fallo' ? 'Llegaste tarde.' : (e.diario.find((d) => /Sacaste|Firmaste|Llevaste|Presentaste|Pagaste|Trabajaste|Acompañaste/.test(d.texto))?.texto ?? '');
     const vinc = Object.entries(e.vinculos).filter(([, v]) => v !== 0).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 5);
     const el = h('div', { class: 'panel' },
-      h('h1', {}, emblema(2), 'Fin del capítulo 1', emblema(2)),
-      h('div', { class: 'sub' }, 'El tren al Distrito 11 sale con las primeras luces. Se abre el acceso al 11.'),
+      h('h1', {}, emblema(2), (e.distrito ?? 12) === 12 ? 'Fin del capítulo 1' : `Fin del capítulo del Distrito ${e.distrito}`, emblema(2)),
+      h('div', { class: 'sub' }, `El tren hacia ${nombreDistrito(siguienteDistrito(e.distrito ?? 12))} sale con las primeras luces. Se abre el acceso.`),
       h('div', { class: 'fila' },
         h('div', { class: 'col' },
           h('h2', {}, fam), h('div', { class: 'd' }, des),
@@ -432,7 +433,7 @@ export function finCapitulo(ui: UI, e: Estado): Promise<void> {
           h('h2', {}, 'Reputación'),
           ...([['Vecinos', e.reputacion.vecinos], ['Autoridad', e.reputacion.autoridad], ['Hob', e.reputacion.hob]] as const).map(([k, v]) => h('div', { class: 'stat' }, h('span', {}, k), barra(((v + 5) / 10) * 100, v >= 0 ? 'verde' : 'rojo'), h('span', {}, (v > 0 ? '+' : '') + v))),
           h('h2', {}, 'Vínculos'), ...vinc.map(([id, v]) => h('div', { class: 'stat' }, h('span', {}, npc(e, id).nombre), barra(((v + 3) / 6) * 100, v >= 0 ? 'verde' : 'rojo'), h('span', {}, (v > 0 ? '+' : '') + v))))),
-      h('div', { class: 'botones' }, h('span', { class: 'nota' }, `Semilla ${e.semilla}`), h('button', { class: 'btn', onclick: () => cerrar() }, 'Volver al menú')));
+      h('div', { class: 'botones' }, h('span', { class: 'nota' }, `Semilla ${e.semilla}`), h('button', { class: 'btn', onclick: () => cerrar() }, hayDistrito(siguienteDistrito(e.distrito ?? 12)) ? 'Subir al tren' : 'Volver al menú')));
     sonido('exito');
     return { el };
   });

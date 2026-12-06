@@ -5,7 +5,7 @@ import type { Aspecto } from '../engine/recolor';
 
 export type Rol =
   | 'madre' | 'hermano' | 'panadero' | 'enfermera' | 'alcalde' | 'agente' | 'capataz' | 'comerciante' | 'mentor'
-  | 'vecino' | 'minero' | 'escolta';
+  | 'vecino' | 'minero' | 'escolta' | 'tendero' | 'maestro' | 'ferroviario' | 'viverista';
 
 export interface Npc {
   id: string;
@@ -22,11 +22,13 @@ export interface Npc {
   casa: number;
 }
 
-export type FamiliaConflicto = 'derrumbe' | 'medicinas' | 'pan';
+export type FamiliaConflicto = 'derrumbe' | 'medicinas' | 'pan' | 'distrito';
 export type Desenlace = 'A' | 'B' | 'fallo';
 
 export interface Conflicto {
   familia: FamiliaConflicto;
+  /** Fuera del 12: id de la plantilla del distrito (src/game/distritos.ts). */
+  plantilla?: string;
   causa: number;               // índice de la variante de causa
   participantes: Record<string, string>; // papel -> id de NPC
   /** Fase absoluta (dia * 4 + fase) a partir de la que empeora y en la que se pierde. */
@@ -75,7 +77,7 @@ export interface Edicion {
   statsBase?: Record<Stat, number>;
 }
 
-export type Capitulo = 'd12' | 'cosecha' | 'prep' | 'entrevista' | 'exhibicion' | 'arena' | 'regreso' | 'completo';
+export type Capitulo = 'd12' | 'distrito' | 'cosecha' | 'prep' | 'entrevista' | 'exhibicion' | 'arena' | 'regreso' | 'completo';
 
 export interface Estado {
   version: 1;
@@ -105,6 +107,10 @@ export interface Estado {
   obstaculo?: { tipo: 'salvoconducto' | 'aguja' | 'guardia'; resuelto: boolean };
   /** Sello de tiempo de juego en segundos (para el reloj en tiempo real). */
   reloj: number;
+  /** Distrito en el que estás (sin definir = 12). */
+  distrito?: number;
+  /** Resumen de los distritos que ya dejaste atrás. */
+  pasado?: { n: number; familia: string; desenlace: string; companero: string; reputacion: Estado['reputacion'] }[];
 }
 
 export const faseAbs = (e: Estado) => e.dia * 4 + e.fase;

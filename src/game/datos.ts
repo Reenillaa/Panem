@@ -5,7 +5,8 @@ export type ObjetoId =
   | 'pan' | 'pan_nuez' | 'galleta' | 'queso' | 'bayas' | 'agua' | 'conejo'
   | 'venda' | 'unguento' | 'medicina' | 'hierbas'
   | 'pico' | 'lampara' | 'cuerda' | 'cuchillo' | 'trampa' | 'pedernal' | 'cantimplora' | 'botiquin' | 'honda'
-  | 'reloj' | 'salvoconducto' | 'llave_aguja' | 'ficha';
+  | 'reloj' | 'salvoconducto' | 'llave_aguja' | 'ficha'
+  | 'naranja' | 'plantones' | 'remedio' | 'billete';
 
 export interface ObjetoDef {
   nombre: string;
@@ -41,6 +42,10 @@ export const OBJETOS: Record<ObjetoId, ObjetoDef> = {
   salvoconducto: { nombre: 'Salvoconducto', uso: 'Papel sellado del Edificio de Justicia para viajar.', precio: 0 },
   llave_aguja: { nombre: 'Llave de la aguja', uso: 'Mueve la aguja de las vías de la estación.', precio: 0 },
   ficha: { nombre: 'Ficha de trabajo', uso: 'Un turno en la Estación de Carbón. Se cambia por monedas.', precio: 1 },
+  naranja: { nombre: 'Naranja', uso: 'Quita algo de hambre (+15) y de sed (+15).', precio: 1, comida: 15, bebida: 15 },
+  plantones: { nombre: 'Plantones', uso: 'Árboles jóvenes del vivero, para replantar.', precio: 3 },
+  remedio: { nombre: 'Remedio del vivero', uso: 'Caldo de cobre contra la mancha negra de los naranjos.', precio: 4 },
+  billete: { nombre: 'Billete de tren', uso: 'Un viaje al siguiente distrito, cuando haya servicio.', precio: 5 },
 };
 
 export const OBJETOS_PERSONALES: ObjetoId[] = ['cuerda', 'cuchillo', 'cantimplora', 'botiquin', 'pedernal', 'honda'];
@@ -63,6 +68,15 @@ export const DISTRITOS_RIVALES: DistritoDef[] = [
   { n: 9, nombre: 'Distrito 9', oficio: 'cereales', colores: { chaqueta: 'mostaza', bufanda: 'crema' } },
   { n: 11, nombre: 'Distrito 11', oficio: 'agricultura', colores: { chaqueta: 'marron', bufanda: 'oliva' } },
   { n: 13, nombre: 'Distrito 13', oficio: 'grafito', colores: { chaqueta: 'carbon', bufanda: 'gris' } },
+];
+/** Distritos que solo aparecen en las ediciones de fuera del 12 (el 12 sortea entre los de arriba). */
+export const DISTRITOS_EXTRA: DistritoDef[] = [
+  { n: 12, nombre: 'Distrito 12', oficio: 'carbón', colores: { chaqueta: 'carbon', bufanda: 'petroleo' } },
+  { n: 3, nombre: 'Distrito 3', oficio: 'tecnología', colores: { chaqueta: 'azul', bufanda: 'gris' } },
+  { n: 5, nombre: 'Distrito 5', oficio: 'energía', colores: { chaqueta: 'mostaza', bufanda: 'azul' } },
+  { n: 6, nombre: 'Distrito 6', oficio: 'transporte', colores: { chaqueta: 'gris', bufanda: 'mostaza' } },
+  { n: 8, nombre: 'Distrito 8', oficio: 'textiles', colores: { chaqueta: 'granate', bufanda: 'crema' } },
+  { n: 10, nombre: 'Distrito 10', oficio: 'ganadería', colores: { chaqueta: 'marron', bufanda: 'crema' } },
 ];
 
 export interface Patrocinador { id: string; nombre: string; umbral: number; regalo: ObjetoId[]; gusta: 'humilde' | 'desafiante' | 'encantador' | 'astuto'; }
