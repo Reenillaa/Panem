@@ -6,7 +6,7 @@ export type ObjetoId =
   | 'venda' | 'unguento' | 'medicina' | 'hierbas'
   | 'pico' | 'lampara' | 'cuerda' | 'cuchillo' | 'trampa' | 'pedernal' | 'cantimplora' | 'botiquin' | 'honda'
   | 'reloj' | 'salvoconducto' | 'llave_aguja' | 'ficha'
-  | 'naranja' | 'plantones' | 'remedio' | 'billete';
+  | 'naranja' | 'plantones' | 'remedio' | 'billete' | 'leche';
 
 export interface ObjetoDef {
   nombre: string;
@@ -42,6 +42,7 @@ export const OBJETOS: Record<ObjetoId, ObjetoDef> = {
   salvoconducto: { nombre: 'Salvoconducto', uso: 'Papel sellado del Edificio de Justicia para viajar.', precio: 0 },
   llave_aguja: { nombre: 'Llave de la aguja', uso: 'Mueve la aguja de las vías de la estación.', precio: 0 },
   ficha: { nombre: 'Ficha de trabajo', uso: 'Un turno en la Estación de Carbón. Se cambia por monedas.', precio: 1 },
+  leche: { nombre: 'Leche fresca', uso: 'Quita sed (+25) y algo de hambre (+10).', precio: 1, comida: 10, bebida: 25 },
   naranja: { nombre: 'Naranja', uso: 'Quita algo de hambre (+15) y de sed (+15).', precio: 1, comida: 15, bebida: 15 },
   plantones: { nombre: 'Plantones', uso: 'Árboles jóvenes del vivero, para replantar.', precio: 3 },
   remedio: { nombre: 'Remedio del vivero', uso: 'Caldo de cobre contra la mancha negra de los naranjos.', precio: 4 },

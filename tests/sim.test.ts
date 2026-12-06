@@ -88,3 +88,32 @@ describe('Distrito 11: el mismo motor tras subir al tren', () => {
     expect(una()).toEqual(una());
   });
 });
+
+describe('Distrito 10: tercer capítulo con el mismo motor', () => {
+  const casos = { 'GALERIA-202-PRADERA': 'pasto', 'TIZON-101-VETA': 'fiebre' } as const;
+  const res = Object.fromEntries(Object.keys(casos).flatMap((s) => (['A', 'B'] as const).map((p) => {
+    const { e } = simular(s, p);
+    simularDistrito(e, p, 11);
+    return [`${s}:${p}`, simularDistrito(e, p, 10)];
+  })));
+  for (const [s, pl] of Object.entries(casos)) {
+    for (const p of ['A', 'B'] as const) {
+      it(`${s} · política ${p}: ${pl}, Cosecha, arena y regreso`, () => {
+        const d = res[`${s}:${p}`];
+        expect(d.plantilla).toBe(pl);
+        expect(d.desenlace).toBe(p);
+        expect(d.capitulo).toBe('completo');
+        expect(d.obstaculo).toMatch(/resuelto$/);
+      });
+    }
+  }
+  it('las dos salidas dejan el distrito distinto', () => {
+    const fA = res['TIZON-101-VETA:A'], fB = res['TIZON-101-VETA:B'];
+    expect(fA.flags).toContain('fiebre_curada'); expect(fB.flags).toContain('fiebre_sacrificio');
+    expect(fA.visible.sacrificio).toBe(false); expect(fB.visible.sacrificio).toBe(true);
+    const pA = res['GALERIA-202-PRADERA:A'], pB = res['GALERIA-202-PRADERA:B'];
+    expect(pA.flags).toContain('pasto_comun'); expect(pB.flags).toContain('pasto_cercado');
+    expect(pA.visible.vallaPrado).toBe(false); expect(pB.visible.vallaPrado).toBe(true);
+    expect(pA.reputacion.vecinos).toBeGreaterThan(pB.reputacion.vecinos);
+  });
+});

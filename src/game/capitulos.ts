@@ -194,8 +194,9 @@ export function hablarD(e: Estado, id: string, ofrece?: Recado): Dialogo {
   const trabajos = Object.entries(D.trabajos).filter(([, t]) => t.jefe === n.rol);
   const r = new Rng(`${e.semilla}:${id}:${e.dia}:${e.fase}`);
   const charla = D.charla[n.rol] ?? D.charla.vecino ?? ['…'];
-  if (n.rol === 'enfermera') {
-    l.push(yo(e.necesidades.salud < 100 ? 'Te veo mala cara. Puedo curarte (2 monedas).' : r.pick(['Vendas, ungüentos y, si hay suerte, algún botiquín.', 'Si traes hierbas, te las compro.'])));
+  if (n.rol === 'enfermera' || n.rol === 'veterinario') {
+    const vet = n.rol === 'veterinario';
+    l.push(yo(e.necesidades.salud < 100 ? (vet ? 'Curo vacas, pero un rasguño tuyo también sé coserlo (2 monedas).' : 'Te veo mala cara. Puedo curarte (2 monedas).') : r.pick(vet ? charla : ['Vendas, ungüentos y, si hay suerte, algún botiquín.', 'Si traes hierbas, te las compro.'])));
     op.push({ texto: 'Curarme (2)', accion: 'curar', bloqueada: e.monedas >= 2 ? undefined : 'Sin monedas' });
   } else if (n.rol === 'mentor' && e.flags.ayto_abierto) l.push(yo('Si te toca, busca agua antes que pelea. Eso es todo lo que sé.'));
   else if (n.rol === 'agente' && e.flags.ayto_abierto) l.push(yo('El Ayuntamiento está abierto. Quien entre, entra en la Cosecha.'));
@@ -317,18 +318,22 @@ export function usarD(e: Estado, uso: string): Resultado | null {
         [{ texto: 'Entrar (empieza la Cosecha)', accion: 'd_cosecha' }, { texto: 'Todavía no', accion: 'nada' }]);
       return out;
     }
-    case 'fruta': {
-      const k = `fruta_${arg}_${e.dia}`;
-      if (e.flags[k]) { narr('Aquí ya no queda fruta al alcance.', 'C'); return out; }
-      e.flags[k] = true;
-      if (e.fase === 3 || new Rng(`${e.semilla}:${k}`).chance(0.6)) { dar(e, 'naranja'); narr(`Coges una naranja sin que te vean (${e.inventario.naranja}).`, 'C'); }
-      else { rep(e, 'autoridad', -1); narr('«¡Eh! ¡Eso tiene dueño!» Un guarda apunta tu cara. Mejor de noche.', 'C'); }
-      return out;
-    }
-    case 'cesta': narr('Cestas apiladas, cada una con su número de huerto.', 'C'); return out;
     case 'pozo': e.necesidades.sed = 100; narr('Sacas un cubo del pozo. Agua fría que sabe a piedra y a raíces.', 'C'); return out;
-    case 'estacion': narr(e.capitulo === 'regreso' ? 'El andén. El tren hacia el siguiente distrito espera a que se abra el paso.' : 'El andén de la fruta. Sin edición ganada, ningún tren te saca de aquí.'); return out;
+    case 'abrevadero': e.necesidades.sed = 100; narr('Bombeas el abrevadero y bebes del caño antes que las vacas. Agua de pozo, helada.', 'C'); return out;
+    case 'estacion': narr(e.capitulo === 'regreso' ? 'El andén. El tren hacia el siguiente distrito espera a que se abra el paso.' : D.anden); return out;
   }
+  // lo que se coge a escondidas (naranjas en el 11, leche en el 10)
+  const H = D.hurto;
+  if (H && u === H.uso) {
+    const k = `${u}_${arg}_${e.dia}`;
+    if (e.flags[k]) { narr(H.vacio, 'C'); return out; }
+    e.flags[k] = true;
+    if (e.fase === 3 || new Rng(`${e.semilla}:${k}`).chance(0.6)) { dar(e, H.objeto); narr(H.texto.replace('{n}', String(e.inventario[H.objeto])), 'C'); }
+    else { rep(e, 'autoridad', -1); narr(H.pillado, 'C'); }
+    return out;
+  }
+  const cur = D.curiosidades?.[u];
+  if (cur) { narr(cur, 'C'); return out; }
   return null;
 }
 
@@ -344,6 +349,10 @@ export function visibleDistrito(e: Estado) {
     quemados: !!f.plaga_quemada,
     verjaAbierta: !!f.verja_abierta,
     tarima: e.capitulo === 'cosecha' || (!!f.ayto_abierto && e.capitulo === 'distrito'),
+    // Distrito 10: la vaca que tose, el corral vacío tras el sacrificio, la valla del prado comunal
+    vacaEnferma: c.plantilla === 'fiebre' && !c.pasos.vaca_tratada && !f.fiebre_curada && !f.fiebre_sacrificio,
+    sacrificio: !!f.fiebre_sacrificio,
+    vallaPrado: c.plantilla === 'pasto' && !f.pasto_comun,
   };
 }
 

@@ -499,7 +499,7 @@ export function elegir(e: Estado, accion: string): Resultado {
     case 'dormir': out.avisos.push(...dormir(e, true)); break;
     case 'descansar': out.avisos.push(...dormir(e, false)); break;
     case 'tienda': out.tienda = arg; break;
-    case 'curar': e.monedas -= 2; e.necesidades.salud = 100; say(porRol(e, 'enfermera').id, 'Listo. Y no vuelvas a meterte donde no debes.'); break;
+    case 'curar': e.monedas -= 2; e.necesidades.salud = 100; say((e.npcs.find((n) => n.rol === 'enfermera') ?? porRol(e, 'veterinario')).id, 'Listo. Y no vuelvas a meterte donde no debes.'); break;
     case 'trabajar': out.minijuego = 'carbon'; break;
     case 'recado_aceptar': {
       const r = e.recados.find((x) => x.id === arg)!;

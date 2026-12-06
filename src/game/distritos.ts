@@ -58,6 +58,12 @@ export interface DefDistrito {
   tablon: string[];
   /** Mapas interiores con nombre propio (id → nombre) para la ayuda y el diario. */
   lugares: Record<string, string>;
+  /** Lo que se puede coger a escondidas en el mapa (uso «uso:k»): de noche siempre, de día a veces. */
+  hurto?: { uso: string; objeto: ObjetoId; texto: string; pillado: string; vacio: string };
+  /** Textos al usar cosas del mapa sin más (uso → texto). */
+  curiosidades?: Record<string, string>;
+  /** Lo que se dice del andén mientras no hay tren. */
+  anden: string;
 }
 
 // =================================================================================================
@@ -213,10 +219,181 @@ const D11: DefDistrito = {
     'Turnos de riego: según el reparto del guarda. Prohibido manipular compuertas.',
     'Vivero: plantones y remedios para la mancha negra.',
   ],
+  hurto: {
+    uso: 'fruta', objeto: 'naranja', texto: 'Coges una naranja sin que te vean ({n}).',
+    pillado: '«¡Eh! ¡Eso tiene dueño!» Un guarda apunta tu cara. Mejor de noche.', vacio: 'Aquí ya no queda fruta al alcance.',
+  },
+  curiosidades: { cesta: 'Cestas apiladas, cada una con su número de huerto.' },
+  anden: 'El andén de la fruta. Sin edición ganada, ningún tren te saca de aquí.',
   lugares: { acogida11: 'Casa de acogida', ayto11: 'Ayuntamiento', escuela11: 'Escuela', clinica11: 'Enfermería', herr11: 'Herramientas y semillas', vivero11: 'Vivero', empaq11: 'Empaquetadora', casa11b: 'Casa de la hamaca' },
 };
 
-export const DISTRITOS: Record<number, DefDistrito> = { 11: D11 };
+// =================================================================================================
+// DISTRITO 10 · GANADERÍA (lámina D10-ganaderia.png)
+// =================================================================================================
+const D10: DefDistrito = {
+  n: 10, nombre: 'Distrito 10', sector: 'Ganadería', mapa: 'd10',
+  telas: ['oliva', 'marron', 'crema', 'mostaza', 'tierra', 'gris'],
+  apellidos: ['Vaquero', 'Cencerro', 'Majada', 'Redil', 'Cordero', 'Pradera', 'Hierro', 'Becerro', 'Esquila', 'Tasajo', 'Cuajo', 'Morueco'],
+  llegada: [
+    'El tren frena junto a un pasto amarillo lleno de vacas. Huele a heno, a estiércol y a leche agria.',
+    'Esto es el Distrito 10. Aquí cada res lleva un hierro, y cada pastor, una cuota.',
+  ],
+  entrada: [55, 4, 'down'],          // en el andén (punto «entrada» de src/game/d10.json)
+  poblacion: [
+    { rol: 'alcalde', rutina: ['ayto_mesa', 'ayto_mesa', 'ayto_mesa', 'ayto_mesa'], mayor: true, fijo: true },
+    { rol: 'agente', rutina: ['puerta_guarda', 'plaza10_agente', 'puerta_guarda', 'ayto_puerta'] },
+    { rol: 'capataz', rutina: ['establo_jefe', 'establo_jefe', 'corral_capataz', 'plaza10_2'] },
+    { rol: 'veterinario', rutina: ['vet_mostrador', 'vet_mostrador', 'vet_mostrador', 'vet_mostrador'], fijo: true },
+    { rol: 'tendero', rutina: ['piensos_mostrador', 'piensos_mostrador', 'piensos_mostrador', 'piensos_mostrador'], fijo: true },
+    { rol: 'comerciante', rutina: ['mercado_puesto', 'mercado_puesto', 'mercado_puesto', 'casa10_6'], fijo: true },
+    { rol: 'pastor', rutina: ['esquileo_jefe', 'esquileo_jefe', 'pasto_3', 'casa10_5'] },
+    { rol: 'mentor', rutina: ['picadero_mentor', 'picadero_mentor', 'acogida_mesa', 'acogida_mesa'], mayor: true, fijo: true },
+    { rol: 'ferroviario', rutina: ['estacion10', 'estacion10', 'estacion10', 'estacion10'], fijo: true },
+    { rol: 'vecino', rutina: ['pasto_1', 'pasto_1', 'establo_1', 'casa10_0'] },
+    { rol: 'vecino', rutina: ['corral_1', 'pasto_2', 'corral_1', 'casa10_1'] },
+    { rol: 'vecino', rutina: ['establo_2', 'establo_2', 'mercado_2', 'casa10_2'], mayor: true },
+    { rol: 'vecino', rutina: ['corral_2', 'corral_2', 'plaza10_3', 'casa10_3'] },
+    { rol: 'vecino', rutina: ['esquileo_1', 'corral_3', 'plaza10_4', 'casa10_0'], joven: true },
+    { rol: 'vecino', rutina: ['picadero_2', 'pasto_2', 'mercado_3', 'casa10_1'], joven: true },
+    { rol: 'vecino', rutina: ['establo_3', 'esquileo_2', 'plaza10_5', 'casa10_2'], joven: true },
+    { rol: 'vecino', rutina: ['picadero_1', 'corral_3', 'muro_1', 'casa10_3'], joven: true },
+    { rol: 'vecino', rutina: ['pasto_3', 'mercado_4', 'plaza10_6', 'casa10_4'], joven: true },
+  ],
+  trabajos: {
+    forraje: {
+      nombre: 'Echar forraje', jefe: 'capataz', instr: 'Tres horcadas al pesebre: pulsa E cuando la horca esté en la zona verde.',
+      golpes: 3, velocidad: 0.9, stat: 'fuerza', pago: 3,
+      vineta: { fondo: 'd10/in_pesebre', suelo: 'd10/in_suelo_paja', pared: 'd10/in_pared_tablas', capa: 'horca' }, hecho: 'Pesebres llenos de heno',
+    },
+    esquileo: {
+      nombre: 'Granero de lana', jefe: 'pastor', instr: 'Lleva los vellones a la mesa: E cuando estés delante del pastor.',
+      golpes: 4, velocidad: 1.0, stat: 'agilidad', pago: 3,
+      vineta: { fondo: 'd10/in_mesa_esquileo', suelo: 'd10/in_suelo_paja', pared: 'd10/in_pared_tablas', capa: 'lana' }, hecho: 'Sacos de lana prensada para el tren',
+    },
+  },
+  tiendas: {
+    queseria: { nombre: 'Quesería', rol: 'comerciante', stock: { queso: [4, 6], leche: [3, 5], pan: [2, 3], agua: [2, 4], galleta: [2, 4] }, compra: ['leche'] },
+    piensos: { nombre: 'Almacén de piensos', rol: 'tendero', stock: { cuerda: [1, 2], cuchillo: [1, 1], cantimplora: [1, 2], trampa: [1, 2], pedernal: [0, 1], honda: [0, 1] }, compra: ['queso'] },
+    veterinario: { nombre: 'Veterinario', rol: 'veterinario', stock: { medicina: [1, 2], venda: [2, 3], unguento: [1, 2], botiquin: [0, 1] }, compra: ['hierbas'] },
+  },
+  conflictos: [
+    {
+      id: 'fiebre', titulo: 'Fiebre en el rebaño', partes: { a: 'vecino', b: 'capataz', arbitro: 'alcalde' }, familiaJoven: true,
+      intro: [
+        'Una de las vacas de {a} tose en el corral. El capataz quiere sacrificar el rebaño entero antes de que llegue la inspección del Capitolio.',
+        'Corre la voz de fiebre en el corral de {a}. Si la inspección la encuentra, sacrifican todas las reses del 10; el capataz prefiere perder un rebaño que todos.',
+      ],
+      pistas: [
+        { de: 'a', texto: 'Solo tose una. El veterinario dice que con aislarla y medicina basta, pero la medicina cuesta lo que no tengo.' },
+        { de: 'b', texto: 'Si la inspección encuentra fiebre, aquí no queda ni un ternero. Un rebaño menos es un mal menor.' },
+        { de: 'arbitro', texto: 'Tráeme una vaca curada o una orden de sacrificio firmada. Lo que llegue antes.' },
+      ],
+      observar: [
+        { uso: 'vaca_enferma', texto: 'La vaca tose, pero tiene los ojos limpios y las demás comen bien. No parece la fiebre del Capitolio: es un catarro de establo.' },
+      ],
+      acciones: [
+        { uso: 'vaca_enferma', paso: 'vaca_tratada', texto: 'Aislarla y darle la medicina del veterinario', requiere: { objeto: 'medicina' }, bloqueo: 'Necesitas medicina del veterinario', hecho: 'Llevas la vaca a un rincón del corral y le das la medicina. Al rato bebe del abrevadero como las demás.' },
+      ],
+      espera: {
+        a: 'Cada vez que pasa el capataz cuento mis vacas.',
+        b: 'La inspección no espera. Yo tampoco.',
+        arbitro: '¿Curada o firmada?',
+      },
+      opciones: {
+        A: {
+          boton: 'La vaca está curada', requisito: { pasos: ['vaca_tratada'] }, bloqueo: 'Antes hay que tratar a la vaca',
+          texto: 'Llevas al alcalde al corral: la vaca ya no tose y come con las demás. No se sacrifica nada.',
+          efectos: { vecinos: 2, a: 2, b: -1, flag: 'fiebre_curada', quitar: 'medicina' },
+          juicio: 'Me ahorraste una matanza y una mala cifra para el Capitolio. Bien.',
+        },
+        B: {
+          boton: 'Firmar la orden de sacrificio', requisito: { pistas: 2 }, bloqueo: 'Te falta entender las dos partes',
+          texto: 'Firmas como testigo la orden del capataz: se sacrifica el rebaño de {a} y su familia recibe teselas de carne.',
+          efectos: { autoridad: 2, vecinos: -1, a: -2, b: 2, papeletas: ['a', 3], flag: 'fiebre_sacrificio', monedas: 3 },
+          juicio: 'Una decisión dura y a tiempo. Así se mantiene en pie un distrito.',
+        },
+      },
+      plazo: 9,
+      empeora: 'Otra vaca del corral de {a} empieza a toser. El capataz ya ha pedido los cuchillos.',
+      fallo: { texto: 'El capataz no esperó: el corral de {a} está vacío y huele a cal. Su familia pide teselas.', efectos: { vecinos: -1, a: -1, papeletas: ['a', 4], flag: 'fiebre_sacrificio' } },
+    },
+    {
+      id: 'pasto', titulo: 'El prado comunal', partes: { a: 'vecino', b: 'capataz', arbitro: 'alcalde' }, familiaJoven: true,
+      intro: [
+        'Han levantado una valla nueva en medio del pasto: «Propiedad del Capitolio». El rebaño de {a} se ha quedado sin el prado de arriba, el único con hierba.',
+        'El capataz ha cercado el prado comunal para las reses de exportación. Las vacas de {a} se comen la paja del establo y la de su propio colchón.',
+      ],
+      pistas: [
+        { de: 'a', texto: 'Ese prado fue de todos desde que mi abuelo era niño. Tiene que estar escrito en algún sitio.' },
+        { de: 'b', texto: 'Órdenes: más reses de exportación, más pasto. Si no cumplimos la cuota, nos la cobran a todos.' },
+        { de: 'arbitro', texto: 'Si el prado es comunal, la valla sobra; si no, se queda. Papeles, no lágrimas.' },
+      ],
+      observar: [
+        { uso: 'cartel_pasto', texto: 'El cartel es nuevo y la malla, también. Pero los postes viejos del lindero siguen ahí, con la marca del concejo grabada a navaja.' },
+      ],
+      acciones: [
+        { uso: 'archivo', paso: 'escritura', texto: 'Buscar en el archivo la escritura del prado', requiere: { pistas: 2 }, bloqueo: 'No sabes qué buscar', hecho: 'Entre legajos polvorientos aparece: «Prado de arriba, de uso comunal para siempre». Lleva el sello del concejo.' },
+      ],
+      espera: {
+        a: 'Mis vacas miran la valla como si entendieran.',
+        b: 'La valla se queda hasta que alguien me enseñe un papel.',
+        arbitro: 'Papeles.',
+      },
+      opciones: {
+        A: {
+          boton: 'Presentar la escritura del prado', requisito: { pasos: ['escritura'] }, bloqueo: 'Hace falta un papel que lo pruebe',
+          texto: 'El alcalde lee la escritura dos veces y suspira. La valla del Capitolio se quita esta misma tarde.',
+          efectos: { vecinos: 2, autoridad: -1, a: 2, b: -1, flag: 'pasto_comun' },
+          juicio: 'Me has hecho quitar una valla del Capitolio con un papel de mi propio archivo. Bien jugado.',
+        },
+        B: {
+          boton: 'Aceptar la valla a cambio de forraje', requisito: { pistas: 2 }, bloqueo: 'Te falta entender las dos partes',
+          texto: 'Pactas con el capataz: la valla se queda y la familia de {a} recibe forraje del almacén… y teselas para pagarlo.',
+          efectos: { autoridad: 2, vecinos: -1, a: -2, b: 1, papeletas: ['a', 3], flag: 'pasto_cercado', monedas: 3 },
+          juicio: 'Un acuerdo razonable. La cuota se cumple y nadie pasa hambre. Hoy.',
+        },
+      },
+      plazo: 10,
+      empeora: 'Una vaca de {a} se ha herido intentando saltar la valla. El capataz ha puesto alambre de espino.',
+      fallo: { texto: 'La valla se quedó y el rebaño de {a} se vendió a precio de saldo. Su familia pide teselas.', efectos: { vecinos: -1, a: -1, papeletas: ['a', 4], flag: 'pasto_cercado' } },
+    },
+  ],
+  charla: {
+    vecino: ['Aquí se madruga más que las vacas.', 'La leche buena se va en el tren; nos quedamos el suero.', 'Cada res lleva un hierro con un número. Nosotros también, aunque no se vea.', '¿Del 12? Allí coméis carbón, ¿no?', 'Si te pillan ordeñando a escondidas, multa.'],
+    agente: ['Circula. Los corrales no son para mirar.', 'Nadie sale por la cancela sin permiso.'],
+    capataz: ['¿Sabes usar una horca? Se paga por pesebre lleno.', 'Las vacas comen a su hora. Tú también, si trabajas.'],
+    veterinario: ['Curo vacas, ovejas y algún pastor despistado.', 'Si una res tose, avisa antes de que avise el capataz.'],
+    pastor: ['Un vellón bien esquilado vale más que un mal día de trabajo.', 'La lana pesa más de lo que parece. Como todo aquí.'],
+    ferroviario: ['El tren de la carne sale a su hora, con o sin pasajeros.', 'Horario: mañana, ganado; tarde, pasajeros con billete.'],
+    mentor: ['En el picadero se aprende a caer. Eso salva más vidas que saber pelear.', 'Si te toca la urna, no corras hacia lo brillante.'],
+  },
+  tablon: [
+    'AVISO: La Cosecha del Distrito 10 se celebrará ante el Ayuntamiento. Asistencia obligatoria de 12 a 18 años.',
+    'Se paga por pesebre lleno en el establo. Pregunten al capataz.',
+    'Inspección sanitaria del Capitolio esta semana. Toda res que tosa, al veterinario.',
+    'Granero de lana: se buscan brazos para la esquila.',
+  ],
+  hurto: {
+    uso: 'vaca', objeto: 'leche', texto: 'Ordeñas un poco en la cantimplora sin que nadie mire ({n}).',
+    pillado: '«¡Esa vaca es de la cuota!» Un pastor te echa a gritos. Mejor de noche.', vacio: 'Esta vaca ya no da más por hoy.',
+  },
+  curiosidades: {
+    heno: 'Pacas de heno con el sello del Capitolio. Cada una, contada.',
+    diana: 'Dianas de paja con flechas clavadas. «Para espantar lobos», dicen. Nadie se lo cree.',
+    saltos: 'Vallas de saltos para los potros… y para los chicos que se preparan «por si acaso».',
+    comedero: 'Un comedero de heno. Las vacas te miran como si les debieras algo.',
+    estandarte: 'Un estandarte azul con la cabeza del toro dorada: el emblema del 10.',
+    mesa_vaca: 'Una vaca en la camilla, tan tranquila como si la consulta fuera suya.',
+    cartel_cuarentena: 'CUARENTENA, por orden del Capitolio. El corral huele a cal viva.',
+    cartel_pasto: 'PROPIEDAD DEL CAPITOLIO. Prohibido el paso de reses no autorizadas.',
+    archivo: 'Legajos, actas y escrituras del concejo. Huele a polvo y a cera.',
+  },
+  anden: 'El andén del ganado. Sin edición ganada, ningún tren te saca de aquí.',
+  lugares: { acogida10: 'Casa de acogida', ayto10: 'Ayuntamiento', vet10: 'Veterinario', piensos10: 'Almacén de piensos', establo10: 'Establo', esquileo10: 'Granero de lana', picadero10: 'Picadero', casa10b: 'Casa del quesero' },
+};
+
+export const DISTRITOS: Record<number, DefDistrito> = { 11: D11, 10: D10 };
 /** Orden de la campaña después del 12. */
 export const ORDEN = [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
 export const siguienteDistrito = (n: number) => ORDEN[ORDEN.indexOf(n) + 1] ?? 0;
