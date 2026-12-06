@@ -6,7 +6,7 @@ import type { Aspecto } from '../engine/recolor';
 export type Rol =
   | 'madre' | 'hermano' | 'panadero' | 'enfermera' | 'alcalde' | 'agente' | 'capataz' | 'comerciante' | 'mentor'
   | 'vecino' | 'minero' | 'escolta' | 'tendero' | 'maestro' | 'ferroviario' | 'viverista'
-  | 'veterinario' | 'pastor';
+  | 'veterinario' | 'pastor' | 'molinero' | 'contable';
 
 export interface Npc {
   id: string;

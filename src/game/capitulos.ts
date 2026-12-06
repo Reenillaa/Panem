@@ -353,6 +353,12 @@ export function visibleDistrito(e: Estado) {
     vacaEnferma: c.plantilla === 'fiebre' && !c.pasos.vaca_tratada && !f.fiebre_curada && !f.fiebre_sacrificio,
     sacrificio: !!f.fiebre_sacrificio,
     vallaPrado: c.plantilla === 'pasto' && !f.pasto_comun,
+    // Distrito 9: la parcela con roya (segada o quemada), los sacos repartidos y el aviso de deudor
+    roya: c.plantilla === 'roya' && !c.pasos.roya_segada && !f.roya_segada && !f.roya_quemada,
+    royaSegada: !!c.pasos.roya_segada || !!f.roya_segada,
+    royaQuemada: !!f.roya_quemada,
+    sacosReparto: !!f.silo_bascula,
+    deudor: !!f.silo_multa || (c.plantilla === 'silo' && !!c.pasos.empeorado && !c.desenlace),
   };
 }
 

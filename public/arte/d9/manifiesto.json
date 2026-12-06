@@ -1,0 +1,714 @@
+{
+ "acc_horca0": {
+  "h": 64,
+  "w": 48
+ },
+ "acc_horca1": {
+  "h": 64,
+  "w": 48
+ },
+ "acc_horca2": {
+  "h": 64,
+  "w": 48
+ },
+ "acc_horca3": {
+  "h": 64,
+  "w": 48
+ },
+ "acc_hoz0": {
+  "h": 64,
+  "w": 48
+ },
+ "acc_hoz1": {
+  "h": 64,
+  "w": 48
+ },
+ "acc_hoz2": {
+  "h": 64,
+  "w": 48
+ },
+ "acc_hoz3": {
+  "h": 64,
+  "w": 48
+ },
+ "acogida": {
+  "casillas": 6,
+  "h": 208,
+  "luces": [
+   [
+    34,
+    142,
+    44
+   ],
+   [
+    206,
+    142,
+    44
+   ],
+   [
+    178,
+    132,
+    68
+   ]
+  ],
+  "puerta": 3,
+  "w": 240
+ },
+ "arbol0": {
+  "h": 132,
+  "w": 108
+ },
+ "arbol1": {
+  "h": 138,
+  "w": 108
+ },
+ "arbol2": {
+  "h": 144,
+  "w": 108
+ },
+ "ayto": {
+  "casillas": 10,
+  "h": 300,
+  "luces": [
+   [
+    52,
+    224,
+    52
+   ],
+   [
+    348,
+    224,
+    52
+   ]
+  ],
+  "w": 400
+ },
+ "banco": {
+  "h": 36,
+  "w": 48
+ },
+ "barril": {
+  "h": 40,
+  "w": 32
+ },
+ "barril_flores": {
+  "h": 52,
+  "w": 32
+ },
+ "cajas": {
+  "h": 40,
+  "w": 44
+ },
+ "carro": {
+  "h": 60,
+  "w": 80
+ },
+ "cartel_deudor": {
+  "h": 64,
+  "w": 44
+ },
+ "casa0": {
+  "casillas": 5,
+  "h": 208,
+  "luces": [
+   [
+    24,
+    134,
+    44
+   ],
+   [
+    180,
+    134,
+    44
+   ]
+  ],
+  "puerta": 2,
+  "w": 200
+ },
+ "casa1": {
+  "casillas": 5,
+  "h": 208,
+  "luces": [
+   [
+    24,
+    134,
+    44
+   ],
+   [
+    180,
+    134,
+    44
+   ]
+  ],
+  "puerta": 2,
+  "w": 200
+ },
+ "casa2": {
+  "casillas": 4,
+  "h": 208,
+  "luces": [
+   [
+    140,
+    134,
+    44
+   ]
+  ],
+  "puerta": 1,
+  "w": 160
+ },
+ "casa3": {
+  "casillas": 4,
+  "h": 208,
+  "luces": [
+   [
+    24,
+    134,
+    44
+   ]
+  ],
+  "puerta": 2,
+  "w": 160
+ },
+ "casa4": {
+  "casillas": 5,
+  "h": 208,
+  "luces": [
+   [
+    24,
+    134,
+    44
+   ],
+   [
+    180,
+    134,
+    44
+   ]
+  ],
+  "puerta": 2,
+  "w": 200
+ },
+ "casa5": {
+  "casillas": 5,
+  "h": 208,
+  "luces": [
+   [
+    24,
+    134,
+    44
+   ],
+   [
+    180,
+    134,
+    44
+   ]
+  ],
+  "puerta": 2,
+  "w": 200
+ },
+ "casa6": {
+  "casillas": 5,
+  "h": 208,
+  "luces": [
+   [
+    24,
+    134,
+    44
+   ],
+   [
+    180,
+    134,
+    44
+   ]
+  ],
+  "puerta": 2,
+  "w": 200
+ },
+ "casa7": {
+  "casillas": 5,
+  "h": 208,
+  "luces": [
+   [
+    24,
+    134,
+    44
+   ],
+   [
+    180,
+    134,
+    44
+   ]
+  ],
+  "puerta": 2,
+  "w": 200
+ },
+ "casa8": {
+  "casillas": 4,
+  "h": 208,
+  "luces": [
+   [
+    140,
+    134,
+    44
+   ]
+  ],
+  "puerta": 1,
+  "w": 160
+ },
+ "coop": {
+  "casillas": 6,
+  "h": 220,
+  "puerta": 3,
+  "w": 240
+ },
+ "espantapajaros": {
+  "h": 100,
+  "w": 60
+ },
+ "estacion": {
+  "casillas": 6,
+  "h": 208,
+  "luces": [
+   [
+    180,
+    142,
+    44
+   ]
+  ],
+  "puerta": 2,
+  "w": 240
+ },
+ "farola": {
+  "h": 92,
+  "luces": [
+   [
+    14,
+    16,
+    60
+   ]
+  ],
+  "w": 28
+ },
+ "flores0": {
+  "h": 44,
+  "w": 56
+ },
+ "flores1": {
+  "h": 44,
+  "w": 56
+ },
+ "frutal0": {
+  "h": 128,
+  "w": 104
+ },
+ "frutal1": {
+  "h": 128,
+  "w": 104
+ },
+ "gavilla": {
+  "h": 60,
+  "w": 44
+ },
+ "gavilla1": {
+  "h": 60,
+  "w": 44
+ },
+ "girasoles0": {
+  "h": 80,
+  "w": 44
+ },
+ "girasoles1": {
+  "h": 80,
+  "w": 44
+ },
+ "granero": {
+  "casillas": 8,
+  "h": 256,
+  "luces": [
+   [
+    180,
+    192,
+    60
+   ]
+  ],
+  "puerta": 4,
+  "w": 320
+ },
+ "heno": {
+  "h": 36,
+  "w": 44
+ },
+ "in_alfombra": {
+  "h": 60,
+  "w": 100
+ },
+ "in_alfombra_verde": {
+  "h": 120,
+  "w": 60
+ },
+ "in_balanza": {
+  "h": 56,
+  "w": 60
+ },
+ "in_bancos": {
+  "h": 48,
+  "w": 120
+ },
+ "in_barril": {
+  "h": 40,
+  "w": 32
+ },
+ "in_barril_harina": {
+  "h": 52,
+  "w": 40
+ },
+ "in_bascula": {
+  "h": 80,
+  "w": 60
+ },
+ "in_cajas": {
+  "h": 40,
+  "w": 44
+ },
+ "in_cama": {
+  "h": 84,
+  "w": 44
+ },
+ "in_cesta_trigo": {
+  "h": 68,
+  "w": 40
+ },
+ "in_cuadro": {
+  "h": 52,
+  "w": 60
+ },
+ "in_engranaje": {
+  "h": 80,
+  "w": 80
+ },
+ "in_escritorio": {
+  "h": 60,
+  "w": 120
+ },
+ "in_estandarte": {
+  "h": 88,
+  "w": 36
+ },
+ "in_estante_pan": {
+  "h": 80,
+  "w": 80
+ },
+ "in_estante_semillas": {
+  "h": 80,
+  "w": 80
+ },
+ "in_estante_tarros": {
+  "h": 80,
+  "w": 80
+ },
+ "in_estanteria": {
+  "h": 76,
+  "w": 44
+ },
+ "in_estufa": {
+  "h": 120,
+  "luces": [
+   [
+    26,
+    80,
+    68
+   ]
+  ],
+  "w": 52
+ },
+ "in_farol": {
+  "h": 28,
+  "luces": [
+   [
+    16,
+    14,
+    68
+   ]
+  ],
+  "w": 28
+ },
+ "in_grano": {
+  "h": 40,
+  "w": 80
+ },
+ "in_heno": {
+  "h": 36,
+  "w": 80
+ },
+ "in_horca": {
+  "h": 80,
+  "w": 24
+ },
+ "in_lado_piedra": {
+  "h": 40,
+  "textura": true,
+  "w": 16
+ },
+ "in_lado_salon": {
+  "h": 40,
+  "textura": true,
+  "w": 16
+ },
+ "in_lado_tablas": {
+  "h": 40,
+  "textura": true,
+  "w": 16
+ },
+ "in_lampara": {
+  "h": 44,
+  "luces": [
+   [
+    20,
+    24,
+    68
+   ]
+  ],
+  "w": 40
+ },
+ "in_mesa": {
+  "h": 48,
+  "w": 80
+ },
+ "in_mesa_libro": {
+  "h": 48,
+  "w": 80
+ },
+ "in_mesa_pan": {
+  "h": 48,
+  "w": 88
+ },
+ "in_mostrador": {
+  "h": 64,
+  "w": 160
+ },
+ "in_mostrador_pan": {
+  "h": 64,
+  "w": 160
+ },
+ "in_mostrador_semillas": {
+  "h": 64,
+  "w": 160
+ },
+ "in_muela": {
+  "h": 120,
+  "w": 128
+ },
+ "in_pared_piedra": {
+  "h": 120,
+  "textura": true,
+  "w": 120
+ },
+ "in_pared_salon": {
+  "h": 120,
+  "textura": true,
+  "w": 120
+ },
+ "in_pared_tablas": {
+  "h": 120,
+  "textura": true,
+  "w": 120
+ },
+ "in_planta": {
+  "h": 52,
+  "w": 36
+ },
+ "in_saco_harina": {
+  "h": 36,
+  "w": 32
+ },
+ "in_sacos": {
+  "h": 52,
+  "w": 72
+ },
+ "in_silla": {
+  "h": 60,
+  "w": 28
+ },
+ "in_suelo_losas": {
+  "h": 128,
+  "textura": true,
+  "w": 128
+ },
+ "in_suelo_paja": {
+  "h": 128,
+  "textura": true,
+  "w": 128
+ },
+ "in_suelo_rastrojo": {
+  "h": 128,
+  "textura": true,
+  "w": 128
+ },
+ "in_suelo_tablas": {
+  "h": 128,
+  "textura": true,
+  "w": 128
+ },
+ "in_trigo": {
+  "h": 88,
+  "w": 100
+ },
+ "in_trilladora": {
+  "h": 68,
+  "w": 120
+ },
+ "in_ventana": {
+  "h": 56,
+  "w": 60
+ },
+ "in_ventana_arco": {
+  "h": 60,
+  "w": 60
+ },
+ "molino": {
+  "casillas": 8,
+  "h": 352,
+  "luces": [
+   [
+    258,
+    294,
+    44
+   ],
+   [
+    108,
+    174,
+    44
+   ]
+  ],
+  "puerta": 4,
+  "w": 320
+ },
+ "monumento": {
+  "h": 128,
+  "w": 68
+ },
+ "palanca": {
+  "h": 44,
+  "w": 40
+ },
+ "pan": {
+  "casillas": 6,
+  "h": 208,
+  "luces": [
+   [
+    61,
+    148,
+    60
+   ],
+   [
+    214,
+    146,
+    44
+   ]
+  ],
+  "puerta": 3,
+  "w": 240
+ },
+ "pozo": {
+  "h": 100,
+  "w": 68
+ },
+ "puesto0": {
+  "h": 160,
+  "luces": [
+   [
+    80,
+    62,
+    68
+   ]
+  ],
+  "w": 160
+ },
+ "puesto1": {
+  "h": 160,
+  "luces": [
+   [
+    36,
+    62,
+    68
+   ]
+  ],
+  "w": 160
+ },
+ "sacos": {
+  "h": 52,
+  "w": 72
+ },
+ "sacos_reparto": {
+  "h": 60,
+  "w": 72
+ },
+ "semillas": {
+  "casillas": 6,
+  "h": 208,
+  "luces": [
+   [
+    61,
+    148,
+    60
+   ],
+   [
+    214,
+    146,
+    44
+   ]
+  ],
+  "puerta": 3,
+  "w": 240
+ },
+ "seto0": {
+  "h": 44,
+  "w": 56
+ },
+ "silos": {
+  "casillas": 9,
+  "h": 340,
+  "puerta": 4,
+  "w": 360
+ },
+ "suelo": {
+  "escala": 2,
+  "h": 960,
+  "w": 1200
+ },
+ "tablon": {
+  "h": 68,
+  "w": 80
+ },
+ "trigo_quemado": {
+  "h": 56,
+  "w": 40
+ },
+ "trigo_roya0": {
+  "h": 56,
+  "w": 40
+ },
+ "trigo_roya1": {
+  "h": 56,
+  "w": 40
+ },
+ "trigo_segado": {
+  "h": 56,
+  "w": 40
+ },
+ "valla_h": {
+  "h": 44,
+  "w": 40
+ },
+ "valla_v": {
+  "h": 80,
+  "w": 40
+ },
+ "verja": {
+  "h": 80,
+  "w": 80
+ },
+ "verja_abierta": {
+  "h": 80,
+  "w": 80
+ }
+}

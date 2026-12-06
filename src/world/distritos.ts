@@ -15,6 +15,7 @@ import { visibleDistrito } from '../game/capitulos';
 import type { DirKey } from '../engine/input';
 import D11 from '../game/d11.json';
 import D10 from '../game/d10.json';
+import D9 from '../game/d9.json';
 
 interface Plano {
   w: number; h: number; plano: string[];
@@ -41,9 +42,10 @@ const hs = (x: number, y: number) => (((x * 2654435761) ^ (y * 40503)) >>> 0);
 const SUELO: Record<string, Record<string, Suelo>> = {
   d11: { ':': 'tierra', '=': 'adoquin', '_': 'losa', '~': 'agua', w: 'tierra', p: 'losa', b: 'madera', '|': 'grava' },
   d10: { ':': 'tierra', '=': 'losa', '_': 'losa', e: 'losa', m: 'losa', r: 'arena', y: 'pradera', '|': 'grava' },
+  d9: { ':': 'tierra', '=': 'adoquin', '_': 'losa', y: 'pradera', w: 'pradera', R: 'pradera', '|': 'grava' },
 };
 /** Planos fijos de cada exterior (src/game/dNN.json). */
-const PLANOS: Record<string, Plano> = { d11: D11 as Plano, d10: D10 as Plano };
+const PLANOS: Record<string, Plano> = { d11: D11 as Plano, d10: D10 as Plano, d9: D9 as Plano };
 
 /** Lo que se ve distinto en el 11 según el conflicto (ver capitulos.visibleDistrito). */
 export const visibleD11 = visibleDistrito;
@@ -247,6 +249,77 @@ function d10(e: Estado): MapaDef {
 }
 
 // =================================================================================================
+// DISTRITO 9
+// =================================================================================================
+function d9(e: Estado): MapaDef {
+  const P = PLANOS.d9, v = visibleDistrito(e);
+  const { b, pon } = exterior('d9', 'Distrito 9', P, 'd9', e);
+  const at = (x: number, y: number) => P.plano[y]?.[x] ?? 'T';
+  const valla = (c: string) => c === 'f';
+  let gav = 0;
+  for (let y = 0; y < P.h; y++) for (let x = 0; x < P.w; x++) {
+    const c = at(x, y), h = hs(x, y), j = (h >> 5) % 5 - 2;
+    switch (c) {
+      case 'T': {
+        // borde de árboles, frutales y setos; una pieza cada dos casillas, sin tapar la vía
+        b.bloquear(x, y);
+        if (at(x - 1, y) === '|') break;
+        const junto = at(x - 2, y) === '|' ? 22 : 0;
+        if ((x + y) % 2 !== 0 && !junto) break;
+        const id = h % 5 === 0 ? 'seto0' : h % 5 === 1 ? `frutal${h % 2}` : `arbol${h % 3}`;
+        pon(id, x, y, true, { oy: 4 + (h >> 7) % 4, dx: Math.round((TILE - ancho(`d9/${id}`)) / 2) + j * 2 + junto });
+        break;
+      }
+      case 'n': { const id = h % 4 === 0 ? `frutal${h % 2}` : `arbol${h % 3}`; pon(id, x, y, true, { oy: 6 + (h >> 6) % 4, dx: Math.round((TILE - ancho(`d9/${id}`)) / 2) + j * 2 }); break; }
+      case 'w': b.bloquear(x, y); break;
+      case 'R': {
+        b.bloquear(x, y);
+        if (v.roya) { pon(`trigo_roya${h % 2}`, x, y, true, { oy: 4, dx: 0 }); b.uso(x, y, 'trigo_roya'); }
+        else if (v.royaQuemada) { pon('trigo_quemado', x, y, false, { oy: 4, dx: 0 }); b.uso(x, y, 'trigo_quemado'); }
+        else if (v.royaSegada) { pon('trigo_segado', x, y, false, { oy: 4, dx: 0 }); b.uso(x, y, 'trigo_segado'); }
+        break;
+      }
+      case 'Y': pon('espantapajaros', x, y, true, { oy: 2 }); b.uso(x, y, 'espantapajaros'); break;
+      case 'g': pon(h % 2 ? 'gavilla' : 'gavilla1', x, y, true, { oy: 2 }); b.uso(x, y, `gavilla:${gav++}`); break;
+      case 'u': pon(`girasoles${h % 2}`, x, y, true, { oy: 2, dx: Math.round((TILE - ancho('d9/girasoles0')) / 2) + j }); b.uso(x, y, 'girasoles'); break;
+      case 'f': {
+        const vert = (valla(at(x, y - 1)) || valla(at(x, y + 1))) && !valla(at(x - 1, y)) && !valla(at(x + 1, y));
+        pon(vert ? 'valla_v' : 'valla_h', x, y, true, { oy: 2 });
+        break;
+      }
+      case 'h': pon('heno', x, y, true, { oy: 2 }); b.uso(x, y, 'heno'); break;
+      case 'x': pon('sacos', x, y, true, { oy: 2 }); break;
+      case 'c': pon('carro', x, y, true, { oy: 2 }); b.uso(x, y, 'carro'); break;
+      case 'P': pon('pozo', x, y, true, { oy: 2 }); b.uso(x, y, 'pozo'); break;
+      case 'G': pon('monumento', x, y, true, { oy: 2 }); b.uso(x, y, 'monumento'); break;
+      case 'k': if (v.sacosReparto) { pon('sacos_reparto', x, y, true, { oy: 2 }); b.uso(x, y, 'sacos_reparto'); } break;
+      case 'j': if (v.deudor) { pon('cartel_deudor', x, y, true, { oy: 2 }); b.uso(x, y, 'cartel_deudor'); } break;
+      case 'l': pon('farola', x, y, true, { oy: 2, luz: true }); break;
+      case '*': pon(`flores${h % 2}`, x, y, true, { oy: 2 }); break;
+      case 'B': pon('banco', x, y, true, { oy: 2 }); break;
+      case 'q': pon('barril_flores', x, y, true, { oy: 2 }); break;
+      case 'A': pon('palanca', x, y, true, { oy: 2 }); b.uso(x, y, 'aguja'); break;
+      case 'Z': if (at(x - 1, y) !== 'Z') pon('tablon', x, y, true, { w: 2, oy: 4, dx: 0 }); b.uso(x, y, 'tablon'); break;
+      case 'V': {
+        if (at(x - 1, y) !== 'V') pon(v.verjaAbierta ? 'verja_abierta' : 'verja', x, y, false, { w: 2, oy: 4, dx: 0, base: y + 0.9 });
+        b.uso(x, y, 'verja'); b.bloquear(x, y, 1, 1, v.verjaAbierta ? 0 : 1);
+        break;
+      }
+      case '|': case '#': b.bloquear(x, y); break;
+    }
+  }
+  // puestos del Mercado de Semillas: quien vende, detrás del mostrador
+  P.puestos.forEach((p, i) => {
+    pon(`puesto${i}`, p.x, p.y, false, { w: p.w, h: 2, dx: 0, base: p.y + 1.6 });
+    for (let k = 0; k < p.w; k++) { b.bloquear(p.x + k, p.y + 1); b.d.mostrador.add(b.i(p.x + k, p.y + 1)); }
+    b.bloquear(p.x, p.y); b.bloquear(p.x + p.w - 1, p.y);
+  });
+  if (v.tarima) { const t = P.puntos.tarima as number[]; b.obj('tarima', pz('tarima', () => tarima()), t[0], t[1], 6, 2, true); }
+  b.d.zonasZoom.push({ x: 16, y: 13, w: 28, h: 16, z: 0.85 });
+  return b.d;
+}
+
+// =================================================================================================
 // INTERIORES (filas 2 y 3 de la lámina)
 // =================================================================================================
 /** Tamaño, columna de salida y distrito de cada interior (la puerta del exterior entra en (salida, h-2)). */
@@ -257,6 +330,9 @@ const INTERIORES: Record<string, { w: number; h: number; salida: number; grupo: 
   acogida10: { w: 10, h: 8, salida: 4, grupo: 'd10' }, casa10b: { w: 10, h: 8, salida: 4, grupo: 'd10' }, ayto10: { w: 12, h: 9, salida: 6, grupo: 'd10' },
   vet10: { w: 10, h: 8, salida: 4, grupo: 'd10' }, piensos10: { w: 12, h: 8, salida: 6, grupo: 'd10' }, establo10: { w: 14, h: 9, salida: 7, grupo: 'd10' },
   esquileo10: { w: 12, h: 8, salida: 6, grupo: 'd10' }, picadero10: { w: 12, h: 9, salida: 6, grupo: 'd10' },
+  acogida9: { w: 10, h: 8, salida: 4, grupo: 'd9' }, casa9b: { w: 10, h: 8, salida: 4, grupo: 'd9' }, ayto9: { w: 12, h: 9, salida: 6, grupo: 'd9' },
+  coop9: { w: 12, h: 8, salida: 6, grupo: 'd9' }, pan9: { w: 10, h: 8, salida: 4, grupo: 'd9' }, semillas9: { w: 10, h: 8, salida: 4, grupo: 'd9' },
+  granero9: { w: 14, h: 9, salida: 7, grupo: 'd9' }, molino9: { w: 12, h: 8, salida: 6, grupo: 'd9' },
 };
 
 /** Sala con pared del fondo de 2 casillas, muros y salida abajo hacia la puerta de su edificio. */
@@ -425,6 +501,76 @@ function interior(id: string): MapaDef | null {
       b.punto('picadero_1', 6, 5, 'up');
       return b.d;
     }
+    // ---------------------------------------------------------------- Distrito 9
+    case 'acogida9': {
+      const { b, m, colgar } = sala(id, 'Casa de acogida', 'd9/tablas', 'd9/in_suelo_tablas', [6]);
+      m('cama', 1, 2, 1, 2); b.uso(1, 2, 'cama').uso(1, 3, 'cama');
+      m('alfombra', 3, 4, 3, 2, { solido: false, base: 'suelo', oy: 4 });
+      m('estufa', 8, 2, 1, 1, { oy: -2 }); m('mesa', 5, 3, 2, 1); m('silla', 4, 3); m('planta', 8, 5); m('cesta_trigo', 1, 5);
+      colgar('cuadro', 3, 1, -14); colgar('farol', 7, 1, -20);
+      b.punto('acogida_mesa', 6, 4, 'up');
+      return b.d;
+    }
+    case 'casa9b': {
+      const { b, m, colgar } = sala(id, 'Casa de la familia Espiga', 'd9/tablas', 'd9/in_suelo_tablas', [4]);
+      m('cama', 1, 2, 1, 2); m('estufa', 8, 2, 1, 1, { oy: -2 }); m('mesa_libro', 6, 4, 2, 1); m('silla', 5, 4);
+      m('alfombra', 2, 4, 3, 2, { solido: false, base: 'suelo', oy: 4 }); m('planta', 8, 5); m('cesta_trigo', 1, 5);
+      colgar('estanteria', 2, 1, -10); colgar('farol', 6, 1, -20);
+      b.punto('casa9b_1', 7, 5, 'left');
+      return b.d;
+    }
+    case 'ayto9': {
+      const { b, m, colgar } = sala(id, 'Salón Cívico', 'd9/salon', 'd9/in_suelo_tablas', [2, 9], 'd9/in_ventana_arco');
+      colgar('estandarte', 5, 2, -8);
+      m('escritorio', 4, 3, 4, 1); for (let x = 4; x < 8; x++) b.d.mostrador.add(b.i(x, 3));
+      m('planta', 1, 3); m('planta', 10, 3); m('estanteria', 1, 2, 1, 1, { oy: -2 }); m('estanteria', 10, 2, 1, 1, { oy: -2 });
+      for (const y of [5, 6]) { m('bancos', 1, y, 3, 1); m('bancos', 8, y, 3, 1); }
+      m('alfombra_verde', 5, 4, 2, 4, { solido: false, base: 'suelo', oy: 0 });
+      b.punto('ayto_mesa', 6, 2, 'down');
+      return b.d;
+    }
+    case 'coop9': {
+      const { b, m, colgar } = sala(id, 'Cooperativa de Granos', 'd9/salon', 'd9/in_suelo_tablas', [3]);
+      colgar('cuadro', 5, 2, -12); colgar('lampara', 8, 1, -22);
+      m('estante_tarros', 1, 2, 2, 1, { oy: -2 }); m('estante_tarros', 9, 2, 2, 1, { oy: -2 });
+      m('mostrador', 4, 4, 4, 1); for (let x = 4; x < 8; x++) b.d.mostrador.add(b.i(x, 4));
+      m('balanza', 7, 3, 1, 1, { solido: true });
+      m('bascula', 10, 5); b.uso(10, 5, 'bascula'); m('sacos', 1, 6, 2, 1); m('saco_harina', 9, 6); m('planta', 1, 4);
+      b.punto('coop_mesa', 5, 3, 'down');
+      return b.d;
+    }
+    case 'pan9': {
+      const { b, m, colgar } = sala(id, 'Pan y Cereales', 'd9/tablas', 'd9/in_suelo_tablas', []);
+      colgar('estante_pan', 1, 2, -14); colgar('estante_pan', 6, 2, -14); colgar('farol', 5, 1, -20);
+      m('mostrador_pan', 2, 4, 4, 1); for (let x = 2; x < 6; x++) b.d.mostrador.add(b.i(x, 4));
+      m('mesa_pan', 6, 5, 2, 1); m('barril_harina', 8, 3); m('sacos', 1, 6, 2, 1); m('cesta_trigo', 8, 6);
+      b.punto('pan_mostrador', 4, 3, 'down');
+      return b.d;
+    }
+    case 'semillas9': {
+      const { b, m, colgar } = sala(id, 'Semillas', 'd9/tablas', 'd9/in_suelo_tablas', []);
+      colgar('estante_semillas', 1, 2, -14); colgar('estante_semillas', 6, 2, -14); colgar('farol', 5, 1, -20);
+      m('mostrador_semillas', 2, 4, 4, 1); for (let x = 2; x < 6; x++) b.d.mostrador.add(b.i(x, 4));
+      m('sacos', 7, 5, 2, 1); m('barril', 8, 3); m('cesta_trigo', 1, 6); m('planta', 8, 6);
+      b.punto('semillas_mostrador', 4, 3, 'down');
+      return b.d;
+    }
+    case 'granero9': {
+      const { b, m, colgar } = sala(id, 'Granero', 'd9/tablas', 'd9/in_suelo_paja', []);
+      m('trilladora', 4, 2, 4, 2); for (let x = 4; x < 8; x++) b.uso(x, 3, 'trabajo:trilla');
+      m('grano', 8, 3, 2, 1); m('heno', 1, 2, 2, 1); m('heno', 11, 2, 2, 1); m('sacos', 11, 6, 2, 1); m('horca', 10, 4);
+      colgar('estandarte', 9, 1, -8); colgar('farol', 3, 1, -20); colgar('farol', 11, 1, -20);
+      b.punto('granero_jefe', 7, 5, 'up').punto('granero_1', 3, 5, 'up').punto('granero_2', 9, 5, 'left').punto('granero_3', 5, 7, 'right');
+      return b.d;
+    }
+    case 'molino9': {
+      const { b, m, colgar } = sala(id, 'Molino', 'd9/piedra', 'd9/in_suelo_losas', [2]);
+      m('muela', 4, 2, 3, 2); b.uso(5, 3, 'muela').uso(4, 3, 'muela').uso(6, 3, 'muela');
+      colgar('engranaje', 8, 2, -12); colgar('farol', 3, 1, -20);
+      m('barril_harina', 1, 3); m('saco_harina', 1, 5); m('saco_harina', 10, 5); m('sacos', 9, 3, 2, 1); m('cajas', 10, 6);
+      b.punto('molino_jefe', 7, 4, 'left').punto('molino_1', 3, 5, 'up').punto('molino_2', 8, 6, 'up');
+      return b.d;
+    }
   }
   return null;
 }
@@ -433,5 +579,6 @@ function interior(id: string): MapaDef | null {
 export function construirMapaDistrito(id: string, e: Estado): MapaDef | null {
   if (id === 'd11') return d11(e);
   if (id === 'd10') return d10(e);
+  if (id === 'd9') return d9(e);
   return interior(id);
 }

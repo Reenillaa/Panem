@@ -51,8 +51,11 @@ Estación de Carbón, Vestidores; casa, dormitorio, Ayuntamiento, taberna, baño
       enfermos o quemados, tarima de la Cosecha en la plaza. Probado el paso completo 12 → tren → 11.
 - [x] Distrito 10 (D10-ganaderia.png): pueblo amurallado con torres, pradera con vacas, corral, picadero,
       establo/esquileo/veterinario/piensos/ayuntamiento/acogida; conflictos «fiebre» y «pasto»; leche robada.
-- [ ] Distritos 9 → 1 y Capitolio (02-Ampliacion), mismo patrón: `dNN_plano.py` + `arte_dNN.py` + datos en
-      `src/game/distritos.ts` + constructor en `src/world/distritos.ts`. Siguiente: D09-cereales.png.
+- [x] Distrito 9 (D09-cereales.png): trigales con espigas, rastrojo con gavillas, girasoles, Salón Cívico,
+      silos, granero rojo con trilladora, molino, cooperativa, panadería y semillas; conflictos «silo» (báscula
+      trucada) y «roya» (segar o quemar el trigal); trabajos siega y trilla; hurto de grano.
+- [ ] Distritos 8 → 1 y Capitolio (02-Ampliacion), mismo patrón: `dNN_plano.py` + `arte_dNN.py` + datos en
+      `src/game/distritos.ts` + constructor en `src/world/distritos.ts`. Siguiente: D08-textiles.png.
 - [ ] Despliegue: `npm run pages` (GitHub Pages en /docs) y Hostinger (panem.fernandorenilla.es).
 
 ## Cómo continuar (sesión automática)

@@ -80,7 +80,7 @@ class Juego {
 
   // ---------------------------------------------------------------- arranque
   async iniciar() {
-    [this.pj] = await Promise.all([Personajes.cargar(), cargarArte('d12c'), cargarArte('ui'), cargarArte('arena'), cargarArte('d11'), cargarArte('d10')]);
+    [this.pj] = await Promise.all([Personajes.cargar(), cargarArte('d12c'), cargarArte('ui'), cargarArte('arena'), cargarArte('d11'), cargarArte('d10'), cargarArte('d9')]);
     this.servidor = await api.disponible();
     this.usuario = this.servidor ? await api.yo() : null;
     this.prepararGuardado();
@@ -275,7 +275,7 @@ class Juego {
       if (pt.startsWith('casa:')) { const otro = e.npcs.find((x) => x.id === pt.slice(5)); pt = `casa:${otro ? otro.casa : 0}`; }
       const p = this.punto(pt);
       if (!p) continue;
-      const fijo = ['panadero', 'enfermera', 'alcalde', 'comerciante', 'mentor', 'madre', 'tendero', 'viverista', 'maestro', 'ferroviario', 'veterinario', 'pastor'].includes(n.rol) || pt.endsWith('camilla');
+      const fijo = ['panadero', 'enfermera', 'alcalde', 'comerciante', 'mentor', 'madre', 'tendero', 'viverista', 'maestro', 'ferroviario', 'veterinario', 'pastor', 'molinero', 'contable'].includes(n.rol) || pt.endsWith('camilla');
       this.nuevoActor(n.id, n.look, p[0], p[1], p[2], { npc: n, pasea: !fijo && this.mapa.exterior });
     }
   }

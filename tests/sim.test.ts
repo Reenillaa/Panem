@@ -117,3 +117,33 @@ describe('Distrito 10: tercer capítulo con el mismo motor', () => {
     expect(pA.reputacion.vecinos).toBeGreaterThan(pB.reputacion.vecinos);
   });
 });
+
+describe('Distrito 9: cuarto capítulo, encadenado 11 → 10 → 9', () => {
+  const casos = { 'GALERIA-202-PRADERA': 'silo', 'TIZON-101-VETA': 'roya' } as const;
+  const res = Object.fromEntries(Object.keys(casos).flatMap((s) => (['A', 'B'] as const).map((p) => {
+    const { e } = simular(s, p);
+    simularDistrito(e, p, 11);
+    simularDistrito(e, p, 10);
+    return [`${s}:${p}`, simularDistrito(e, p, 9)];
+  })));
+  for (const [s, pl] of Object.entries(casos)) {
+    for (const p of ['A', 'B'] as const) {
+      it(`${s} · política ${p}: ${pl}, Cosecha, arena y regreso`, () => {
+        const d = res[`${s}:${p}`];
+        expect(d.plantilla).toBe(pl);
+        expect(d.desenlace).toBe(p);
+        expect(d.capitulo).toBe('completo');
+        expect(d.obstaculo).toMatch(/resuelto$/);
+      });
+    }
+  }
+  it('las dos salidas dejan el distrito distinto', () => {
+    const sA = res['GALERIA-202-PRADERA:A'], sB = res['GALERIA-202-PRADERA:B'];
+    expect(sA.flags).toContain('silo_bascula'); expect(sB.flags).toContain('silo_multa');
+    expect(sA.visible.sacosReparto).toBe(true); expect(sB.visible.deudor).toBe(true);
+    expect(sA.reputacion.vecinos).toBeGreaterThan(sB.reputacion.vecinos);
+    const rA = res['TIZON-101-VETA:A'], rB = res['TIZON-101-VETA:B'];
+    expect(rA.flags).toContain('roya_segada'); expect(rB.flags).toContain('roya_quemada');
+    expect(rA.visible.royaSegada).toBe(true); expect(rB.visible.royaQuemada).toBe(true);
+  });
+}, 30000);

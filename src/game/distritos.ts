@@ -393,7 +393,179 @@ const D10: DefDistrito = {
   lugares: { acogida10: 'Casa de acogida', ayto10: 'Ayuntamiento', vet10: 'Veterinario', piensos10: 'Almacén de piensos', establo10: 'Establo', esquileo10: 'Granero de lana', picadero10: 'Picadero', casa10b: 'Casa del quesero' },
 };
 
-export const DISTRITOS: Record<number, DefDistrito> = { 11: D11, 10: D10 };
+// =================================================================================================
+// DISTRITO 9 · CEREALES (lámina D09-cereales.png)
+// =================================================================================================
+const D9: DefDistrito = {
+  n: 9, nombre: 'Distrito 9', sector: 'Cereales', mapa: 'd9',
+  telas: ['mostaza', 'crema', 'marron', 'verde', 'tierra', 'oliva'],
+  apellidos: ['Espiga', 'Trigal', 'Centeno', 'Gavilla', 'Era', 'Molinar', 'Cebada', 'Hornero', 'Granero', 'Surco', 'Avena', 'Tahona'],
+  llegada: [
+    'El tren frena entre trigales dorados que se mueven con el viento como un mar. Huele a paja y a pan recién hecho.',
+    'Esto es el Distrito 9. Aquí se pesa cada saco, y cada familia, por lo que entrega.',
+  ],
+  entrada: [55, 4, 'down'],          // en el andén (punto «entrada» de src/game/d9.json)
+  poblacion: [
+    { rol: 'alcalde', rutina: ['ayto_mesa', 'ayto_mesa', 'ayto_mesa', 'ayto_mesa'], mayor: true, fijo: true },
+    { rol: 'agente', rutina: ['ayto_puerta', 'plaza9_agente', 'silo_1', 'ayto_puerta'] },
+    { rol: 'capataz', rutina: ['campo_capataz', 'campo_capataz', 'silo_2', 'plaza9_2'] },
+    { rol: 'molinero', rutina: ['granero_jefe', 'granero_jefe', 'molino_jefe', 'casa9_5'] },
+    { rol: 'contable', rutina: ['coop_mesa', 'coop_mesa', 'coop_mesa', 'coop_mesa'], fijo: true },
+    { rol: 'tendero', rutina: ['semillas_mostrador', 'semillas_mostrador', 'semillas_mostrador', 'semillas_mostrador'], fijo: true },
+    { rol: 'panadero', rutina: ['pan_mostrador', 'pan_mostrador', 'pan_mostrador', 'pan_mostrador'], fijo: true },
+    { rol: 'comerciante', rutina: ['mercado_puesto', 'mercado_puesto', 'mercado_puesto', 'casa9_6'], fijo: true },
+    { rol: 'mentor', rutina: ['acogida_mesa', 'plaza9_4', 'acogida_mesa', 'acogida_mesa'], mayor: true, fijo: true },
+    { rol: 'ferroviario', rutina: ['estacion9', 'estacion9', 'estacion9', 'estacion9'], fijo: true },
+    { rol: 'vecino', rutina: ['siega_1', 'siega_1', 'granero_1', 'casa9_0'] },
+    { rol: 'vecino', rutina: ['campo_1', 'siega_2', 'pozo_1', 'casa9_1'] },
+    { rol: 'vecino', rutina: ['molino_1', 'molino_1', 'mercado_2', 'casa9_2'], mayor: true },
+    { rol: 'vecino', rutina: ['silo_1', 'campo_2', 'plaza9_3', 'casa9_3'] },
+    { rol: 'vecino', rutina: ['siega_3', 'granero_2', 'plaza9_5', 'casa9_0'], joven: true },
+    { rol: 'vecino', rutina: ['girasol_1', 'campo_3', 'mercado_3', 'casa9_1'], joven: true },
+    { rol: 'vecino', rutina: ['granero_3', 'molino_2', 'plaza9_6', 'casa9_2'], joven: true },
+    { rol: 'vecino', rutina: ['campo_4', 'siega_2', 'pan_fuera', 'casa9_3'], joven: true },
+    { rol: 'vecino', rutina: ['campo_3', 'granero_1', 'plaza9_4', 'casa9_4'], joven: true },
+  ],
+  trabajos: {
+    siega: {
+      nombre: 'Siega', jefe: 'capataz', instr: 'Cuatro golpes de hoz: pulsa E cuando la hoja pase por la zona verde.',
+      golpes: 4, velocidad: 1.0, stat: 'agilidad', pago: 3,
+      vineta: { fondo: 'd9/in_trigo', suelo: 'd9/in_suelo_rastrojo', capa: 'hoz' }, hecho: 'Gavillas atadas en el rastrojo',
+    },
+    trilla: {
+      nombre: 'Trilla', jefe: 'molinero', instr: 'Echa las gavillas a la trilladora: tres horcadas a tiempo.',
+      golpes: 3, velocidad: 0.9, stat: 'fuerza', pago: 3,
+      vineta: { fondo: 'd9/in_trilladora', suelo: 'd9/in_suelo_paja', pared: 'd9/in_pared_tablas', capa: 'horca' }, hecho: 'Grano limpio en los sacos de la cooperativa',
+    },
+  },
+  tiendas: {
+    pan: { nombre: 'Pan y Cereales', rol: 'panadero', stock: { pan: [4, 6], pan_nuez: [1, 2], galleta: [2, 4], agua: [2, 4] }, compra: ['grano'] },
+    semillas: { nombre: 'Semillas', rol: 'tendero', stock: { cuerda: [1, 2], cuchillo: [1, 1], cantimplora: [1, 2], trampa: [1, 2], pedernal: [0, 1], hierbas: [1, 2] }, compra: ['grano', 'hierbas'] },
+    mercado: { nombre: 'Mercado de Semillas', rol: 'comerciante', stock: { grano: [3, 5], galleta: [2, 3], bayas: [1, 3], agua: [2, 3] }, compra: ['queso', 'leche', 'naranja'] },
+  },
+  conflictos: [
+    {
+      id: 'silo', titulo: 'La báscula del silo', partes: { a: 'vecino', b: 'capataz', arbitro: 'alcalde' }, familiaJoven: true,
+      intro: [
+        '{a} entregó su cuota de trigo y la báscula de la cooperativa dice que faltan veinte kilos. El capataz le acusa de quedarse grano.',
+        'La cooperativa ha anotado a {a} como deudor: su trigo «pesa menos» que lo que declaró. O paga la diferencia, o pierde la ración.',
+      ],
+      pistas: [
+        { de: 'a', texto: 'Pesé mis sacos en casa con la romana de mi padre. Iban completos. Algo pasa con esa báscula.' },
+        { de: 'b', texto: 'La báscula no miente. Si falta grano, alguien se lo ha comido. La cuota se paga entera o se paga en teselas.' },
+        { de: 'arbitro', texto: 'Tráeme pruebas de que la báscula está mal, o que {a} pague lo que falta. No hay más.' },
+      ],
+      observar: [
+        { uso: 'silos', texto: 'En las compuertas del silo hay sacos «de la cuota» con el mismo peso escrito… y al levantarlos todos pesan un poco menos de lo que dicen.' },
+      ],
+      acciones: [
+        { uso: 'bascula', paso: 'bascula_trucada', texto: 'Comprobar la báscula con una pesa sellada', requiere: { pistas: 2 }, bloqueo: 'No sabes qué buscar', hecho: 'Pones encima una pesa sellada de cinco kilos: la aguja marca cuatro y medio. Debajo del platillo hay una cuña de plomo.' },
+      ],
+      espera: {
+        a: 'Mi familia come de esa ración. Veinte kilos son un mes.',
+        b: 'Las cuentas de la cooperativa cuadran. Las de {a}, no.',
+        arbitro: '¿Pruebas o pago?',
+      },
+      opciones: {
+        A: {
+          boton: 'Enseñar la cuña de la báscula', requisito: { pasos: ['bascula_trucada'] }, bloqueo: 'Hace falta una prueba',
+          texto: 'El alcalde mira la cuña de plomo y luego al capataz. Los sacos «perdidos» se reparten en la plaza y la báscula queda precintada.',
+          efectos: { vecinos: 2, autoridad: -1, a: 2, b: -1, flag: 'silo_bascula' },
+          juicio: 'Una cuña de plomo en mi propia cooperativa. No me gusta saberlo, pero mejor saberlo.',
+        },
+        B: {
+          boton: 'Que {a} pague lo que falta', requisito: { pistas: 2 }, bloqueo: 'Te falta entender las dos partes',
+          texto: 'La familia de {a} paga la diferencia en teselas: tres papeletas más con su nombre en la urna. En la puerta del silo cuelgan el aviso de deudor.',
+          efectos: { autoridad: 2, vecinos: -1, a: -2, b: 2, papeletas: ['a', 3], flag: 'silo_multa', monedas: 3 },
+          juicio: 'La cuota es la cuota. El distrito entero come gracias a que nadie se queda nada.',
+        },
+      },
+      plazo: 9,
+      empeora: 'El capataz ha clavado un aviso en la puerta del silo: «{a}, deudor de la cooperativa».',
+      fallo: { texto: 'Nadie probó nada: {a} pagó en teselas y su nombre sigue en el aviso del silo.', efectos: { vecinos: -1, a: -1, papeletas: ['a', 4], flag: 'silo_multa' } },
+    },
+    {
+      id: 'roya', titulo: 'Roya en el trigal', partes: { a: 'vecino', b: 'capataz', arbitro: 'alcalde' }, familiaJoven: true,
+      intro: [
+        'Han salido manchas naranjas en la parcela de {a}, junto al camino. El capataz quiere quemarla entera antes de que la roya salte al resto del trigal.',
+        'Roya en los surcos de {a}. El capataz ya ha traído las antorchas: «o arde una parcela o arde la cosecha del distrito».',
+      ],
+      pistas: [
+        { de: 'a', texto: 'Solo es la orilla, cinco surcos. Si se siega a tiempo y se aparta lo segado, el resto se salva. Es todo el pan de mi casa.' },
+        { de: 'b', texto: 'La roya vuela con el viento. Si llega al trigal del Capitolio, nos quedamos todos sin cosecha. Fuego y en paz.' },
+        { de: 'arbitro', texto: 'Si alguien siega lo enfermo hoy, no hace falta quemar. Si no, que arda.' },
+      ],
+      observar: [
+        { uso: 'trigo_roya', texto: 'Las manchas naranjas solo están en los cinco surcos de la orilla. Más adentro, las espigas están sanas y doradas.' },
+      ],
+      acciones: [
+        { uso: 'trigo_roya', paso: 'roya_segada', texto: 'Segar los surcos enfermos con la hoz', requiere: { pistas: 2 }, bloqueo: 'Antes habla con las dos partes', trabajo: 'siega', hecho: 'Siegas los surcos con manchas y los apartas lejos del resto. El trigal sano sigue en pie.' },
+      ],
+      espera: {
+        a: 'Cada vez que sopla el viento miro la parcela.',
+        b: 'Las antorchas están listas. Solo falta la orden.',
+        arbitro: '¿Segado o quemado?',
+      },
+      opciones: {
+        A: {
+          boton: 'Lo enfermo ya está segado', requisito: { pasos: ['roya_segada'] }, bloqueo: 'Antes hay que segar los surcos enfermos',
+          texto: 'El alcalde camina por la orilla segada y arranca una espiga sana. No se quema nada.',
+          efectos: { vecinos: 2, a: 2, b: -1, flag: 'roya_segada' },
+          juicio: 'Una hoz a tiempo me ahorra un incendio y una mala cosecha. Bien hecho.',
+        },
+        B: {
+          boton: 'Quemar la parcela', requisito: { pistas: 2 }, bloqueo: 'Te falta entender las dos partes',
+          texto: 'Das la orden: la parcela de {a} arde entera. Su familia recibe teselas de grano para pasar el invierno.',
+          efectos: { autoridad: 2, vecinos: -1, a: -2, b: 2, papeletas: ['a', 3], flag: 'roya_quemada', monedas: 3 },
+          juicio: 'Duro, pero seguro. El trigal del distrito está a salvo.',
+        },
+      },
+      plazo: 10,
+      empeora: 'El viento ha soplado toda la noche: hay manchas naranjas en un surco más de {a}.',
+      fallo: { texto: 'El capataz no esperó: la parcela de {a} es un cuadrado negro que todavía humea.', efectos: { vecinos: -1, a: -1, papeletas: ['a', 4], flag: 'roya_quemada' } },
+    },
+  ],
+  charla: {
+    vecino: ['Aquí se siega de sol a sol, y el pan se come de domingo a domingo.', 'El trigo bueno se va en el tren; nos quedamos el salvado.', 'Cada saco lleva un número, igual que cada familia.', '¿Del 12? Allí el pan es negro de carbón, ¿no?', 'Si te pillan espigando, multa. Si no te pillan, cena.'],
+    agente: ['Circula. Los trigales no son para pasear.', 'El grano de los silos es del Capitolio hasta el último grano.'],
+    capataz: ['¿Sabes usar una hoz? Se paga por gavilla atada.', 'Una espiga en el suelo es una espiga que falta en la cuota.'],
+    molinero: ['La trilladora no espera. Si sabes manejar la horca, hay trabajo.', 'La harina buena sale del molino de noche; la que queda, de día.'],
+    contable: ['Cada saco se pesa dos veces: al entrar y al salir. Las cuentas no mienten… casi nunca.', 'Si vienes a quejarte de la báscula, ponte a la cola.'],
+    panadero: ['Pan de trigo del 9. El del Capitolio es más blanco, pero este alimenta.', 'Si traes grano, te lo cambio por pan.'],
+    tendero: ['Semillas certificadas: lo que se siembra aquí lo decide el Capitolio.', 'Cuerda, cuchillo y cantimplora. Lo que necesita cualquiera que sale al campo.'],
+    ferroviario: ['El tren del grano sale lleno y vuelve vacío. Como siempre.', 'Horario: mañana, sacos; tarde, pasajeros con billete.'],
+    mentor: ['En el trigal se aprende a esconderse: agáchate y eres una espiga más.', 'Si te toca la urna, no corras hacia lo brillante.'],
+  },
+  tablon: [
+    'AVISO: La Cosecha del Distrito 9 se celebrará ante el Salón Cívico. Asistencia obligatoria de 12 a 18 años.',
+    'Se paga por gavilla atada en el trigal central. Pregunten al capataz.',
+    'Cooperativa de Granos: toda entrega se pesa en la báscula oficial. Las reclamaciones, por escrito.',
+    'Trilla en el granero rojo: se buscan brazos. Pregunten al molinero.',
+  ],
+  hurto: {
+    uso: 'gavilla', objeto: 'grano', texto: 'Desgranas unas espigas en el bolsillo sin que nadie mire ({n}).',
+    pillado: '«¡Ese trigo es de la cuota!» El capataz te ve desde el camino. Mejor de noche.', vacio: 'De esta gavilla ya no sacas más hoy.',
+  },
+  curiosidades: {
+    silos: 'Silos de chapa llenos hasta arriba. Una placa con la espiga y un candado en cada compuerta.',
+    bascula: 'La báscula oficial de la cooperativa, con su sello del Capitolio.',
+    espantapajaros: 'Un espantapájaros con sombrero de paja. Los cuervos del 9 ya no le tienen ningún respeto.',
+    girasoles: 'Girasoles altos que miran al sol. Sus pipas no cuentan para la cuota.',
+    monumento: 'Una espiga de bronce dorado: «Al Distrito 9, que da de comer a Panem».',
+    trilladora: 'La trilladora, con el tambor lleno de paja. Huele a grano caliente.',
+    muela: 'La muela de piedra del molino gira despacio. Todo queda blanco de harina.',
+    sacos_reparto: 'Los sacos «perdidos» de la cooperativa, repartidos por familias.',
+    cartel_deudor: 'AVISO: deudor de la cooperativa. El nombre está escrito en rojo.',
+    trigo_quemado: 'Un cuadrado negro en el trigal. Todavía huele a humo.',
+    trigo_segado: 'Los surcos enfermos, segados y apartados. El resto del trigal sigue dorado.',
+    heno: 'Pacas de paja para el invierno, contadas y selladas.',
+    carro: 'Un carro de mano cargado de grano. La rueda chirría.',
+  },
+  anden: 'El andén del grano. Sin edición ganada, ningún tren te saca de aquí.',
+  lugares: { acogida9: 'Casa de acogida', ayto9: 'Salón Cívico', coop9: 'Cooperativa de Granos', pan9: 'Pan y Cereales', semillas9: 'Semillas', granero9: 'Granero', molino9: 'Molino', casa9b: 'Casa de la familia Espiga' },
+};
+
+export const DISTRITOS: Record<number, DefDistrito> = { 11: D11, 10: D10, 9: D9 };
 /** Orden de la campaña después del 12. */
 export const ORDEN = [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
 export const siguienteDistrito = (n: number) => ORDEN[ORDEN.indexOf(n) + 1] ?? 0;

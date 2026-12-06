@@ -1,0 +1,438 @@
+{
+ "w": 60,
+ "h": 48,
+ "plano": [
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT|TT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT|TT",
+  "Twwwwwwwwwwww.::.wwwwwwwwwww.::.wwwwwwwwwww.::........___|TT",
+  "Twwwwwwwwwwww.::.wwwwwwwwwwwn::.wwwwwwwwwww.::..######___|TT",
+  "TwwwwwYwwwwwwn::.wwwwwYwwwww.::.wwwwwwwwwww.::..######___|TT",
+  "Twwwwwwwwwwww.::.wwwwwwwwwww.::.wwwwwYwwwww.::..######___|TT",
+  "Twwwwwwwwwwww.::nwwwwwwwwwww.::.wwwwwwwwwwwn::..######___|TT",
+  "Twwwwwwwwwwww.::.yyygyyygyyy.::.wwwwwwwwwww.::........___|TT",
+  "Twwwwwwwwwwww.::.ygyyyyyyyyy.::nwwwwwwwwwww.::..n.....___|TT",
+  "TwwwRRRRRwwww.::.yyyyyyyyygy.::.wwwwwwwwwww.::......n.___|TT",
+  "Tffff...fffff.::.ffff...ffff.::.ffff..fffff.::........___|TT",
+  "T======================================================:A|TT",
+  "T======================================================::|TT",
+  "T.########....==,,,,,,,,=##########==######===.######c.::|TT",
+  "T.########....==,,,,,,,,=##########==######===.######..::|TT",
+  "T.########.h..===========##########==######===.######..::|TT",
+  "T.########....==########=##########==######===.######..::|TT",
+  "T.########..h.===========##########==######===.######..::|TT",
+  "T.########....===========##########=q======q==.........::|TT",
+  "T:::::::::::::===ZZ===q=l==========l=====kk===.n.....n.::|TT",
+  "T::::::::::h::==.==========================l==.........::|TT",
+  "T.#########...==.======P======================.######..::|TT",
+  "T.#########.n.==l==================*..*.....==.######..::|TT",
+  "T.#########...===k=================....n....==.######..::|TT",
+  "T.#########...==...*..=============.........==.######..::|TT",
+  "T.#########.c.==.n....=============.G.....n.==x######..::|TT",
+  "T.#########...==......,,B==========...*.....==.........::|TT",
+  "T:x:::::::xj::==....n.,n,=l======lB===..n...==.......n.::|TT",
+  "T:::::::::::::==*.....,,,=============.....*==n........::|TT",
+  "T======================================================::|TT",
+  "T======================================================::|TT",
+  "T.########....l=#####.######.#####.####.####=l.........::|TT",
+  "T.########....==#####,######,#####,####,####==.uuuuuuu.::|TT",
+  "T.########....==#####,######,#####,####,####==.uuuuuuu.::|TT",
+  "T.########....==#####,######,#####,####,####==.uuuuuuu.::|TT",
+  "T.########....==#####,######,#####,####,####==.........::|TT",
+  "T=============================================.........::|TT",
+  "T=============================================ffffffff.::|TT",
+  "Tffffffffffff.l=#####.#####.#####.#####.####=lwwwwwwww.::|TT",
+  "Twwwwwwwwwwww.==#####,#####,#####,#####,####==wwwwwwww.::|TT",
+  "Twwwwwwwwwwwwn==#####,#####,#####,#####,####==wwwwwwww.::|TT",
+  "Twwwwwwwwwwww.==#####,#####,#####,#####,####==wwwwYwww.::|TT",
+  "TwwwwwYwwwwww.==#####,#####,#####,#####,####==wwwwwwww.::|TT",
+  "Twwwwwwwwwwww.================================wwwwwwww.::|TT",
+  "Twwwwwwwwwwww.================================wwwwwwww.::|TT",
+  "Twwwwwwwwwwwwn,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,wwwwwwww.::|TT",
+  "Twwwwwwwwwwww.,,u,,u,,u,,u,,u,,u,,u,,u,,u,,u,,wwwwwwww.TVVTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT::TT"
+ ],
+ "edificios": [
+  {
+   "id": "granero",
+   "x": 2,
+   "y": 14,
+   "w": 8,
+   "h": 5,
+   "puerta": 4,
+   "a": "granero9"
+  },
+  {
+   "id": "silos",
+   "x": 2,
+   "y": 22,
+   "w": 9,
+   "h": 5,
+   "puerta": 4,
+   "uso": "silos"
+  },
+  {
+   "id": "ayto",
+   "x": 25,
+   "y": 14,
+   "w": 10,
+   "h": 5,
+   "puerta": 4,
+   "ancho_puerta": 2,
+   "uso": "puerta_ayto"
+  },
+  {
+   "id": "coop",
+   "x": 37,
+   "y": 14,
+   "w": 6,
+   "h": 4,
+   "puerta": 3,
+   "a": "coop9"
+  },
+  {
+   "id": "pan",
+   "x": 47,
+   "y": 14,
+   "w": 6,
+   "h": 4,
+   "puerta": 3,
+   "a": "pan9"
+  },
+  {
+   "id": "semillas",
+   "x": 47,
+   "y": 22,
+   "w": 6,
+   "h": 4,
+   "puerta": 3,
+   "a": "semillas9"
+  },
+  {
+   "id": "molino",
+   "x": 2,
+   "y": 32,
+   "w": 8,
+   "h": 4,
+   "puerta": 4,
+   "a": "molino9"
+  },
+  {
+   "id": "casa0",
+   "x": 16,
+   "y": 32,
+   "w": 5,
+   "h": 4,
+   "puerta": 2,
+   "uso": "casa_cerrada"
+  },
+  {
+   "id": "acogida",
+   "x": 22,
+   "y": 32,
+   "w": 6,
+   "h": 4,
+   "puerta": 3,
+   "a": "acogida9"
+  },
+  {
+   "id": "casa1",
+   "x": 29,
+   "y": 32,
+   "w": 5,
+   "h": 4,
+   "puerta": 2,
+   "a": "casa9b"
+  },
+  {
+   "id": "casa2",
+   "x": 35,
+   "y": 32,
+   "w": 4,
+   "h": 4,
+   "puerta": 1,
+   "uso": "casa_cerrada"
+  },
+  {
+   "id": "casa3",
+   "x": 40,
+   "y": 32,
+   "w": 4,
+   "h": 4,
+   "puerta": 2,
+   "uso": "casa_cerrada"
+  },
+  {
+   "id": "casa4",
+   "x": 16,
+   "y": 39,
+   "w": 5,
+   "h": 4,
+   "puerta": 2,
+   "uso": "casa_cerrada"
+  },
+  {
+   "id": "casa5",
+   "x": 22,
+   "y": 39,
+   "w": 5,
+   "h": 4,
+   "puerta": 2,
+   "uso": "casa_cerrada"
+  },
+  {
+   "id": "casa6",
+   "x": 28,
+   "y": 39,
+   "w": 5,
+   "h": 4,
+   "puerta": 2,
+   "uso": "casa_cerrada"
+  },
+  {
+   "id": "casa7",
+   "x": 34,
+   "y": 39,
+   "w": 5,
+   "h": 4,
+   "puerta": 2,
+   "uso": "casa_cerrada"
+  },
+  {
+   "id": "casa8",
+   "x": 40,
+   "y": 39,
+   "w": 4,
+   "h": 4,
+   "puerta": 1,
+   "uso": "casa_cerrada"
+  },
+  {
+   "id": "estacion",
+   "x": 48,
+   "y": 3,
+   "w": 6,
+   "h": 4,
+   "puerta": 2,
+   "uso": "estacion"
+  }
+ ],
+ "puestos": [
+  {
+   "x": 16,
+   "y": 15,
+   "w": 4
+  },
+  {
+   "x": 20,
+   "y": 15,
+   "w": 4
+  }
+ ],
+ "casas": [
+  "casa0",
+  "casa2",
+  "casa3",
+  "casa4",
+  "casa5",
+  "casa6",
+  "casa7",
+  "casa8",
+  "casa1"
+ ],
+ "puntos": {
+  "entrada": [
+   55,
+   4,
+   "down"
+  ],
+  "estacion9": [
+   55,
+   7,
+   "left"
+  ],
+  "ayto_puerta": [
+   31,
+   20,
+   "down"
+  ],
+  "plaza9_agente": [
+   28,
+   26,
+   "up"
+  ],
+  "campo_capataz": [
+   22,
+   11,
+   "up"
+  ],
+  "siega_1": [
+   19,
+   8,
+   "up"
+  ],
+  "siega_2": [
+   25,
+   8,
+   "up"
+  ],
+  "siega_3": [
+   22,
+   9,
+   "up"
+  ],
+  "campo_1": [
+   10,
+   11,
+   "up"
+  ],
+  "campo_2": [
+   35,
+   11,
+   "up"
+  ],
+  "campo_3": [
+   40,
+   12,
+   "up"
+  ],
+  "campo_4": [
+   7,
+   37,
+   "down"
+  ],
+  "silo_1": [
+   6,
+   27,
+   "up"
+  ],
+  "silo_2": [
+   9,
+   28,
+   "left"
+  ],
+  "granero_1": [
+   4,
+   20,
+   "up"
+  ],
+  "mercado_puesto": [
+   17,
+   15,
+   "down"
+  ],
+  "mercado_2": [
+   18,
+   18,
+   "up"
+  ],
+  "mercado_3": [
+   22,
+   18,
+   "up"
+  ],
+  "plaza9_2": [
+   33,
+   24,
+   "left"
+  ],
+  "plaza9_3": [
+   20,
+   22,
+   "right"
+  ],
+  "plaza9_4": [
+   26,
+   25,
+   "up"
+  ],
+  "plaza9_5": [
+   36,
+   27,
+   "left"
+  ],
+  "plaza9_6": [
+   42,
+   21,
+   "left"
+  ],
+  "pozo_1": [
+   24,
+   21,
+   "left"
+  ],
+  "girasol_1": [
+   50,
+   35,
+   "up"
+  ],
+  "pan_fuera": [
+   51,
+   18,
+   "down"
+  ],
+  "cosecha_alcalde": [
+   30,
+   20,
+   "down"
+  ],
+  "cosecha_fila": [
+   30,
+   25,
+   "up"
+  ],
+  "cosecha_jugador": [
+   29,
+   23,
+   "up"
+  ],
+  "tarima": [
+   27,
+   21
+  ],
+  "casa9_0": [
+   17,
+   36,
+   "down"
+  ],
+  "casa9_1": [
+   37,
+   36,
+   "down"
+  ],
+  "casa9_2": [
+   41,
+   36,
+   "down"
+  ],
+  "casa9_3": [
+   19,
+   43,
+   "down"
+  ],
+  "casa9_4": [
+   23,
+   43,
+   "down"
+  ],
+  "casa9_5": [
+   31,
+   43,
+   "down"
+  ],
+  "casa9_6": [
+   35,
+   43,
+   "down"
+  ],
+  "casa9_7": [
+   42,
+   43,
+   "down"
+  ],
+  "casa9_8": [
+   30,
+   36,
+   "down"
+  ]
+ }
+}
