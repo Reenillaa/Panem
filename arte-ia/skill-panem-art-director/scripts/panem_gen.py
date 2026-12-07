@@ -88,6 +88,8 @@ def build(args):
     wf["7"]["inputs"].update(width=gw, height=gh, batch_size=args.batch)
     wf["8"]["inputs"].update(seed=args.seed, steps=args.steps, cfg=args.cfg)
     wf["3"]["inputs"].update(strength_model=args.lora, strength_clip=args.lora)
+    if getattr(args, "lora_nombre", None):
+        wf["3"]["inputs"]["lora_name"] = args.lora_nombre
     if getattr(args, "acelerador", "lcm") == "dmd2":   # DMD2: 4 pasos, cfg 1, sampler lcm
         wf["4"]["inputs"]["lora_name"] = "dmd2_sdxl_4step_lora_fp16.safetensors"
     for n in ("12", "15"):
@@ -96,7 +98,7 @@ def build(args):
     wf["13"]["inputs"].update(colors=args.colors, dither="none")
     sc = max(1, 512 // max(aw, ah))
     wf["21"]["inputs"].update(width=aw * sc, height=ah * sc)
-    prefix = f"panem/{args.name}"
+    prefix = f"{getattr(args, 'carpeta', None) or 'panem'}/{args.name}"
     wf["20"]["inputs"]["filename_prefix"] = prefix + "_art"
     wf["22"]["inputs"]["filename_prefix"] = prefix + "_preview"
     wf["23"]["inputs"]["filename_prefix"] = prefix + "_raw"
@@ -134,6 +136,17 @@ def build(args):
                 wf["8"]["inputs"]["latent_image"] = ["31", 0]
             wf["8"]["inputs"]["denoise"] = args.denoise
             wf.pop("7")
+    if getattr(args, "estilo", None):   # IP-Adapter: copia el estilo de una pieza aprobada (coherencia)
+        from PIL import Image
+        os.makedirs(COMFY_INPUT, exist_ok=True)
+        nombre = f"panem_estilo_{os.path.basename(args.estilo)}"
+        Image.open(os.path.expanduser(args.estilo)).convert("RGB").save(os.path.join(COMFY_INPUT, nombre))
+        wf["60"] = {"class_type": "IPAdapterUnifiedLoader", "inputs": {"model": wf["8"]["inputs"]["model"], "preset": "PLUS (high strength)"}}
+        wf["61"] = {"class_type": "LoadImage", "inputs": {"image": nombre}}
+        wf["62"] = {"class_type": "IPAdapterAdvanced", "inputs": {"model": ["60", 0], "ipadapter": ["60", 1], "image": ["61", 0],
+                    "weight": args.estilo_peso, "weight_type": "style transfer", "combine_embeds": "concat",
+                    "start_at": 0.0, "end_at": 1.0, "embeds_scaling": "V only"}}
+        wf["8"]["inputs"]["model"] = ["62", 0]
     if args.keep_bg or args.kind in ("terreno", "interior"):
         for n in BG_NODES:
             wf.pop(n)
@@ -193,6 +206,10 @@ def main():
     p.add_argument("--lora", type=float, default=1.0)
     p.add_argument("--negative", default="")
     p.add_argument("--keep-bg", action="store_true")
+    p.add_argument("--estilo", help="imagen de referencia de estilo (IP-Adapter, transferencia de estilo)")
+    p.add_argument("--estilo-peso", type=float, default=0.8)
+    p.add_argument("--lora-nombre", help="LoRA de estilo en lugar de pixel-art-xl (p. ej. PixelArtRedmond-Lite64.safetensors)")
+    p.add_argument("--carpeta", help="subcarpeta de salida en ComfyUI/output (p. ej. panem_pokemon)")
     p.add_argument("--trim", action="store_true", help="recorta el margen transparente (objetos y personajes)")
     p.add_argument("--raw-prompt", action="store_true")
     p.add_argument("--min-island", type=int, default=6, help="borra islas de alfa menores (px de arte)")
