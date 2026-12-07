@@ -193,7 +193,8 @@ for p in PAQ:  # paleta por paquete
 
 DEF = dict(scale=2, colors=32, palette="", down="area", ref="", ref_crop="", denoise=0.6, ref_cutout=False,
            ref_gray=False, ref_hue_map="", pad=0.0, steps=8, cfg=1.6, lora=1.0, negative="", keep_bg=False,
-           raw_prompt=False, trim=False, min_island=6)
+           raw_prompt=False, trim=False, min_island=6, control=None, control_strength=0.7,
+           control_end=0.8, acelerador="lcm")
 
 
 def main():

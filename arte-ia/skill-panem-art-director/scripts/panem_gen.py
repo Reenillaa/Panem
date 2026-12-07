@@ -88,6 +88,8 @@ def build(args):
     wf["7"]["inputs"].update(width=gw, height=gh, batch_size=args.batch)
     wf["8"]["inputs"].update(seed=args.seed, steps=args.steps, cfg=args.cfg)
     wf["3"]["inputs"].update(strength_model=args.lora, strength_clip=args.lora)
+    if getattr(args, "acelerador", "lcm") == "dmd2":   # DMD2: 4 pasos, cfg 1, sampler lcm
+        wf["4"]["inputs"]["lora_name"] = "dmd2_sdxl_4step_lora_fp16.safetensors"
     for n in ("12", "15"):
         wf[n]["inputs"].update(width=aw, height=ah)
     wf["12"]["inputs"]["upscale_method"] = args.down
@@ -109,14 +111,29 @@ def build(args):
                         "x": 0, "y": 0, "resize_source": False, "mask": ["40", 0]}}
             wf["43"] = {"class_type": "SaveImage", "inputs": {"images": ["42", 0], "filename_prefix": prefix + "_guia"}}
             guide = ["42", 0]
-        wf["31"] = {"class_type": "VAEEncode", "inputs": {"pixels": guide, "vae": ["2", 0]}}
-        if args.batch > 1:
-            wf["32"] = {"class_type": "RepeatLatentBatch", "inputs": {"samples": ["31", 0], "amount": args.batch}}
-            wf["8"]["inputs"]["latent_image"] = ["32", 0]
-        else:
-            wf["8"]["inputs"]["latent_image"] = ["31", 0]
-        wf["8"]["inputs"]["denoise"] = args.denoise
-        wf.pop("7")
+        if args.control:  # ControlNet Union: la forma/postura de la guia manda aunque el denoise sea alto
+            tipo = {"canny": "canny/lineart/anime_lineart/mlsd", "depth": "depth", "pose": "openpose",
+                    "tile": "tile"}[args.control]
+            wf["50"] = {"class_type": "ControlNetLoader", "inputs": {"control_net_name": "controlnet-union-sdxl-promax.safetensors"}}
+            wf["51"] = {"class_type": "SetUnionControlNetType", "inputs": {"control_net": ["50", 0], "type": tipo}}
+            cimg = guide
+            if args.control == "canny":
+                wf["52"] = {"class_type": "Canny", "inputs": {"image": guide, "low_threshold": 0.15, "high_threshold": 0.45}}
+                wf["54"] = {"class_type": "SaveImage", "inputs": {"images": ["52", 0], "filename_prefix": prefix + "_control"}}
+                cimg = ["52", 0]
+            wf["53"] = {"class_type": "ControlNetApplyAdvanced", "inputs": {
+                "positive": ["5", 0], "negative": ["6", 0], "control_net": ["51", 0], "image": cimg,
+                "strength": args.control_strength, "start_percent": 0.0, "end_percent": args.control_end, "vae": ["2", 0]}}
+            wf["8"]["inputs"]["positive"] = ["53", 0]; wf["8"]["inputs"]["negative"] = ["53", 1]
+        if args.denoise < 1.0:   # img2img desde la guia; con denoise 1 solo guia ControlNet (txt2img)
+            wf["31"] = {"class_type": "VAEEncode", "inputs": {"pixels": guide, "vae": ["2", 0]}}
+            if args.batch > 1:
+                wf["32"] = {"class_type": "RepeatLatentBatch", "inputs": {"samples": ["31", 0], "amount": args.batch}}
+                wf["8"]["inputs"]["latent_image"] = ["32", 0]
+            else:
+                wf["8"]["inputs"]["latent_image"] = ["31", 0]
+            wf["8"]["inputs"]["denoise"] = args.denoise
+            wf.pop("7")
     if args.keep_bg or args.kind in ("terreno", "interior"):
         for n in BG_NODES:
             wf.pop(n)
@@ -182,6 +199,10 @@ def main():
     p.add_argument("--out", default=os.path.expanduser("~/PanemArte/generated"))
     p.add_argument("--server", default="http://127.0.0.1:8188")
     p.add_argument("--free-after", action="store_true")
+    p.add_argument("--control", choices=["canny", "depth", "pose", "tile"], help="ControlNet Union con la guia --ref")
+    p.add_argument("--control-strength", type=float, default=0.7)
+    p.add_argument("--control-end", type=float, default=0.8)
+    p.add_argument("--acelerador", choices=["lcm", "dmd2"], default="lcm", help="LoRA de pocos pasos (dmd2: --steps 4 --cfg 1)")
     p.add_argument("--front", action="store_true", help="pone el trabajo al principio de la cola de ComfyUI")
     args = p.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9_\-]+", args.name):

@@ -73,6 +73,19 @@ guía), `--ref-hue-map 205:12` (recolorea tonos de la guía, p. ej. tejado azul 
 - Terreno: guía img2img con el suelo del collage sale ordenado pero el trigo parece losas; pendiente de mejorar.
 - Escala pendiente de decidir (ROADMAP): con la casa a 100 px de arte la puerta queda por debajo del A1.
 
+## ControlNet Union y DMD2 (probado 2026-12-07)
+
+- `--acelerador dmd2 --steps 4 --cfg 1`: ~53 s/imagen frente a ~70 s con LCM. Más nítido y mejores caras;
+  en edificios obedece algo menos al texto.
+- `--control canny --control-strength 0.75 --denoise 0.85` + `--ref` (modelo `controlnet-union-sdxl-promax`):
+  la FORMA de la lámina manda. Silo del D09 (`--ref-crop 296,88,256,214`): sale el silo de verdad.
+  - Lo que haya en la guía (personas, barriles) también sale: recortar la guía para que no los incluya.
+  - `--ref-cutout` falla si el edificio llena la viñeta (BiRefNet aísla a la persona de delante): sin cutout.
+- **Marcha**: guía `~/PanemArte/ref/guia_andar_d09.png` (fila «Caminar» del D09: frente, espalda, derecha,
+  izquierda × 4) + `--control canny 0.8 --denoise 0.6 --art 88x164 --scale 1`: mismo chico en 16 fotogramas
+  con las piernas en movimiento. **No usar la paleta d12 con el protagonista** (le quita el verde): paleta
+  propia del A1 o sin `--palette`.
+
 ## Tipos de pieza
 
 | Tipo | `--kind` | Notas |
