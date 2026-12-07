@@ -37,13 +37,22 @@ No se copian sprites, personajes ni mapas de ningún juego: se toma la gramátic
 | Puerta | Hueco visible por encima de la cabeza del personaje |
 | Objetos | Barril ≈ 18×22 arte, sacos ≈ 36×28, cajas ≈ 24×22 |
 
-**Pendiente de aprobación (escala):** en la primera muestra, la casa de 100 px de arte deja una puerta de
-~44 px de mundo, más baja que el A1 (64). Opciones: (a) edificios mayores (≈7–8 casillas de ancho),
-(b) personajes más pequeños (≈ 1 × 1,2 casillas, como los NPC generados, y regenerar el A1),
-(c) densidad 1:1 para todo. Recomendación: **(b)**, que es la proporción de Pokémon DS.
+**Escala aprobada (2026-12-07): opción A.** Personajes a su tamaño generado (~26×44 px de mundo, la cabeza a la
+altura de la puerta, proporción de Pokémon DS) y edificios a ×2 (casa obrera ≈ 256×184). El A1 actual se sustituye
+por la hoja de marcha generada (`prota_ia`). Las huellas de `CASAS` en `src/world/d12.ts` se ajustan a las casas nuevas.
 
-El A1 actual (41×64 a 1 px de arte = 1 px de mundo) tiene **otra densidad**: queda pendiente decidir si se
-regenera a 24×32 de arte o si todo pasa a densidad 1:1 (ver ROADMAP).
+## 3b. Mundo conectado (estructura de Pokémon Blanco y Negro)
+
+Se copia la **estructura**, no el contenido: ni mapas, ni sprites, ni nombres, ni música de Pokémon (es un juego
+publicado y no se puede reproducir). Lo que se toma:
+- **Distritos = pueblos y ciudades; entre ellos, rutas que se recorren andando.** Nada de saltos por menú: se
+  llega caminando. El tren queda como evento de historia y, más adelante, viaje rápido entre lugares ya visitados.
+- **Rutas con identidad propia** (1–3 pantallas cada una): caminos de tierra que serpentean, desniveles con
+  cornisas de un solo sentido, hierba alta, bosques con claros, ríos con puentes, cuevas y túneles de mina,
+  ruinas de antes de Panem, vías abandonadas, zonas raras (escorial humeante, pantano, campo minado vallado).
+- **Puestos de control del Capitolio** como «casetas de paso» entre ruta y distrito (agentes, alambrada, focos).
+- Carteles de ruta, objetos escondidos, personajes que bloquean el paso hasta cumplir algo, atajos que se abren.
+- Mismas reglas de cámara y escala que los distritos; cada ruta usa la paleta del distrito más cercano.
 
 ## 4. Luz y sombra
 

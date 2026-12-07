@@ -79,6 +79,15 @@ generado con IA (ComfyUI). Las mecánicas, datos y arquitectura **se conservan**
   por el A1 salen de 56×88 px de mundo (el A1 actual, 48×64). Las casas nuevas además son más anchas que algunas
   huellas de `CASAS` en `src/world/d12.ts`. Se decide con la vista previa del D12.
 
+## Mundo conectado andando (decisión 2026-12-07)
+
+Los distritos se unen por **rutas que se recorren a pie** (estructura de Pokémon Blanco y Negro, ART_DIRECTION §3b).
+1. [ ] Diseño en papel de la **Ruta 12 → 11** (alambrada del 12, bosque, pradera de hierba alta, río con
+       puente, ruinas, puesto de control a la entrada del 11) y de cómo encaja con la historia (hoy se viaja en tren).
+2. [ ] Motor: mapas de ruta con bordes que conectan con el mapa vecino (salidas por el borde), carteles.
+3. [ ] Arte de ruta con ControlNet + mosaico sin costuras (suelo, hierba alta, agua, cornisas).
+4. [ ] Rutas 11 → 10 → 9 y el mapa M actualizado con las rutas.
+
 ## Después del arte
 
 - Mapa regional conectado (estilo DS) con todos los distritos y el Capitolio.
