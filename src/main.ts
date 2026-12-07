@@ -29,6 +29,7 @@ import { dibujablesMapa, dibujarSuelo, dibujarLuz, dibujarHalos, Dibujable } fro
 import type { Estado, Npc, Tributo } from './game/estado';
 import { FASES, OBJETOS } from './game/datos';
 import * as Hi from './game/historia';
+import * as Pi from './game/pistas';
 import * as Dx from './game/capitulos';
 import { DISTRITOS, hayDistrito, siguienteDistrito, nombreDistrito } from './game/distritos';
 import { construirMapaDistrito } from './world/distritos';
@@ -312,6 +313,7 @@ class Juego {
       }
       a.w.update(dt, want);
     }
+    this.ui.pista(libre && e ? this.pistaActual() : null);
     if (!e || this.modo !== 'juego') return;
     if (libre) {
       if (this.input.take('KeyE', 'Space', 'Enter', 'NumpadEnter')) this.interactuar();
@@ -326,6 +328,28 @@ class Juego {
     if (this.arena && libre) this.tickArena(dt);
     if (this.pendienteGuardar && libre) { this.pendienteGuardar = false; this.guardar(); }
     this.hud();
+  }
+
+  /** Qué hará E con lo que hay delante (misma lógica que interactuar) o la puerta a la que miras. */
+  pistaActual(): string | null {
+    if (this.yo.moving || !this.e) return null;
+    const [fx, fy] = this.frente();
+    const [dx, dy] = DELTA[this.yo.dir];
+    let a = this.actorEn(fx, fy);
+    if (!a && this.mapa.mostrador.has(fy * this.mapa.w + fx)) a = this.actorEn(fx + dx, fy + dy);
+    if (a) {
+      const id = a.npc?.id ?? a.tributo?.id;
+      if (!id) return null;
+      if (this.arena && a.tributo) return `E · Encarar a ${a.tributo.nombre}`;
+      return Pi.textoPista({ tipo: 'hablar', nombre: this.nombre(id) });
+    }
+    const uso = this.mapa.usos.get(fy * this.mapa.w + fx) ?? this.mapa.usos.get(this.yo.ty * this.mapa.w + this.yo.tx);
+    if (uso) return Pi.textoPista({ tipo: 'uso', uso });
+    if (this.mapa.puertas.has(fy * this.mapa.w + fx)) {
+      const flecha = { up: '↑', down: '↓', left: '←', right: '→' }[this.yo.dir];
+      return `${flecha} ${Pi.textoPista({ tipo: 'puerta', interior: !!this.mapa.interior })}`;
+    }
+    return null;
   }
 
   centrarCamara(inst = false) {
@@ -400,10 +424,10 @@ class Juego {
       const f = a.w.feet();
       ctx.drawImage(img, Math.round(f.x + 4), Math.round(f.y - 66 - img.height + bote));
     }
-    if (!libre || !this.mapa.exterior) return;
+    if (!libre) return;
     const br = arte('d12c/brillo'); if (!br) return;
     for (const [k, uso] of this.mapa.usos) {
-      if (!uso.startsWith('hierbas:') || e.flags[`hierba_${uso.slice(8)}_${e.dia}`]) continue;
+      if (!Pi.brillaUso(uso) || (uso.startsWith('hierbas:') && e.flags[`hierba_${uso.slice(8)}_${e.dia}`])) continue;
       const x = k % this.mapa.w, y = Math.floor(k / this.mapa.w);
       if (Math.abs(x - this.yo.tx) + Math.abs(y - this.yo.ty) > 6) continue;
       const fase = (this.t * 1.5 + x * 0.37) % 1;

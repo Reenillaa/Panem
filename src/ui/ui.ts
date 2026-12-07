@@ -31,6 +31,9 @@ export class UI {
   private avisos: HTMLElement;
   private zona: HTMLElement;
   private zonaT = 0;
+  /** Aviso «E · acción» abajo en el centro (qué hará la tecla de interacción). */
+  private pistaEl: HTMLElement;
+  private pistaK = '';
 
   constructor(readonly view: View) {
     const raiz = document.getElementById('ui')!;
@@ -39,7 +42,8 @@ export class UI {
     this.hud = h('div', { class: 'hud oculto' });
     this.avisos = h('div', { class: 'avisos' });
     this.zona = h('div', { class: 'zona', style: 'opacity:0' });
-    this.capa.append(this.hud, this.zona, this.avisos);
+    this.pistaEl = h('div', { class: 'pista oculto' });
+    this.capa.append(this.hud, this.zona, this.avisos, this.pistaEl);
     addEventListener('resize', () => this.ajustar());
     this.ajustar();
     addEventListener('keydown', (e) => {
@@ -49,6 +53,18 @@ export class UI {
       if (m.tecla?.(e)) { e.preventDefault(); e.stopImmediatePropagation(); }
       else if (e.code.startsWith('Arrow') || CONFIRMAR.has(e.code)) { e.preventDefault(); e.stopImmediatePropagation(); }
     }, true);
+  }
+
+  /** Muestra (o esconde con null) el aviso de interacción. Solo toca el DOM si cambia. */
+  pista(texto: string | null) {
+    const k = texto ?? '';
+    if (k === this.pistaK) return;
+    this.pistaK = k;
+    this.pistaEl.classList.toggle('oculto', !texto);
+    if (texto) {
+      const [tecla, resto] = texto.startsWith('E · ') ? ['E', texto.slice(4)] : [null, texto];
+      this.pistaEl.replaceChildren(...(tecla ? [h('span', { class: 'tecla' }, tecla)] : []), resto);
+    }
   }
 
   ajustar() {
