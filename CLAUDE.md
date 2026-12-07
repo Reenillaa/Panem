@@ -39,7 +39,7 @@ Diseño de juego: `Prompt-maestro-Panem.md` (fuera del repo, en `~/PanemArte/ref
 ## Git y despliegue
 
 - Trabajar en ramas (`arte/...`, `feat/...`); `main` publica GitHub Pages (`docs/`).
-- Producción: **panem.fernandorenilla.es** (Hostinger, estático + API PHP; ver `docs/DESPLIEGUE.md` en la
-  historia antigua y `README.md`). **No tocar** fernandorenilla.es ni otros sitios. **Pedir aprobación antes de
-  sustituir la versión pública**; probar antes en local o en un entorno de pruebas.
+- **Producción = GitHub Pages** (desde 2026-12-07): `main` publica `docs/` (`npm run pages`). Hostinger ya no se
+  usa para Panem. **No tocar** fernandorenilla.es ni otros sitios. **Pedir aprobación antes de fusionar en `main`
+  o regenerar `docs/`** (eso sustituye la versión pública); probar antes en local (`npm run dev`).
 - Nunca subir modelos, salidas brutas, `api/config.php` ni `.env`.

@@ -92,6 +92,13 @@ guía), `--ref-hue-map 205:12` (recolorea tonos de la guía, p. ej. tejado azul 
 3. `npm run dev`, captura en el juego, comparar con la lámina, QA §9; `npx tsc --noEmit && npx vitest run`.
 4. Commit descriptivo en una rama `arte/...`. Nunca subir `~/PanemArte/generated` ni modelos.
 
+## Herramientas de integración
+
+- `integrar_arte.py APROBADO.json [--simular]`: ver docstring (formato del JSON). Centra en la huella, calcula
+  `puerta`/`chimenea` desde px, detecta luces, respalda y compone `~/PanemArte/integracion/<grupo>_antes_despues.png`.
+- `montar_hoja.py NOMBRE --frente … --izquierda … --espalda … [--derecha …] [--frame auto]`: hoja del motor
+  (frente/izquierda/derecha/espalda × 4). Refleja izquierda↔derecha si falta una. Revisión en `~/PanemArte/integracion/`.
+
 ## Vista previa
 
 `build_preview.py escena.json DIR` (ejemplo: `~/PanemArte/preview/d9/escena.json`). `~/PanemArte/preview/` compone piezas aprobadas sobre el terreno a escala de motor (960×540) para que el

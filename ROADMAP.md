@@ -27,7 +27,9 @@ generado con IA (ComfyUI). Las mecánicas, datos y arquitectura **se conservan**
 - **A1 (protagonista)**: extraído de la lámina aprobada, pero perfil/espalda/piernas retocados por código y
   con densidad 1:1 distinta del resto (2:1). Revisar: regenerar con IA en 24×32 de arte o aprobar la excepción.
 - **NPC** (rubio, melena): recoloreados por capas; faltan oficios, vigilantes y variedad.
-- Interacción: falta el aviso «E · acción», brillo en lo usable y salidas señalizadas.
+- Interacción: **hecho** el aviso «E · acción» (hablar, usos, entrar/salir) y el brillo en lo que se recoge o
+  necesita la historia (rama `juego/interaccion-e-integracion`; falta verlo en el navegador). Falta una flecha
+  generada para las salidas del borde del mapa.
 - Mapa general (tecla M) con ATLAS: no existe todavía. El mundo debe ser **un mapa regional conectado** estilo DS.
 - Trabajo del carbón: sin animación real.
 
@@ -55,11 +57,21 @@ generado con IA (ComfyUI). Las mecánicas, datos y arquitectura **se conservan**
 6. [ ] Integración: sustituir PNG de `public/arte/d9` respetando el manifiesto; capturas en el juego; QA.
 7. [ ] Después: D12 con el mismo flujo.
 
+## Integración del arte generado (herramientas listas)
+
+- `integrar_arte.py APROBADO.json`: pieza aprobada → `public/arte/<grupo>/`, centrada en su huella, con puerta,
+  chimenea y luces (ventanas encendidas detectadas) en el manifiesto, respaldo en `~/PanemArte/respaldo/` y
+  comparación antes/después. `--simular` para probar.
+- `montar_hoja.py`: fotogramas generados → hoja de 16 fotogramas del motor (`public/sprites/<nombre>.png/.json`).
+- **Decisión de escala pendiente:** las casas nuevas miden ~148 px de alto (las actuales, 200) y los NPC guiados
+  por el A1 salen de 56×88 px de mundo (el A1 actual, 48×64). Las casas nuevas además son más anchas que algunas
+  huellas de `CASAS` en `src/world/d12.ts`. Se decide con la vista previa del D12.
+
 ## Después del arte
 
 - Mapa regional conectado (estilo DS) con todos los distritos y el Capitolio.
 - D8 → D1 y Capitolio con el patrón plano + datos + constructor, ya con arte generado.
-- Despliegue: entorno de pruebas → aprobación → panem.fernandorenilla.es.
+- Despliegue: GitHub Pages (`main` → `docs/`), siempre con aprobación.
 
 ## Contexto que falta
 
