@@ -59,6 +59,16 @@ generado con IA (ComfyUI). Las mecánicas, datos y arquitectura **se conservan**
 6. [ ] Integración: sustituir PNG de `public/arte/d9` respetando el manifiesto; capturas en el juego; QA.
 7. [ ] Después: D12 con el mismo flujo.
 
+## Avance 2026-12-07
+
+- Lote nocturno: 285/285 trabajos (D12 y D9, NPC, interiores, objetos, UI). Bien: casas del D12, interiores,
+  NPC estilo A1, objetos, retratos. Mal: terreno (escenas, no mosaico), edificios del D9 (salen como los del
+  D12), edificios especiales, mapa del mundo genérico, texto basura en título e interiores de tienda.
+- DMD2 (4 pasos): −43 % de tiempo por imagen frente al lote. ControlNet Union: silo del D9 correcto y
+  **marcha del protagonista en 4 direcciones × 4 pasos** (hoja de 16 fotogramas lista, sin integrar).
+- Vista previa D12 con opciones de escala: `~/PanemArte/preview/d12/index.html` (recomendada la A).
+- Código: aviso «E · acción» y mapa general (M) probados en el navegador.
+
 ## Integración del arte generado (herramientas listas)
 
 - `integrar_arte.py APROBADO.json`: pieza aprobada → `public/arte/<grupo>/`, centrada en su huella, con puerta,
