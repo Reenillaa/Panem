@@ -1,0 +1,59 @@
+{
+  "image": "npc_agente.png",
+  "frameW": 28,
+  "frameH": 44,
+  "anchorX": 14,
+  "anchorY": 43,
+  "frames": [
+    180,
+    180,
+    180,
+    180,
+    180,
+    180,
+    180,
+    180,
+    180,
+    180,
+    180,
+    180,
+    180,
+    180,
+    180,
+    180
+  ],
+  "tags": {
+    "frente_reposo": [
+      0,
+      0
+    ],
+    "frente_andar": [
+      0,
+      3
+    ],
+    "izquierda_reposo": [
+      4,
+      4
+    ],
+    "izquierda_andar": [
+      4,
+      7
+    ],
+    "derecha_reposo": [
+      8,
+      8
+    ],
+    "derecha_andar": [
+      8,
+      11
+    ],
+    "espalda_reposo": [
+      12,
+      12
+    ],
+    "espalda_andar": [
+      12,
+      15
+    ]
+  }
+}
