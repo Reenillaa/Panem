@@ -63,8 +63,9 @@ export function construirRuta12(): MapaDef {
   b.uso(7, 29, 'hierbas:r0').uso(15, 32, 'hierbas:r1').uso(33, 29, 'hierbas:r2').uso(21, 15, 'hierbas:r3');
 
   // ---- ruinas de antes de Panem: muros caídos (rocas) entre el río y el puesto
-  for (const [x, y] of [[8, 16], [9, 16], [10, 15], [20, 14], [21, 14], [24, 16], [25, 17], [18, 17]] as const)
-    b.obj(`ruina_${x}_${y}`, pz(`roca_${x * 3 + y}`, () => roca(x * 3 + y)), x, y, 1, 1, true, { dx: -2, lienzo: lamina(A('tocon'), 1, 2) });
+  const ruina = (id: string, x: number, y: number, w: number, ancho: number) =>
+    b.obj(`${id}_${x}_${y}`, pz(`roca_${x * 3 + y}`, () => roca(x * 3 + y)), x, y, w, 1, true, { dx: Math.round((w * TILE - ancho) / 2), lienzo: lamina(A(id), 1, 4) });
+  ruina('ruina_muro', 7, 16, 3, 136); ruina('ruina_muro2', 19, 14, 4, 154); ruina('ruina_columna', 25, 17, 2, 80); ruina('ruina_columna', 10, 13, 2, 80);
   b.uso(22, 15, 'ruinas');
 
   // ---- carteles de ruta
