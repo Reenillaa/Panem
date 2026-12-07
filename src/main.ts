@@ -168,8 +168,8 @@ class Juego {
   }
 
   // ---------------------------------------------------------------- mapas y actores
-  walker(look: Look, x: number, y: number, bloq?: (x: number, y: number) => boolean) {
-    return new Walker(this.pj.hoja(look), x, y, TILE, bloq ?? ((a, b) => this.bloqueado(a, b)));
+  walker(look: Look, x: number, y: number, bloq?: (x: number, y: number) => boolean, jugador = false) {
+    return new Walker(jugador ? this.pj.hojaJugador(look) : this.pj.hoja(look), x, y, TILE, bloq ?? ((a, b) => this.bloqueado(a, b)));
   }
 
   ocupadaPorActor(x: number, y: number, salvo?: Walker) {
@@ -194,7 +194,7 @@ class Juego {
     if (fundido) { this.flujo++; sonido('puerta'); await this.ui.fundido(220); }
     e.jugador.mapa = id; e.jugador.x = x; e.jugador.y = y; e.jugador.dir = dir;
     this.mapa = this.construir(id);
-    this.yo = this.walker(e.jugador.look, x, y);
+    this.yo = this.walker(e.jugador.look, x, y, undefined, true);
     this.yo.dir = dir;
     this.yo.onArrive = (tx, ty) => this.alLlegar(tx, ty);
     this.poblar();
@@ -229,7 +229,8 @@ class Juego {
 
   nuevoActor(id: string, look: Look, x: number, y: number, dir: DirKey | undefined, extra: Partial<Actor>) {
     const [fx, fy] = this.libreCerca(x, y);
-    const w: Walker = this.walker(look, fx, fy, (a, b) => esSolido(this.mapa, a, b) || this.ocupadaPorActor(a, b, w) || (this.yo.tx === a && this.yo.ty === b) || (this.yo.moving && this.yo.to.x === a && this.yo.to.y === b) || this.mapa.puertas.has(b * this.mapa.w + a));
+    const hoja = extra.npc ? this.pj.hojaNpc(extra.npc) : this.pj.hoja(look);
+    const w: Walker = new Walker(hoja, fx, fy, TILE, (a, b) => esSolido(this.mapa, a, b) || this.ocupadaPorActor(a, b, w) || (this.yo.tx === a && this.yo.ty === b) || (this.yo.moving && this.yo.to.x === a && this.yo.to.y === b) || this.mapa.puertas.has(b * this.mapa.w + a));
     w.dir = dir ?? 'down'; w.stepTime = 0.34;
     const act: Actor = { id, w, ancla: [fx, fy], espera: 1 + this.pasear.next() * 3, pasea: false, ...extra };
     this.actores.push(act);
@@ -423,7 +424,7 @@ class Juego {
       const img = tipo && arte(`d12c/bocadillo_${tipo}`);
       if (!img) continue;
       const f = a.w.feet();
-      ctx.drawImage(img, Math.round(f.x + 4), Math.round(f.y - 66 - img.height + bote));
+      ctx.drawImage(img, Math.round(f.x + 4), Math.round(f.y - a.w.anim.sheet.meta.frameH - 2 - img.height + bote));
     }
     if (!libre) return;
     const br = arte('d12c/brillo'); if (!br) return;
@@ -503,7 +504,7 @@ class Juego {
     const a = this.actores.find((x) => x.id === id || x.npc?.id === id);
     if (!a) return null;
     const f = a.w.feet();
-    const p = this.view.toCss(f.x - 4, f.y - 70, this.cam.x, this.cam.y);
+    const p = this.view.toCss(f.x - 4, f.y - a.w.anim.sheet.meta.frameH - 6, this.cam.x, this.cam.y);
     if (p.x < 0 || p.y < 30 || p.x > VIEW_W * this.view.cssScale || p.y > VIEW_H * this.view.cssScale) return null;
     return p;
   }

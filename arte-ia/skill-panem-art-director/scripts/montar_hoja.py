@@ -20,8 +20,21 @@ H = os.path.expanduser
 DIRS = ["frente", "izquierda", "derecha", "espalda"]
 
 
-def cargar(p, k):
+def limpiar_pies(im, n):
+    """Las guias traen una sombra clara bajo los pies: se borra lo claro de las ultimas n filas (botas oscuras quedan)."""
+    px = im.load()
+    for y in range(max(0, im.height - n), im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if a and (r * 299 + g * 587 + b * 114) / 1000 > 140:
+                px[x, y] = (0, 0, 0, 0)
+    return im
+
+
+def cargar(p, k, pies=0):
     im = Image.open(H(p)).convert("RGBA")
+    if pies:
+        im = limpiar_pies(im, pies)
     bb = im.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox()
     im = im.crop(bb) if bb else im
     return im.resize((im.width * k, im.height * k), Image.NEAREST) if k > 1 else im
@@ -37,12 +50,13 @@ def main():
     ap.add_argument("--ms", type=int, default=100)
     ap.add_argument("--juego", default=H("~/Panem"))
     ap.add_argument("--simular", action="store_true")
+    ap.add_argument("--limpiar-pies", type=int, default=0, help="quita pixeles claros (sombras heredadas de la guia) en las N filas de abajo")
     a = ap.parse_args()
     choques = [p for p in glob.glob(os.path.join(H(a.juego), "assets/sprites/*/*.aseprite"))
                if os.path.splitext(os.path.basename(p))[0] == a.nombre]
     if choques:
         sys.exit(f"'{a.nombre}' ya existe como {choques[0]}: elige otro nombre")
-    fr = {d: [cargar(p, a.escala) for p in getattr(a, d)] for d in DIRS}
+    fr = {d: [cargar(p, a.escala, a.limpiar_pies) for p in getattr(a, d)] for d in DIRS}
     if not fr["derecha"] and fr["izquierda"]:
         fr["derecha"] = [ImageOps.mirror(i) for i in fr["izquierda"]]
     if not fr["izquierda"] and fr["derecha"]:
