@@ -66,6 +66,10 @@ guía), `--ref-hue-map 205:12` (recolorea tonos de la guía, p. ej. tejado azul 
   coherentes entre sí. Probado: hoja de trabajadores (37 piezas) y de barriles/tinas (21).
   Pedir pocos tipos por hoja: con 6 tipos el modelo repite el más fácil (barriles).
 - Retrato/busto en vez de cuerpo entero si el lienzo es para una sola figura → usar hojas.
+- **NPC = estilo A1 (obligatorio)**: hojas txt2img de muchas figuras salen diminutas y empastadas → rechazado.
+  Receta buena: guía `A1-elegir-columna-izquierda.png --ref-crop 20,220,470,660 --ref-cutout --pad 0.04
+  --denoise 0.62 --art 96x136 --scale 1` (5 figuras, cara grande y ojos del A1), y luego split. Función `npc()`
+  en `queue_batch.py`. Protagonista: denoise 0.45. `--front` adelanta el trabajo en la cola.
 - Terreno: guía img2img con el suelo del collage sale ordenado pero el trigo parece losas; pendiente de mejorar.
 - Escala pendiente de decidir (ROADMAP): con la casa a 100 px de arte la puerta queda por debajo del A1.
 

@@ -182,6 +182,7 @@ def main():
     p.add_argument("--out", default=os.path.expanduser("~/PanemArte/generated"))
     p.add_argument("--server", default="http://127.0.0.1:8188")
     p.add_argument("--free-after", action="store_true")
+    p.add_argument("--front", action="store_true", help="pone el trabajo al principio de la cola de ComfyUI")
     args = p.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9_\-]+", args.name):
         sys.exit("--name solo admite letras, numeros, _ y -")
@@ -195,7 +196,7 @@ def main():
 
     wf, pos, gsize = build(args)
     t0 = time.time()
-    pid = json.loads(http(args.server, "/prompt", {"prompt": wf, "client_id": "panem-art-director"}))["prompt_id"]
+    pid = json.loads(http(args.server, "/prompt", {"prompt": wf, "client_id": "panem-art-director", **({"front": True} if getattr(args, "front", False) else {})}))["prompt_id"]
     print(f"prompt_id={pid} seed={args.seed} lienzo={gsize}", flush=True)
     while True:
         hist = json.loads(http(args.server, f"/history/{pid}"))
