@@ -1,9 +1,10 @@
-// Pantallas y paneles: menú, editor, tienda, diario, Cosecha, entrevista, exhibición, objeto,
+// Pantallas y paneles: menú, editor, tienda, diario, mapa general, Cosecha, entrevista, exhibición, objeto,
 // combate, resultado de la arena y resumen del capítulo. Estilo de las láminas MENU, EDITOR,
 // UI-fases-y-cosecha y UI-tienda-diario-reputacion: paneles marrón oscuro con borde dorado.
 import { UI, h, barra } from './ui';
 import { sonido, alternarSonido, sonidoActivo } from './sonido';
 import { DISTRITOS, nombreDistrito, siguienteDistrito, hayDistrito } from '../game/distritos';
+import { lugaresAtlas, destinoAtlas, TEXTO_ESTADO, ATLAS_W, ATLAS_H, LugarAtlas } from '../game/atlas';
 import { Personajes, Look } from '../personajes';
 import type { Estado, Tributo } from '../game/estado';
 import { OBJETOS, ObjetoId, PATROCINADORES, FASES, Stat } from '../game/datos';
@@ -292,6 +293,43 @@ export function diario(ui: UI, e: Estado, alCambiar: () => void): Promise<void> 
           if (ev.code === 'ArrowUp' || ev.code === 'KeyW') { sel = n ? (sel - 1 + n) % n : 0; pintar(); return true; }
           if (CONF.has(ev.code) && !ev.repeat) { usar(); return true; }
         }
+        return false;
+      },
+    };
+  });
+}
+
+// ---------------------------------------------------------------- mapa general (tecla M)
+/** Lámina ATLAS con la marca «Estás aquí» y la lista de distritos. Solo consulta: no se viaja desde aquí. */
+export function mapaGeneral(ui: UI, e: Estado, objetivo: string): Promise<void> {
+  return ui.ventana<void>((cerrar) => {
+    const ls = lugaresAtlas(e);
+    let sel = Math.max(0, ls.findIndex((l) => l.estado === 'actual'));
+    const pct = (l: LugarAtlas) => `left:${(l.x / ATLAS_W) * 100}%;top:${(l.y / ATLAS_H) * 100}%`;
+    const aqui = ls.find((l) => l.estado === 'actual');
+    const anillo = h('div', { class: 'anilloSel' });
+    const lamina = h('div', { class: 'lamina' },
+      h('img', { src: `${import.meta.env.BASE_URL}arte/ui/atlas.png`, alt: 'Mapa de Panem', draggable: 'false' }),
+      aqui ? h('div', { class: 'aqui', style: pct(aqui) }, h('span', {}, 'Estás aquí')) : null, anillo);
+    const filas = ls.map((l, i) => h('tr', { class: `e-${l.estado}`, style: 'cursor:pointer', onmouseenter: () => { sel = i; pintar(); } },
+      h('td', {}, l.nombre, h('small', {}, ` · ${l.sector}`)), h('td', { class: 'nota' }, TEXTO_ESTADO[l.estado])));
+    const lista = h('div', { class: 'listaMapa' }, h('table', { class: 'lista' }, ...filas));
+    const pintar = () => {
+      filas.forEach((f, i) => f.classList.toggle('sel', i === sel));
+      anillo.setAttribute('style', pct(ls[sel]));
+      filas[sel].scrollIntoView({ block: 'nearest' });
+    };
+    const el = h('div', { class: 'panel mapa' },
+      h('h1', {}, 'Mapa de Panem'),
+      h('div', { class: 'sub' }, aqui ? `Estás en ${aqui.n === 0 ? 'el Capitolio' : `el ${aqui.nombre}`}. ${destinoAtlas(e)}` : 'Estás en la arena: fuera de cualquier mapa.'),
+      h('div', { class: 'fila' }, lamina, lista),
+      h('div', { class: 'botones' }, h('span', { class: 'nota objetivo' }, objetivo), h('span', { class: 'nota' }, '↑ ↓ distritos · M / Esc cerrar'), h('button', { class: 'btn sec', onclick: () => cerrar() }, 'Cerrar')));
+    pintar();
+    return {
+      el, tecla: (ev) => {
+        if (ev.code === 'Escape' || ev.code === 'KeyM') { cerrar(); return true; }
+        if (ev.code === 'ArrowDown' || ev.code === 'KeyS') { sel = (sel + 1) % ls.length; sonido('mover'); pintar(); return true; }
+        if (ev.code === 'ArrowUp' || ev.code === 'KeyW') { sel = (sel - 1 + ls.length) % ls.length; sonido('mover'); pintar(); return true; }
         return false;
       },
     };

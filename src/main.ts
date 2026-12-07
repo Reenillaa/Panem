@@ -149,7 +149,7 @@ class Juego {
         { quien: 'narrador', texto: e.diario[0].texto },
         { quien: madre.id, texto: 'Ve a ver qué pasa. Y vuelve antes de que anochezca.' },
       ] });
-      this.ui.aviso('Flechas o WASD: andar · E: hablar y usar · I: diario · Esc: menú', 'info', 7000);
+      this.ui.aviso('Flechas o WASD: andar · E: hablar y usar · I: diario · M: mapa · Esc: menú', 'info', 7000);
       this.flujo--;
     }
     this.guardar();
@@ -318,6 +318,7 @@ class Juego {
     if (libre) {
       if (this.input.take('KeyE', 'Space', 'Enter', 'NumpadEnter')) this.interactuar();
       else if (this.input.take('KeyI', 'Tab')) this.secuencia(() => P.diario(this.ui, e, () => this.hud()));
+      else if (this.input.take('KeyM')) { if (this.arena) this.ui.aviso('En la arena no hay mapa: solo bosque y el cielo del Capitolio.'); else this.secuencia(() => P.mapaGeneral(this.ui, e, this.objetivo())); }
       else if (this.input.take('Escape')) this.secuencia(() => this.pausa());
     }
     // tiempo en el 12

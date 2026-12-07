@@ -30,7 +30,9 @@ generado con IA (ComfyUI). Las mecánicas, datos y arquitectura **se conservan**
 - Interacción: **hecho** el aviso «E · acción» (hablar, usos, entrar/salir) y el brillo en lo que se recoge o
   necesita la historia (rama `juego/interaccion-e-integracion`; falta verlo en el navegador). Falta una flecha
   generada para las salidas del borde del mapa.
-- Mapa general (tecla M) con ATLAS: no existe todavía. El mundo debe ser **un mapa regional conectado** estilo DS.
+- Mapa general (tecla M) con ATLAS: **hecho** (rama `juego/mapa-general`; falta verlo en el navegador). Lámina
+  `public/arte/ui/atlas.png`, marca «Estás aquí» y lista de distritos con su estado (`src/game/atlas.ts`); solo
+  consulta, sin viaje rápido; en la arena no se abre. El mundo jugable sigue sin ser **un mapa regional conectado** estilo DS.
 - Trabajo del carbón: sin animación real.
 
 ## Hay que rehacer (arte)
