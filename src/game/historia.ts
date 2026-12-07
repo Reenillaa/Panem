@@ -674,6 +674,17 @@ export function usar(e: Estado, uso: string): Resultado {
       e.flags[k] = true; dar(e, 'hierbas'); narr(`Recoges un manojo de hierbas (${e.inventario.hierbas}).`, 'C');
       break;
     }
+    case 'cartel_ruta':
+      narr(arg === 'rio'
+        ? 'Cartel oxidado: «RÍO SIN NOMBRE · PROHIBIDO PESCAR · Orden del Capitolio». Alguien ha rascado «sin nombre» y ha escrito «de los que se fueron».'
+        : 'Cartel caído: «RUTA 12 · ZONA RESTRINGIDA · Distrito 11 a 40 km». Debajo, a navaja: «no te pares en el puente».');
+      break;
+    case 'puesto_control':
+      narr('La barrera está bajada y el candado es nuevo. Desde la caseta llega una radio y huele a café de verdad. Por aquí no se pasa sin un pase del Capitolio… todavía.');
+      break;
+    case 'ruinas':
+      narr('Muros de hormigón comidos por el musgo. Entre los escombros, una placa con letras de antes de Panem que ya nadie sabe leer del todo: «…ESCUELA…».', 'C');
+      break;
     case 'trampa': {
       const puesta = e.flags.trampa_puesta as number | undefined;
       if (puesta !== undefined) {

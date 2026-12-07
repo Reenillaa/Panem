@@ -22,6 +22,9 @@ export interface ObjMapa {
 }
 
 export interface Destino { mapa: string; x: number; y: number; dir: DirKey; }
+/** Salida andando por un borde del mapa (como las rutas de Pokémon): las casillas [desde, hasta] del borde
+ *  llevan al mapa `mapa`, a la fila/columna `entrada`, desplazadas `desp` a lo largo del borde. */
+export interface Borde { mapa: string; desde: number; hasta: number; desp: number; entrada: number; }
 
 export interface MapaDef {
   id: string; nombre: string; w: number; h: number;
@@ -30,6 +33,7 @@ export interface MapaDef {
   solido: Uint8Array;
   objetos: ObjMapa[];
   puertas: Map<number, Destino>;
+  bordes: Partial<Record<DirKey, Borde>>;
   usos: Map<number, string>;
   puntos: Record<string, [number, number, DirKey?]>;
   zonasZoom: { x: number; y: number; w: number; h: number; z: number }[];
@@ -54,7 +58,7 @@ export class Constructor {
   constructor(id: string, nombre: string, w: number, h: number, exterior: boolean, sueloBase: Suelo) {
     this.d = {
       id, nombre, w, h, exterior, suelo: new Array(w * h).fill(sueloBase), solido: new Uint8Array(w * h), objetos: [],
-      puertas: new Map(), usos: new Map(), puntos: {}, zonasZoom: [], oscuro: 0, mostrador: new Set(),
+      puertas: new Map(), bordes: {}, usos: new Map(), puntos: {}, zonasZoom: [], oscuro: 0, mostrador: new Set(),
     };
   }
   i(x: number, y: number) { return y * this.d.w + x; }
@@ -72,8 +76,19 @@ export class Constructor {
     return this;
   }
   puerta(x: number, y: number, a: Destino) { this.d.puertas.set(this.i(x, y), a); this.bloquear(x, y, 1, 1, 0); return this; }
+  borde(dir: DirKey, b: Borde) { this.d.bordes[dir] = b; return this; }
   uso(x: number, y: number, id: string) { this.d.usos.set(this.i(x, y), id); return this; }
   punto(nombre: string, x: number, y: number, dir?: DirKey) { this.d.puntos[nombre] = [x, y, dir]; return this; }
 }
 
 export const esSolido = (m: MapaDef, x: number, y: number) => x < 0 || y < 0 || x >= m.w || y >= m.h || !!m.solido[y * m.w + x];
+
+/** Si andar desde (x, y) hacia `dir` sale del mapa por un borde con salida, a dónde lleva. */
+export function salidaPorBorde(m: Pick<MapaDef, 'w' | 'h' | 'bordes'>, x: number, y: number, dir: DirKey): Destino | null {
+  const b = m.bordes[dir]; if (!b) return null;
+  const fuera = dir === 'up' ? y === 0 : dir === 'down' ? y === m.h - 1 : dir === 'left' ? x === 0 : x === m.w - 1;
+  if (!fuera) return null;
+  const a = dir === 'up' || dir === 'down' ? x : y;
+  if (a < b.desde || a > b.hasta) return null;
+  return dir === 'up' || dir === 'down' ? { mapa: b.mapa, x: a + b.desp, y: b.entrada, dir } : { mapa: b.mapa, x: b.entrada, y: a + b.desp, dir };
+}

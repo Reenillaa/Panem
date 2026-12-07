@@ -10,6 +10,7 @@ import {
 } from '../art/plaza';
 import { Raster } from '../art/raster';
 import { visible } from '../game/historia';
+import { RUTA12_ENTRADA_X, RUTA12_H } from './rutas';
 import { arte, metaArte, repetida } from '../engine/arte';
 
 // ---------------------------------------------------------------- arte de la lámina D12-collage (fila 1)
@@ -104,7 +105,8 @@ export function construirD12(e: Estado): MapaDef {
   const b = new Constructor('d12', 'Distrito 12', D12_W, D12_H, true, 'grava');
   // ---- suelos: adoquín gris en la Veta y la plaza, losas claras en el centro de la plaza,
   //      carbón junto a la mina, hierba y Pradera al norte, sotobosque oscuro bajo los árboles
-  b.suelo(0, 0, D12_W, 6, 'bosque');
+  b.suelo(0, 0, D12_W, 6, 'bosque').suelo(43, 0, 3, 7, 'tierra');
+  b.borde('up', { mapa: 'ruta12', desde: 43, hasta: 45, desp: RUTA12_ENTRADA_X - 44, entrada: RUTA12_H - 1 });
   b.suelo(0, 6, D12_W, 4, 'pradera').suelo(0, 9, D12_W, 2, 'hierba');
   b.suelo(5, 11, 31, 33, 'adoquin');
   b.suelo(36, 11, 24, 24, 'adoquin').suelo(41, 18, 14, 8, 'losa');
@@ -113,8 +115,10 @@ export function construirD12(e: Estado): MapaDef {
   // ---- bosque: tres hileras de árboles al tresbolillo, las de atrás más oscuras
   const arbolArte = (k: number, x: number, y: number, solido = true) =>
     b.obj(`arbol${k}_${x}_${y}`, pz(`arbol_${k}`, () => arbol(40 + k, k % 2 ? 'oscuro' : 'olivo')), x, y, 1, 1, solido, { dx: -40, lienzo: lamina(A(`arbol${k}`), 1, 6) });
-  for (let x = -1; x < D12_W + 1; x += 2) arbolArte(4 + ((x * 7) & 1), x, 1);
-  for (let x = 0; x < D12_W + 1; x += 2) arbolArte([5, 4, 0, 1, 2][(x * 3) % 5] ?? 4, x, 3);
+  // la senda del tramo roto (x = 43..45) atraviesa el bosque hasta el borde norte: lleva a la Ruta 12
+  const senda = (x: number) => x >= 43 && x <= 45;
+  for (let x = -1; x < D12_W + 1; x += 2) if (!senda(x)) arbolArte(4 + ((x * 7) & 1), x, 1);
+  for (let x = 0; x < D12_W + 1; x += 2) if (!senda(x)) arbolArte([5, 4, 0, 1, 2][(x * 3) % 5] ?? 4, x, 3);
   for (let x = 1; x < D12_W; x += 3) if (x !== 43 && x !== 46) arbolArte([0, 1, 2, 3][(x * 5) % 4] ?? 0, x, 5);
   // ---- valla de la Pradera (el tramo roto de x=44 deja pasar al bosque)
   for (let x = 0; x < D12_W; x++) {
@@ -212,5 +216,6 @@ export function construirD12(e: Estado): MapaDef {
   for (let x = 0; x < D12_W; x++) { b.bloquear(x, 0); b.bloquear(x, D12_H - 1); }
   for (let y = 0; y < D12_H; y++) { b.bloquear(0, y); b.bloquear(D12_W - 1, y); }
   b.bloquear(55, D12_H - 1, 1, 1, v.verjaAbierta ? 0 : 1);
+  b.bloquear(43, 0, 3, 3, 0);   // la senda hacia la Ruta 12 queda libre hasta el borde
   return b.d;
 }

@@ -21,7 +21,8 @@ import { sonido } from './ui/sonido';
 import * as P from './ui/pantallas';
 import * as MJ from './ui/minijuegos';
 import type { MapaDef } from './world/mapa';
-import { esSolido } from './world/mapa';
+import { esSolido, salidaPorBorde } from './world/mapa';
+import { construirRuta12 } from './world/rutas';
 import { construirD12 } from './world/d12';
 import { construirInterior } from './world/interiores';
 import { construirArena, piezaSuministro } from './world/arenaMapa';
@@ -185,6 +186,7 @@ class Juego {
     const e = this.e!;
     if (id === 'd12') return construirD12(e);
     if (id === 'arena') return construirArena(this.arena!.a);
+    if (id === 'ruta12') return construirRuta12();
     const md = construirMapaDistrito(id, e); if (md) return md;
     return construirInterior(id, e) ?? construirD12(e);
   }
@@ -297,7 +299,12 @@ class Juego {
   actualizar(dt: number) {
     const e = this.e;
     const libre = this.libre;
-    this.yo.update(dt, libre ? this.input.dir() : null);
+    const quiere = libre ? this.input.dir() : null;
+    if (quiere && !this.yo.moving) {   // salir andando por el borde del mapa hacia el mapa vecino
+      const sal = salidaPorBorde(this.mapa, this.yo.tx, this.yo.ty, quiere);
+      if (sal) { this.secuencia(() => this.irA(sal.mapa, sal.x, sal.y, sal.dir)); return; }
+    }
+    this.yo.update(dt, quiere);
     // actores
     for (const a of this.actores) {
       if (this.arena) { this.moverTributo(a, dt); continue; }

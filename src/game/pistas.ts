@@ -15,6 +15,7 @@ const VERBOS: Record<string, string> = {
   girasoles: 'Mirar los girasoles', sacos_reparto: 'Recoger el reparto', naranjo_enfermo: 'Examinar el árbol',
   vaca_enferma: 'Examinar la vaca', trigo_segado: 'Examinar el trigo', trigo_roya: 'Examinar el trigo',
   trigo_quemado: 'Examinar el trigo',
+  cartel_ruta: 'Leer el cartel', puesto_control: 'Mirar la barrera', ruinas: 'Examinar las ruinas',
 };
 
 const PRUEBAS: Record<string, string> = {
