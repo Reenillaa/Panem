@@ -44,7 +44,7 @@ function texturizar(c: HTMLCanvasElement, m: MapaDef) {
 export interface Dibujable { baseY: number; draw(ctx: CanvasRenderingContext2D): void; }
 
 const sueloCache = new Map<string, HTMLCanvasElement>();
-const objCache = new Map<string, { c: HTMLCanvasElement; oy: number }>();
+const objCache = new Map<string, { c: HTMLCanvasElement; oy: number; propia?: boolean }>();
 let humoFrames: HTMLCanvasElement[] | null = null;
 
 function lienzoSuelo(m: MapaDef) {
@@ -136,7 +136,7 @@ function lienzoObj(o: ObjMapa, mapa: string) {
   let v = objCache.get(k);
   if (!v) {
     const l = o.lienzo?.(); if (l) v = l; else { const p = o.pieza(); v = { c: rasterToCanvas(p.r), oy: p.oy }; }
-    v = { ...v, c: contornoColor(v.c) };
+    v = { ...v, c: contornoColor(v.c), propia: sombraPropia(v.c) };
     objCache.set(k, v);
   }
   return v;
@@ -146,6 +146,15 @@ function lienzoObj(o: ObjMapa, mapa: string) {
 // Integración con el terreno: contorno de color (no negro), sombra proyectada y matas en el pie.
 // -------------------------------------------------------------------------------------------------
 /** El contorno negro exterior pasa a ser el tono oscuro de lo que rodea (como en las láminas). */
+/** ¿La pieza trae su propia sombra al pie (píxeles semitransparentes abajo)? Entonces no se proyecta otra. */
+function sombraPropia(c: HTMLCanvasElement) {
+  const w = c.width, h = c.height; if (w < 3 || h < 3) return false;
+  const filas = Math.min(h, 14), d = c.getContext('2d')!.getImageData(0, h - filas, w, filas).data;
+  let n = 0;
+  for (let q = 3; q < d.length; q += 4) if (d[q] > 30 && d[q] < 200) n++;
+  return n > w / 2;
+}
+
 function contornoColor(src: HTMLCanvasElement): HTMLCanvasElement {
   const w = src.width, h = src.height;
   if (!w || !h) return src;
@@ -257,13 +266,13 @@ export function dibujablesMapa(m: MapaDef, t: number, vis: { x: number; y: numbe
   const suelo: Dibujable[] = [], mundo: Dibujable[] = [], techo: Dibujable[] = [], luces: Luz[] = [];
   if (!humoFrames) humoFrames = Array.from({ length: 24 }, (_, i) => rasterToCanvas(humo(i / 24 / 0.35, 1)));
   for (const o of m.objetos) {
-    const { c, oy } = lienzoObj(o, m.id);
+    const { c, oy, propia } = lienzoObj(o, m.id);
     const px = o.x * TILE + (o.dx ?? 0), py = o.y * TILE + oy;
     if (px > vis.x + vis.w || py > vis.y + vis.h || px + c.width < vis.x || py + c.height < vis.y) continue;
     if (o.luces) for (const [lx, ly, r] of o.luces) luces.push({ x: px + lx, y: py + ly, r });
     const base = o.base === 'suelo' ? -1 : o.base === 'techo' ? 1e9 : ((typeof o.base === 'number' ? o.base : o.y + o.h - 1) + 1) * TILE - 1;
     // sombra proyectada en el suelo (debajo de personajes y objetos) y matas de hierba en el pie
-    if (o.base !== 'suelo' && o.base !== 'techo' && c.width > 2 && !o.sinSombra && (m.exterior || o.y > 1)) {
+    if (o.base !== 'suelo' && o.base !== 'techo' && c.width > 2 && !o.sinSombra && !propia && (m.exterior || o.y > 1)) {
       const s = sombraDe(c), fuerza = m.exterior ? 0.3 : 0.18;
       suelo.push({ baseY: -1, draw: (ctx) => { ctx.globalAlpha = fuerza; ctx.drawImage(s.c, px + s.dx, py + s.dy); ctx.globalAlpha = 1; } });
     }

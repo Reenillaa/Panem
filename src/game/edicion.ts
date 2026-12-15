@@ -1,5 +1,6 @@
 // Edición: Cosecha (sorteo guardado), preparación con huecos limitados, entrevista,
 // exhibición con patrocinadores y elección de objeto personal. Sin DOM.
+import D12 from './d12.json';
 import { derive, Rng } from '../core/rng';
 import { DISTRITOS_RIVALES, DISTRITOS_EXTRA, NOMBRES, PATROCINADORES, OBJETOS_PERSONALES, ObjetoId, Stat } from './datos';
 import { PELO, PIEL, TELA } from './aspecto';
@@ -192,7 +193,7 @@ export function victoria(e: Estado) {
   const dist = e.distrito ?? 12;
   const tipo = derive(e.semilla, dist === 12 ? 'obstaculo' : `obstaculo:${dist}`).pick(['salvoconducto', 'aguja', 'guardia'] as const);
   e.obstaculo = { tipo, resuelto: false };
-  if (dist === 12) { e.jugador.mapa = 'd12'; e.jugador.x = 50; e.jugador.y = 40; e.jugador.dir = 'up'; }
+  if (dist === 12) { e.jugador.mapa = 'd12'; e.jugador.x = D12.puntos.anden[0] as number; e.jugador.y = D12.puntos.anden[1] as number; e.jugador.dir = 'up'; }
   else { const D = DISTRITOS[dist]; e.jugador.mapa = D.mapa; [e.jugador.x, e.jugador.y, e.jugador.dir] = D.entrada; }
   e.monedas += 10;
   e.necesidades = { salud: 100, hambre: 80, sed: 80, energia: 80 };

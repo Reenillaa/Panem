@@ -409,3 +409,143 @@ def cerrar(msg=''):
     """Escribe el manifiesto de la carpeta actual."""
     with open(f'{OUT}/manifiesto.json', 'w') as fh: json.dump(man, fh, indent=1, sort_keys=True)
     if msg: print(msg, len(man))
+
+
+# =================================================================================================
+# VEGETACIÓN EN RACIMOS (DETALLE-04-mapa / D12-collage): la copa son racimos de hojas abombados con
+# borde dentado; luz cálida arriba-izquierda, sombra fría abajo y entre racimos, contorno del tono más
+# oscuro (no negro), tronco con raíces y sombra propia pegada al pie (sin la sombra proyectada del motor).
+# =================================================================================================
+HOJA_V = [(18, 34, 36), (26, 54, 42), (38, 80, 46), (60, 108, 48), (96, 140, 52), (140, 170, 60), (190, 204, 92)]
+HOJA_O = [(46, 30, 26), (86, 54, 28), (134, 88, 30), (178, 124, 36), (212, 162, 50), (236, 196, 84), (250, 228, 140)]
+HOJA_OSC = [(14, 26, 30), (20, 42, 36), (30, 62, 40), (46, 86, 44), (74, 114, 48), (110, 142, 56), (150, 170, 80)]
+CORTEZA = [(36, 24, 22), (62, 42, 32), (88, 60, 42), (114, 80, 54), (140, 102, 68), (168, 128, 88)]
+SOMBRA_SUELO = (24, 18, 40)
+
+
+def _racimos(lz, cx, cy, rx, ry, n, rmin, rmax, ramp, g, x0=0, y0=0, dientes=True):
+    """Pinta una masa de racimos (copa o arbusto) sobre lz. Devuelve la máscara."""
+    H, W = lz.h, lz.w
+    yy, xx = np.mgrid[0:H, 0:W].astype(float)
+    alt = np.zeros((H, W)); cid = np.full((H, W), -1)
+    cl = []
+    for i in range(n):
+        a = g.uniform(0, 2 * math.pi); d = g.uniform(0, 1) ** 0.55
+        r = g.uniform(rmin, rmax)
+        bx = cx + math.cos(a) * d * max(1, rx - r * 0.6); by = cy + math.sin(a) * d * max(1, ry - r * 0.6)
+        cl.append((bx, by, r))
+    cl.append((cx, cy - ry * 0.25, rmax))
+    for i, (bx, by, r) in enumerate(cl):
+        d2 = (xx - bx) ** 2 + ((yy - by) * 1.08) ** 2
+        h = np.sqrt(np.clip(r * r - d2, 0, None)) + (cy - by) * 0.12 + r * 0.25
+        m = (d2 < r * r) & (h > alt)
+        alt[m] = h[m]; cid[m] = i
+    mask = alt > 0
+    if dientes:                                                    # borde dentado: muescas y puntas de hoja
+        ruido = g.random((H, W))
+        borde = mask & ~(np.roll(mask, 1, 0) & np.roll(mask, -1, 0) & np.roll(mask, 1, 1) & np.roll(mask, -1, 1))
+        mask &= ~(borde & (ruido < 0.35))
+        fuera = ~mask & (np.roll(mask, 1, 0) | np.roll(mask, -1, 1) | np.roll(mask, 1, 1))
+        tips = fuera & (ruido > 0.86) & (yy < cy + ry * 0.4)
+        mask |= tips; alt[tips] = 1.0
+    # luz: cúpula general (macro) + abombado de cada racimo (micro); grietas oscuras entre racimos
+    gy, gx = np.gradient(alt)
+    micro = (-gx * 0.7 - gy * 0.9) / (1 + np.hypot(gx, gy))
+    dx_, dy_ = (xx - cx) / max(rx, 1), (yy - cy) / max(ry, 1)
+    macro = -(dx_ * 0.55 + dy_ * 0.85) * 0.5 + (1 - np.clip(dx_ ** 2 + dy_ ** 2, 0, 1)) * 0.25
+    grieta = np.zeros_like(alt)
+    for s_ in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        grieta += (np.roll(cid, s_[0], 0) != cid) if s_[1] == 0 else (np.roll(cid, s_[1], 1) != cid)
+    t = 0.42 + macro * 0.9 + micro * 0.35 - ((grieta > 0) & (gy > -0.2)) * 0.2
+    ruido2 = g.random((H, W))
+    t += (ruido2 - 0.5) * 0.12
+    k = np.clip(np.round(t * (len(ramp) - 2)) + 1, 1, len(ramp) - 1).astype(int)
+    for y in range(H):
+        for x in range(W):
+            if mask[y, x]: lz.a[y, x] = (*ramp[k[y, x]], 255)
+    # hojitas: uves claras en la luz y huecos oscuros en la sombra
+    n_ = len(ramp)
+    for _ in range(int(mask.sum() / 6)):
+        x, y = int(g.integers(1, W - 2)), int(g.integers(1, H - 1))
+        if not mask[y, x]: continue
+        kk = k[y, x]
+        if kk >= n_ - 3:
+            c = ramp[min(n_ - 1, kk + 1)]
+            lz.p(x, y, c); lz.p(x + 1, y + 1, c); lz.p(x + 2, y, c)
+            if mask[y + 1, x + 1]: lz.p(x + 1, y + 2, ramp[kk - 1])
+        elif kk <= n_ - 4:
+            lz.p(x, y, ramp[max(1, kk - 1)]); lz.p(x + 1, y, ramp[max(1, kk - 1)])
+            if kk >= 2: lz.p(x, y - 1, ramp[kk + 1])
+    return mask
+
+
+def contorno_color(lz, c):
+    m = lz.a[:, :, 3] == 255
+    b = np.zeros_like(m)
+    b[1:, :] |= m[:-1, :]; b[:-1, :] |= m[1:, :]; b[:, 1:] |= m[:, :-1]; b[:, :-1] |= m[:, 1:]
+    b &= ~m
+    lz.a[b] = (*c, 255)
+
+
+def sombra_pie(lz, cx, cy, rx, ry, alfa=110):
+    """Sombra al pie (elipse con borde tramado), debajo de lo ya pintado."""
+    for y in range(int(cy - ry) - 1, int(cy + ry) + 2):
+        for x in range(int(cx - rx) - 1, int(cx + rx) + 2):
+            if not (0 <= x < lz.w and 0 <= y < lz.h) or lz.a[y, x, 3]: continue
+            d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+            if d <= 1 and (d < 0.6 or (x + y) % 2 == 0): lz.a[y, x] = (*SOMBRA_SUELO, alfa if d < 0.6 else alfa - 30)
+
+
+def arbol2(semilla, ramp=HOJA_V, alto=80, ancho=62, tronco=10, ramas=True):
+    """Árbol de racimos. El pie del tronco queda 5 px por encima del borde de abajo (sombra)."""
+    g = np.random.default_rng(semilla); lz = L(ancho, alto)
+    cx = ancho / 2; base = alto - 5
+    copa_alto = alto - tronco - 14
+    # tronco con raíces abiertas y corteza
+    y_top = int(copa_alto * 0.55)
+    for y in range(y_top, base + 1):
+        tt = (y - y_top) / max(1, base - y_top)
+        tw = 5.5 + tt * 3.5
+        abre = max(0, y - (base - 5)) * 1.4
+        x0_, x1_ = cx - tw / 2 - abre, cx + tw / 2 + abre
+        for x in range(int(x0_), int(math.ceil(x1_))):
+            u = (x + 0.5 - x0_) / (x1_ - x0_)
+            kk = 4 if u < 0.2 else 3 if u < 0.45 else 2 if u < 0.78 else 1
+            if (x * 7 + (y // 3) * 5) % 9 == 0 and 0.2 < u < 0.85: kk = max(1, kk - 1)   # vetas de corteza
+            lz.p(x, y, CORTEZA[kk])
+    for (dx, dy) in [(-6, 0), (-7, 1), (6, 0), (7, 1), (-2, 1), (3, 1)]: lz.p(cx + dx, base + dy - 1, CORTEZA[2])
+    if ramas:
+        linea(lz, cx - 1, copa_alto * 0.75, cx - 10, copa_alto * 0.45, CORTEZA[2], 2)
+        linea(lz, cx + 1, copa_alto * 0.7, cx + 11, copa_alto * 0.4, CORTEZA[1], 2)
+    capa = L(ancho, alto)
+    _racimos(capa, cx, copa_alto / 2 + 2, ancho / 2 - 4, copa_alto / 2, 46, 4, 7.5, ramp, g)
+    # huecos: se ven las ramas por algún hueco de la copa baja
+    for _ in range(5):
+        x, y = int(g.uniform(cx - 12, cx + 12)), int(g.uniform(copa_alto * 0.55, copa_alto * 0.85))
+        for dy in range(3):
+            for dx in range(3):
+                if capa.a[y + dy, x + dx, 3] and g.random() < 0.7: capa.a[y + dy, x + dx] = (*ramp[1], 255)
+    for y in range(alto):
+        for x in range(ancho):
+            if capa.a[y, x, 3]: lz.a[y, x] = capa.a[y, x]
+    # la copa sombrea el tronco
+    for y in range(int(copa_alto * 0.6), int(copa_alto + 5)):
+        for x in range(int(cx - 6), int(cx + 6)):
+            if lz.a[y, x, 3] and tuple(lz.a[y, x, :3]) in [tuple(c) for c in CORTEZA]: lz.a[y, x, :3] = (lz.a[y, x, :3] * 0.62).astype(np.uint8)
+    contorno_color(lz, tuple(int(v * 0.75) for v in ramp[0]))
+    sombra_pie(lz, cx + 3, base + 1, ancho / 2 - 8, 4.5)
+    return lz
+
+
+def arbusto2(semilla, ramp=HOJA_V, ancho=30, alto=24, flores=None):
+    g = np.random.default_rng(semilla); lz = L(ancho, alto)
+    _racimos(lz, ancho / 2, alto / 2 + 1, ancho / 2 - 3, alto / 2 - 4, 14, 3, 5, ramp, g)
+    if flores:
+        for _ in range(ancho // 2):
+            x, y = int(g.integers(3, ancho - 3)), int(g.integers(2, alto - 6))
+            if lz.a[y, x, 3] == 255:
+                f = flores[int(g.integers(len(flores)))]
+                lz.p(x, y, f); lz.p(x + 1, y, osc(f, 0.8)); lz.p(x, y - 1, tuple(min(255, int(v * 1.1)) for v in f))
+    contorno_color(lz, tuple(int(v * 0.75) for v in ramp[0]))
+    sombra_pie(lz, ancho / 2 + 2, alto - 3, ancho / 2 - 3, 2.5)
+    return lz

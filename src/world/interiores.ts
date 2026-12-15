@@ -8,7 +8,7 @@ import {
   escritorio, planta, puntal, escombros, lamparaMina, sacos, diana, maniqui,
 } from '../art/interiores';
 import type { Estado } from '../game/estado';
-import { frenteCasa } from './d12';
+import { punto12 } from './d12';
 import { lienzoArte, metaArte } from '../engine/arte';
 
 /** Arte de la lámina para un mueble (mismo tamaño y desplazamiento que su versión procedural). */
@@ -35,8 +35,8 @@ function sala(id: string, nombre: string, w: number, h: number, pared: 'madera' 
 export function construirInterior(id: string, e: Estado): MapaDef | null {
   switch (id) {
     case 'casa': {
-      const [fx, fy] = frenteCasa(0);
-      const b = sala('casa', 'Tu casa', 10, 8, 'madera', 'madera', { x: 4, a: { mapa: 'd12', x: fx - 1, y: fy } }, [6]);
+      const [fx, fy] = punto12('casa_frente');
+      const b = sala('casa', 'Tu casa', 10, 8, 'madera', 'madera', { x: 4, a: { mapa: 'd12', x: fx, y: fy } }, [6]);
       b.obj('cama', pz('cama', cama), 1, 2, 1, 2, true, A('cama', -12)); b.uso(1, 3, 'cama').uso(1, 2, 'cama');
       b.obj('literas', pz('literas', literas), 2, 2, 1, 2, true, { dx: 2, ...A('literas', -80) });
       b.obj('estufa', pz('estufa', () => estufa(true)), 8, 2, 1, 1, true, A('estufa', -56));
@@ -49,7 +49,7 @@ export function construirInterior(id: string, e: Estado): MapaDef | null {
       return b.d;
     }
     case 'panaderia_in': {
-      const b = sala('panaderia_in', 'Panadería', 10, 8, 'piedra', 'madera', { x: 4, a: { mapa: 'd12', x: 38, y: 30 } }, [1]);
+      const b = sala('panaderia_in', 'Panadería', 10, 8, 'piedra', 'madera', { x: 4, a: { mapa: 'd12', x: punto12('panaderia_frente')[0], y: punto12('panaderia_frente')[1] } }, [1]);
       b.obj('horno', pz('horno', horno), 7, 2, 2, 1, true, { dx: 0, ...A('horno', -60) });
       b.obj('estanteria_pan', pz('est_pan', () => estanteria(2, 'pan')), 3, 1, 2, 1, false, { base: 1.9, ...A('estanteria_pan2', -56) });
       b.obj('mostrador', pz('most_pan', () => mostrador(5, true)), 1, 3, 5, 1, true, A('mostrador5', -16));
@@ -60,7 +60,7 @@ export function construirInterior(id: string, e: Estado): MapaDef | null {
       return b.d;
     }
     case 'clinica_in': {
-      const b = sala('clinica_in', 'Clínica', 9, 8, 'revoque', 'losa', { x: 4, a: { mapa: 'd12', x: 56, y: 30 } }, [6]);
+      const b = sala('clinica_in', 'Clínica', 9, 8, 'revoque', 'losa', { x: 4, a: { mapa: 'd12', x: punto12('clinica_frente')[0], y: punto12('clinica_frente')[1] } }, [6]);
       b.obj('tarros', pz('est_tarros', () => estanteria(2, 'tarros')), 1, 1, 2, 1, false, { base: 1.9, ...A('estanteria_tarros2', -56) });
       b.obj('mostrador', pz('most_cli', () => mostrador(3)), 1, 3, 3, 1, true, A('mostrador3', -16));
       for (let x = 1; x < 4; x++) b.d.mostrador.add(b.i(x, 3));
@@ -72,7 +72,7 @@ export function construirInterior(id: string, e: Estado): MapaDef | null {
       return b.d;
     }
     case 'hob_in': {
-      const b = sala('hob_in', 'El Hob', 12, 9, 'madera', 'madera', { x: 6, a: { mapa: 'd12', x: 9, y: 43 } });
+      const b = sala('hob_in', 'El Hob', 12, 9, 'madera', 'madera', { x: 6, a: { mapa: 'd12', x: punto12('hob_frente')[0], y: punto12('hob_frente')[1] } });
       b.obj('cortina', pz('cortina3', () => cortina(3)), 1, 1, 3, 1, false, { base: 1.5, ...A('cortina3', -40) });
       b.obj('mostrador', pz('most_hob', () => mostrador(4)), 2, 3, 4, 1, true, A('mostrador4', -16));
       for (let x = 2; x < 6; x++) b.d.mostrador.add(b.i(x, 3));
@@ -88,7 +88,7 @@ export function construirInterior(id: string, e: Estado): MapaDef | null {
       return b.d;
     }
     case 'justicia_in': {
-      const b = sala('justicia_in', 'Edificio de Justicia', 12, 9, 'piedra', 'losa', { x: 6, a: { mapa: 'd12', x: 47, y: 18 } }, [2, 9]);
+      const b = sala('justicia_in', 'Edificio de Justicia', 12, 9, 'piedra', 'losa', { x: 6, a: { mapa: 'd12', x: punto12('justicia_frente')[0], y: punto12('justicia_frente')[1] } }, [2, 9]);
       b.obj('estandarte', pz('estandarte', estandarte), 5, 1, 2, 1, false, { base: 1.6, dx: 8, ...A('estandarte', -56) });
       b.obj('escritorio', pz('escritorio', escritorio), 4, 3, 3, 1, true, { dx: 0, ...A('escritorio', -20) });
       for (let x = 4; x < 7; x++) b.d.mostrador.add(b.i(x, 3));
@@ -101,7 +101,7 @@ export function construirInterior(id: string, e: Estado): MapaDef | null {
       return b.d;
     }
     case 'galeria': {
-      const b = sala('galeria', 'Galería tres', 16, 7, 'mina', 'roca', { x: 2, a: { mapa: 'd12', x: 2, y: 11 } });
+      const b = sala('galeria', 'Galería tres', 16, 7, 'mina', 'roca', { x: 2, a: { mapa: 'd12', x: punto12('mina_frente')[0], y: punto12('mina_frente')[1] } });
       for (const x of [1, 5, 9, 13]) b.obj(`puntal_${x}`, pz('puntal', puntal), x, 1, 3, 1, false, { base: 1.5 });
       for (const x of [3, 11]) b.obj(`lampara_${x}`, pz('lampara', lamparaMina), x, 2, 1, 1, false, { base: 1.8, dx: 12 });
       const c = e.conflicto;

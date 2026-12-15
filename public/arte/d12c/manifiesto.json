@@ -178,7 +178,7 @@
  },
  "casa1": {
   "casillas": 5,
-  "chimenea": null,
+  "chimenea": 1,
   "h": 200,
   "luces": [
    [
@@ -187,22 +187,27 @@
     44
    ]
   ],
-  "puerta": 3,
+  "puerta": 2,
   "w": 200
  },
  "casa10": {
-  "casillas": 5,
+  "casillas": 4,
   "chimenea": null,
   "h": 200,
   "luces": [
    [
     20,
+    129,
+    44
+   ],
+   [
+    140,
     129,
     44
    ]
   ],
   "puerta": 1,
-  "w": 200
+  "w": 160
  },
  "casa11": {
   "casillas": 6,
@@ -249,7 +254,7 @@
  },
  "casa13": {
   "casillas": 5,
-  "chimenea": 1,
+  "chimenea": null,
   "h": 200,
   "luces": [
    [
@@ -282,7 +287,7 @@
  },
  "casa2": {
   "casillas": 6,
-  "chimenea": 1,
+  "chimenea": null,
   "h": 200,
   "luces": [
    [
@@ -296,7 +301,7 @@
     44
    ]
   ],
-  "puerta": 4,
+  "puerta": 3,
   "w": 240
  },
  "casa3": {
@@ -325,7 +330,7 @@
  },
  "casa4": {
   "casillas": 5,
-  "chimenea": 3,
+  "chimenea": null,
   "h": 200,
   "luces": [
    [
@@ -334,7 +339,7 @@
     44
    ]
   ],
-  "puerta": 1,
+  "puerta": 2,
   "w": 200
  },
  "casa5": {
@@ -343,7 +348,7 @@
   "h": 200,
   "luces": [
    [
-    60,
+    100,
     129,
     44
    ],
@@ -353,12 +358,12 @@
     44
    ]
   ],
-  "puerta": 2,
+  "puerta": 1,
   "w": 160
  },
  "casa6": {
   "casillas": 5,
-  "chimenea": 1,
+  "chimenea": null,
   "h": 200,
   "luces": [
    [
@@ -400,10 +405,15 @@
   "w": 160
  },
  "casa8": {
-  "casillas": 5,
+  "casillas": 4,
   "chimenea": null,
   "h": 200,
   "luces": [
+   [
+    100,
+    129,
+    44
+   ],
    [
     140,
     129,
@@ -411,11 +421,11 @@
    ]
   ],
   "puerta": 1,
-  "w": 200
+  "w": 160
  },
  "casa9": {
   "casillas": 4,
-  "chimenea": 2,
+  "chimenea": null,
   "h": 200,
   "luces": [
    [
@@ -424,17 +434,17 @@
     44
    ],
    [
-    100,
+    60,
     129,
     44
    ],
    [
-    98,
+    138,
     120,
     68
    ]
   ],
-  "puerta": 1,
+  "puerta": 2,
   "w": 160
  },
  "caseta": {

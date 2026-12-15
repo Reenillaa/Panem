@@ -22,7 +22,7 @@ import * as P from './ui/pantallas';
 import * as MJ from './ui/minijuegos';
 import type { MapaDef } from './world/mapa';
 import { esSolido } from './world/mapa';
-import { construirD12 } from './world/d12';
+import { construirD12, punto12 } from './world/d12';
 import { construirInterior } from './world/interiores';
 import { construirArena, piezaSuministro } from './world/arenaMapa';
 import { dibujablesMapa, dibujarSuelo, dibujarLuz, dibujarHalos, Dibujable } from './world/render';
@@ -80,7 +80,7 @@ class Juego {
 
   // ---------------------------------------------------------------- arranque
   async iniciar() {
-    [this.pj] = await Promise.all([Personajes.cargar(), cargarArte('d12c'), cargarArte('ui'), cargarArte('arena'), cargarArte('d11'), cargarArte('d10'), cargarArte('d9')]);
+    [this.pj] = await Promise.all([Personajes.cargar(), cargarArte('d12c'), cargarArte('d12m'), cargarArte('ui'), cargarArte('arena'), cargarArte('d11'), cargarArte('d10'), cargarArte('d9')]);
     this.servidor = await api.disponible();
     this.usuario = this.servidor ? await api.yo() : null;
     this.prepararGuardado();
@@ -100,7 +100,7 @@ class Juego {
     this.modo = 'menu'; this.arena = null;
     this.ui.cerrarTodo(); this.ui.hud.classList.add('oculto');
     // fondo: el 12 de verdad, al atardecer, junto a la vía (lámina MENU)
-    const fondo = Hi.nuevaPartida('MENU-12', { nombre: '', origen: 'veta', look: { base: 'a1', aspecto: {} }, mapa: 'd12', x: 50, y: 42, dir: 'up' });
+    const fondo = Hi.nuevaPartida('MENU-12', { nombre: '', origen: 'veta', look: { base: 'a1', aspecto: {} }, mapa: 'd12', x: punto12('veta_4')[0], y: punto12('veta_4')[1], dir: 'up' });
     fondo.fase = 2; fondo.capitulo = 'regreso';
     this.e = null;
     this.mapa = construirD12(fondo);
@@ -256,10 +256,13 @@ class Juego {
     }
     if (e.capitulo === 'cosecha' && this.mapa.id === 'd12') {
       const jovenes = e.npcs.filter((n) => n.presente && n.rol !== 'alcalde' && n.rol !== 'agente');
-      jovenes.forEach((n, i) => this.nuevoActor(n.id, n.look, 41 + (i % 12) + (i >= 12 ? 0 : 0), 25 + Math.floor(i / 12) * 2 + (n.joven ? 0 : 3), 'up', { npc: n }));
-      const al = Hi.porRol(e, 'alcalde'), ag = Hi.porRol(e, 'agente');
-      this.nuevoActor(al.id, al.look, 47, 20, 'down', { npc: al });
-      this.nuevoActor(ag.id, ag.look, 44, 22, 'down', { npc: ag });
+      // fila de la plaza: casillas libres a partir de cosecha_fila (los adultos detrás)
+      const [fx, fy] = punto12('cosecha_fila'), libres: [number, number][] = [];
+      for (let dy = 0; dy < 8; dy++) for (let dx = -6; dx <= 6; dx++) if (!esSolido(this.mapa, fx + dx, fy + dy) && !(fx + dx === punto12('cosecha_jugador')[0] && fy + dy === punto12('cosecha_jugador')[1])) libres.push([fx + dx, fy + dy]);
+      [...jovenes.filter((n) => n.joven), ...jovenes.filter((n) => !n.joven)].forEach((n, i) => { const p = libres[i % libres.length]; this.nuevoActor(n.id, n.look, p[0], p[1], 'up', { npc: n }); });
+      const al = Hi.porRol(e, 'alcalde'), ag = Hi.porRol(e, 'agente'), pa = punto12('cosecha_alcalde'), pg = punto12('cosecha_agente');
+      this.nuevoActor(al.id, al.look, pa[0], pa[1], 'down', { npc: al });
+      this.nuevoActor(ag.id, ag.look, pg[0], pg[1], 'down', { npc: ag });
       return;
     }
     if (e.capitulo === 'cosecha' && Dx.enDistrito(e) && this.mapa.id === Dx.defDe(e).mapa) {
@@ -651,7 +654,7 @@ class Juego {
         { quien: 'escolta', texto: '¡Felices Juegos! Este año, también para los que vienen de fuera. Primero... la urna del distrito.' },
       ] });
     } else {
-    await this.irA('d12', 47, 26, 'up');
+    { const pj = punto12('cosecha_jugador'); await this.irA('d12', pj[0], pj[1], 'up'); }
     await this.decir({ estilo: 'A', lineas: [
       { quien: 'narrador', texto: 'Amanece gris. Toda la Veta llena la plaza. Las urnas brillan sobre la tarima.' },
       { quien: 'escolta', texto: '¡Felices Juegos! Como manda la tradición, primero... la urna de la izquierda.' },

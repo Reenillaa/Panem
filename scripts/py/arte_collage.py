@@ -11,7 +11,7 @@ naranjas, carbón) y las mismas reglas: contorno casi negro, luz arriba a la izq
 con sombra, arcos de piedra clara, ventanas cálidas encendidas. Todo se amplía x2 sin suavizar; solo
 el texto de los letreros se escribe a resolución de juego, como en la lámina.
 """
-import math, sys
+import math, sys, json, os
 import numpy as np
 sys.path.insert(0, __import__('os').path.dirname(__file__))
 import kit
@@ -75,12 +75,16 @@ def casa(w_cas, puerta_col, estilo, semilla, luces=(True, True, False), chim=Non
     return lz
 
 # Solares de la Veta (mismas huellas que src/world/d12.ts): ancho, columna de puerta, chimenea
-SOLARES = [(6, 3, 1), (5, 3, None), (6, 4, 1), (4, 1, None), (5, 1, 3), (4, 2, None), (5, 2, 1), (4, 2, None),
-           (5, 1, None), (4, 1, 2), (5, 1, None), (6, 2, 4), (4, 1, None), (5, 3, 1), (4, 2, None)]
+# Los solares salen del plano fijo src/game/d12.json (scripts/py/d12_plano.py); la casa 0 (la tuya) es la
+# verde del jardín, como la de la lámina.
+_PL12 = json.load(open('src/game/d12.json'))
+SOLARES = [(c['w'], c['puerta'], ([None, 1, None, c['w'] - 2][k % 4] if c['puerta'] not in (1, c['w'] - 2) or k % 4 in (0, 2) else None) if k else (1 if c['puerta'] != 1 else c['w'] - 2))
+           for k, c in enumerate(_PL12['casas'])]
+ESTILO_CASA = {0: 2, 2: 0}
 for k, (w, d, ch) in enumerate(SOLARES):
     luces = [(True, True, False), (True, False, True), (False, True, True)][k % 3]
     far = (d * T + 21) if k % 3 == 0 and d * T + 34 <= w * T else None
-    guardar(f'casa{k}', casa(w, d, k, 300 + k * 17, luces, ch, far), casillas=w, puerta=d, chimenea=ch)
+    guardar(f'casa{k}', casa(w, d, ESTILO_CASA.get(k, k), 300 + k * 17, luces, ch, far), casillas=w, puerta=d, chimenea=ch)
 
 # ---------------------------------------------------------------- suelos sin costuras (64x64 de arte = 128 px)
 def suelo_adoquin(nombre, ramp, semilla, musgo=0.0, lado=64):
